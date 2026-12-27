@@ -4,12 +4,21 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.network.PlayerListEntry;
 import net.minecraft.client.option.KeyBinding;
+import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.effect.StatusEffectInstance;
+import net.minecraft.item.ItemStack;
+
+import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayDeque;
 
 public final class Hud {
     private static final int BACK = 0xCC0A1018;
     private static final int WHITE = 0xFFEEF4FB;
+
+    private static final ArrayDeque<Long> CLICKS = new ArrayDeque<>();
+    private static boolean wasAttacking = false;
 
     public static void render(DrawContext context) {
         MinecraftClient client = MinecraftClient.getInstance();
@@ -46,6 +55,32 @@ public final class Hud {
             context.fill(6, 6, 6 + w + 16, 22, BACK);
             context.fill(6, 6, 8, 22, accent);
             context.drawTextWithShadow(client.textRenderer, line, 14, 10, WHITE);
+        }
+
+        boolean attacking = client.options.attackKey.isPressed();
+        long now = System.currentTimeMillis();
+        if (attacking && !wasAttacking) CLICKS.add(now);
+        wasAttacking = attacking;
+        while (!CLICKS.isEmpty() && now - CLICKS.peek() > 1000) CLICKS.poll();
+
+        int row = Module.WATERMARK.enabled ? 26 : 6;
+        if (Module.COORDS.enabled) {
+            row = label(context, client, row, "XYZ " + client.player.getBlockX() + " " + client.player.getBlockY() + " "
+                    + client.player.getBlockZ() + "  " + client.player.getHorizontalFacing().asString());
+        }
+        if (Module.SPEED.enabled) row = label(context, client, row, String.format("%.1f бл/с", Effects.speed));
+        if (Module.CLOCK.enabled) row = label(context, client, row, LocalTime.now().format(DateTimeFormatter.ofPattern("HH:mm")));
+        if (Module.CPS.enabled) label(context, client, row, CLICKS.size() + " CPS");
+
+        if (Module.ARMOR.enabled) {
+            int x = cx + 98;
+            for (EquipmentSlot slot : new EquipmentSlot[]{EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET}) {
+                ItemStack stack = client.player.getEquippedStack(slot);
+                if (stack.isEmpty()) continue;
+                context.drawItem(stack, x, height - 20);
+                context.drawStackOverlay(client.textRenderer, stack, x, height - 20);
+                x += 18;
+            }
         }
 
         if (Module.KEYSTROKES.enabled) {
@@ -86,6 +121,12 @@ public final class Hud {
                 y += 16;
             }
         }
+    }
+
+    private static int label(DrawContext context, MinecraftClient client, int y, String text) {
+        context.fill(6, y, 14 + client.textRenderer.getWidth(text), y + 14, BACK);
+        context.drawTextWithShadow(client.textRenderer, text, 10, y + 3, WHITE);
+        return y + 16;
     }
 
     private static void key(DrawContext context, MinecraftClient client, String label, KeyBinding key, int x, int y, int w) {
