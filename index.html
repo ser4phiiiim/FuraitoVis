@@ -103,7 +103,7 @@ header .btn{padding:9px 18px;font-size:14px}
   <h2>Что внутри</h2>
   <div class="grid">
     <div class="card"><h3>Прицел</h3><p>Свой цвет и форма, чтобы прицел не терялся на фоне.</p></div>
-    <div class="card"><h3>Эффекты удара</h3><p>Частицы и подсветка цели — сразу видно, что попал.</p></div>
+    <div class="card"><h3>Эффекты удара</h3><p>Частицы и маркер у прицела — сразу видно, что попал.</p></div>
     <div class="card"><h3>Круги прыжка</h3><p>Расходящиеся кольца под ногами в цвет клиента.</p></div>
     <div class="card"><h3>HUD</h3><p>FPS, пинг, клавиши, эффекты и здоровье цели на экране.</p></div>
     <div class="card"><h3>Яркость</h3><p>Тёмные пещеры и ночь видно без факелов.</p></div>
@@ -134,7 +134,7 @@ footer{border-top:1px solid var(--line);padding:28px 20px 40px;color:var(--dim);
 <script>
 // ===== НАСТРОЙКИ САЙТА: меняй здесь =====
 const CONFIG = {
-  download: "",            // ссылка на файл клиента
+  download: "https://github.com/ser4phiiiim/FuraitoVis/releases/latest/download/furaito-visuals.jar",
   versions: "1.21.11",
   system: "Windows 10/11"
 };
@@ -148,7 +148,7 @@ function toast(t){const e=$("toast");e.textContent=t;e.classList.add("on");clear
 function go(url,msg){url?location.href=url:toast(msg)}
 document.querySelectorAll("[data-download]").forEach(b=>b.onclick=()=>go(CONFIG.download,"Скачивание скоро откроется"));
 
-const TABS={"Визуалы":["Прицел","Цвет удара","Частицы","Круги прыжка","Яркость"],"HUD":["FPS и пинг","Клавиши","Инфо о цели","Эффекты"]};
+const TABS={"Визуалы":["Прицел","Маркер удара","Частицы","Круги прыжка","Яркость"],"HUD":["FPS и пинг","Клавиши","Инфо о цели","Эффекты"]};
 const on=new Set(["Прицел","Частицы","FPS и пинг","Клавиши"]);
 let tab="Визуалы";
 function draw(){
