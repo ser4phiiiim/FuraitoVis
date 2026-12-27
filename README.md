@@ -1,4 +1,4 @@
-# Furaito Visuals (Fabric, Minecraft 1.21.4)
+# Furaito Visuals (Fabric, Minecraft 1.21.11)
 
 Меню открывается правым Shift.
 
@@ -8,7 +8,7 @@
 3. Скачай архив `furaito-visuals` внизу страницы запуска. Внутри jar.
 
 ## Сборка на компьютере
-Нужны JDK 21 и Gradle 8.12: `gradle build`. Jar появится в `build/libs`.
+Нужны JDK 21 и Gradle 9.2.1: `gradle build`. Jar появится в `build/libs`.
 
 ## Установка
-Поставь Fabric Loader для 1.21.4, положи в папку `mods` наш jar и Fabric API для 1.21.4.
+Поставь Fabric Loader для 1.21.11, положи в папку `mods` наш jar и Fabric API для 1.21.11.

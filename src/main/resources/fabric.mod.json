@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
   "id": "furaito",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "name": "Furaito Visuals",
   "description": "Visual client: crosshair, effects and HUD.",
   "environment": "client",
   "entrypoints": { "client": ["dev.furaito.Furaito"] },
   "depends": {
-    "fabricloader": ">=0.16.0",
-    "minecraft": "1.21.4",
+    "fabricloader": ">=0.18.1",
+    "minecraft": "1.21.11",
     "java": ">=21",
     "fabric-api": "*"
   }

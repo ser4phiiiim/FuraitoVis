@@ -35,7 +35,7 @@ public final class Effects {
         hitTime = System.currentTimeMillis();
         if (!Module.PARTICLES.enabled || client.world == null) return;
         for (int i = 0; i < 24; i++) {
-            client.world.addParticle(dust(),
+            client.world.addParticleClient(dust(),
                     target.getX() + RANDOM.nextGaussian() * 0.35,
                     target.getBodyY(0.6) + RANDOM.nextGaussian() * 0.35,
                     target.getZ() + RANDOM.nextGaussian() * 0.35,
@@ -54,15 +54,16 @@ public final class Effects {
 
         boolean onGround = player.isOnGround();
         if (Module.JUMP_CIRCLES.enabled && wasOnGround && !onGround && player.getVelocity().y > 0) {
-            RINGS.add(new Ring(player.getPos()));
+            RINGS.add(new Ring(player.getEntityPos()));
         }
         wasOnGround = onGround;
 
         for (Ring ring : RINGS) {
-            double radius = 0.4 + ring.age * 0.18;
-            for (int i = 0; i < 32; i++) {
-                double a = Math.PI * 2 * i / 32;
-                client.world.addParticle(dust(),
+            double radius = 0.6 + ring.age * 0.1;
+            // A new circle every 4 ticks, so the rings stay separate instead of filling a disc.
+            for (int i = 0; ring.age % 4 == 0 && i < 40; i++) {
+                double a = Math.PI * 2 * i / 40;
+                client.world.addParticleClient(dust(),
                         ring.center.x + Math.cos(a) * radius,
                         ring.center.y + 0.05,
                         ring.center.z + Math.sin(a) * radius,
@@ -70,7 +71,7 @@ public final class Effects {
             }
             ring.age++;
         }
-        RINGS.removeIf(ring -> ring.age > 7);
+        RINGS.removeIf(ring -> ring.age > 16);
 
         // Night vision is added only on this client; a real one from the server is left alone.
         if (Module.FULL_BRIGHT.enabled) {

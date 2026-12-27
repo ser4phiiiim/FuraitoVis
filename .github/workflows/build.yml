@@ -5,18 +5,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: arrange files
-        run: |
-          mkdir -p src/main/java/dev/furaito src/main/resources
-          mv *.java src/main/java/dev/furaito/
-          mv fabric.mod.json src/main/resources/
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 21
       - uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.12'
+          gradle-version: '9.2.1'
       - run: gradle build --no-daemon
       - uses: actions/upload-artifact@v4
         with:
