@@ -1,10 +1,14 @@
 package dev.furaito;
 
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.command.v2.ClientCommandManager;
+import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
+import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.util.InputUtil;
 import net.minecraft.util.ActionResult;
@@ -13,6 +17,7 @@ import org.lwjgl.glfw.GLFW;
 
 public class Furaito implements ClientModInitializer {
     private Integer normalFov;
+    private boolean openMenu;
 
     @Override
     public void onInitializeClient() {
@@ -35,8 +40,26 @@ public class Furaito implements ClientModInitializer {
                 client.options.getFov().setValue(normalFov);
                 normalFov = null;
             }
-            while (menu.wasPressed()) client.setScreen(new ClickGui());
+            while (menu.wasPressed()) openMenu = true;
+            // Opened on the next tick: the chat closes itself after a command and would close the menu too.
+            if (openMenu) {
+                openMenu = false;
+                client.setScreen(new ClickGui());
+            }
             Effects.tick(client);
+        });
+
+        ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) ->
+                dispatcher.register(ClientCommandManager.literal("furaito").executes(context -> {
+                    openMenu = true;
+                    return 1;
+                })));
+
+        // Our crosshair replaces the vanilla one instead of being drawn on top of it.
+        HudElementRegistry.replaceElement(VanillaHudElements.CROSSHAIR, vanilla -> (context, tickCounter) -> {
+            if (!Module.CROSSHAIR.enabled || MinecraftClient.getInstance().getDebugHud().shouldShowDebugHud()) {
+                vanilla.render(context, tickCounter);
+            }
         });
 
         AttackEntityCallback.EVENT.register((player, world, hand, entity, hit) -> {
