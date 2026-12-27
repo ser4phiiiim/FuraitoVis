@@ -1,2 +1,14 @@
-# FuraitoVis
-Official repository of Furaito Visuals. 
+# Furaito Visuals (Fabric, Minecraft 1.21.4)
+
+Меню открывается правым Shift.
+
+## Сборка без установки программ (GitHub)
+1. Создай репозиторий и положи в него содержимое этой папки, включая скрытую `.github`.
+2. Открой вкладку Actions и дождись зелёной сборки.
+3. Скачай архив `furaito-visuals` внизу страницы запуска. Внутри jar.
+
+## Сборка на компьютере
+Нужны JDK 21 и Gradle 8.12: `gradle build`. Jar появится в `build/libs`.
+
+## Установка
+Поставь Fabric Loader для 1.21.4, положи в папку `mods` наш jar и Fabric API для 1.21.4.
