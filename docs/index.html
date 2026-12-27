@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Furaito Visuals</title>
+<meta name="claude:search" content="Лендинг визуального клиента Furaito Visuals для Minecraft. Живое превью с тумблерами: прицел, частицы, круги прыжка, HUD. Тёмный стиль с бумажным самолётиком.">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a1018;--card:#111a26;--line:#203043;--text:#eef4fb;--dim:#8fa3ba;--acc:#6fe3c4;--warm:#ffb08a}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font:400 16px/1.6 Manrope,system-ui,sans-serif;overflow-x:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+input[type=search]{-webkit-user-select:text;user-select:text}
+h1,h2,h3{font-family:Unbounded,system-ui,sans-serif;line-height:1.15}
+.wrap{max-width:1120px;margin:0 auto;padding-inline:20px}
+a{color:inherit;text-decoration:none}
+.btn{display:inline-block;border:1px solid var(--line);background:var(--card);color:var(--text);padding:13px 24px;border-radius:12px;font:700 15px Manrope,sans-serif;cursor:pointer;transition:transform .15s,border-color .15s}
+.btn:hover{transform:translateY(-2px);border-color:var(--acc)}
+.btn.main{background:var(--acc);border-color:var(--acc);color:#06221b}
+:focus-visible{outline:2px solid var(--warm);outline-offset:3px}
+section{padding:clamp(120px,22vh,220px) 0 0;scroll-margin-top:0}
+section:last-of-type{padding-bottom:clamp(120px,22vh,220px)}
+h2{font-size:clamp(22px,3.4vw,34px);margin-bottom:28px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-top:20px}
+.logo{display:flex;align-items:center;gap:10px;font:700 17px Unbounded,sans-serif}
+nav{display:flex;gap:28px;color:var(--dim);font-weight:600;font-size:14px}
+nav a:hover{color:var(--text)}
+header .btn{padding:9px 18px;font-size:14px}
+@media(max-width:720px){nav{display:none}}
+</style>
+<header class="wrap">
+  <a class="logo" href="#top"><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><path d="M2 15 30 3 22 29 15 20Z" fill="#6fe3c4"/><path d="M15 20 30 3 11 17 12 27Z" fill="#ffb08a"/></svg>Furaito</a>
+  <nav><a href="#preview">Превью</a><a href="#features">Функции</a><a href="#faq">Вопросы</a></nav>
+  <button class="btn" data-download>Скачать</button>
+</header>
+
+<style>
+.hero{padding-block:72px 36px;display:grid;grid-template-columns:1.4fr 1fr;gap:40px;align-items:end}
+.hero h1{font-size:clamp(36px,6.5vw,72px)}
+.hero h1 span{color:var(--acc)}
+.hero p{color:var(--dim);margin-bottom:20px}
+.actions{display:flex;flex-wrap:wrap;gap:12px}
+.hero small{display:block;margin-top:14px;color:var(--dim)}
+@media(max-width:820px){.hero{grid-template-columns:1fr;padding-top:48px}}
+</style>
+<div class="wrap hero" id="top">
+  <h1>Твоя игра.<br><span>Твой полёт.</span></h1>
+  <div>
+    <p>Furaito Visuals — визуальный клиент для Minecraft: прицел, эффекты и HUD, которые настраиваются под тебя.</p>
+    <div class="actions"><button class="btn main" data-download>Скачать клиент</button><a class="btn" href="#preview">Попробовать тут</a></div>
+    <small id="versions"></small>
+  </div>
+</div>
+
+<style>
+.gui{max-width:760px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;scroll-margin-top:20px;box-shadow:0 30px 80px #0008}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:12px}
+.bar svg{margin-right:8px}
+.tab{background:none;border:0;color:var(--dim);font:700 14px Manrope,sans-serif;padding:8px 12px;border-radius:9px;cursor:pointer}
+.tab[aria-pressed=true]{color:var(--text);background:#1d2a3b}
+#search{margin-left:auto;width:160px;background:#0a1018;border:1px solid var(--line);border-radius:9px;color:var(--text);padding:8px 12px;font:600 13px Manrope,sans-serif}
+#mods{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-content:start;min-height:200px}
+.mod{display:flex;justify-content:space-between;align-items:center;gap:10px;height:56px;padding:0 14px;border-radius:12px;border:1px solid var(--line);font-weight:600;font-size:14px;cursor:pointer}
+.mod:has(input:checked){background:#1a2636}
+.mod input{appearance:none;width:38px;height:22px;border-radius:20px;background:#2a3a4f;position:relative;cursor:pointer;flex:none}
+.mod input::after{content:"";position:absolute;width:16px;height:16px;border-radius:50%;background:#fff;top:3px;left:3px;transition:left .15s}
+.mod input:checked{background:var(--acc)}
+.mod input:checked::after{left:19px}
+.empty{color:var(--dim);font-size:14px}
+.theme{display:flex;align-items:center;gap:10px;border-top:1px solid var(--line);margin-top:12px;padding-top:14px;color:var(--dim);font-size:13px;font-weight:600}
+.theme span{margin-right:auto}
+.theme button{width:24px;height:24px;border-radius:50%;border:2px solid transparent;cursor:pointer}
+.theme button[aria-pressed=true]{border-color:#fff}
+@media(max-width:600px){#mods{grid-template-columns:1fr}#search{width:100%}}
+</style>
+<div class="wrap">
+  <div class="gui" id="preview">
+    <div class="bar">
+      <svg width="24" height="24" viewBox="0 0 32 32" aria-hidden="true"><path d="M2 15 30 3 22 29 15 20Z" fill="#6fe3c4"/><path d="M15 20 30 3 11 17 12 27Z" fill="#ffb08a"/></svg>
+      <div id="tabs"></div>
+      <input id="search" type="search" placeholder="Поиск" aria-label="Поиск модуля">
+    </div>
+    <div id="mods"></div>
+    <div class="theme" id="colors"><span>Цвет клиента</span></div>
+  </div>
+</div>
+
+<style>
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px}
+.card h3{font-size:16px;margin-bottom:8px;color:var(--acc)}
+.card p{color:var(--dim);font-size:15px}
+@media(max-width:820px){.grid{grid-template-columns:1fr}}
+</style>
+<section class="wrap" id="features">
+  <h2>Что внутри</h2>
+  <div class="grid">
+    <div class="card"><h3>Прицел</h3><p>Свой цвет и форма, чтобы прицел не терялся на фоне.</p></div>
+    <div class="card"><h3>Эффекты удара</h3><p>Частицы и маркер у прицела — сразу видно, что попал.</p></div>
+    <div class="card"><h3>Круги прыжка</h3><p>Расходящиеся кольца под ногами в цвет клиента.</p></div>
+    <div class="card"><h3>HUD</h3><p>FPS, пинг, клавиши, эффекты и здоровье цели на экране.</p></div>
+    <div class="card"><h3>Яркость</h3><p>Тёмные пещеры и ночь видно без факелов.</p></div>
+    <div class="card"><h3>Темы</h3><p>Один цвет меняет оформление всех элементов сразу.</p></div>
+  </div>
+</section>
+
+<style>
+details{border-bottom:1px solid var(--line);padding:16px 0;max-width:760px}
+summary{font-weight:700;cursor:pointer}
+details p{color:var(--dim);padding-top:8px}
+</style>
+<section class="wrap" id="faq">
+  <h2>Вопросы</h2>
+  <details><summary>Это чит?</summary><p>Furaito меняет то, как игра выглядит. Правила у серверов разные, поэтому перед игрой проверь, разрешены ли там клиентские модификации.</p></details>
+  <details><summary>На чём работает?</summary><p id="req"></p></details>
+  <details><summary>Просядет ли FPS?</summary><p>Зависит от компьютера и включённых эффектов. Каждый модуль можно выключить отдельно.</p></details>
+</section>
+
+<style>
+footer{border-top:1px solid var(--line);padding:28px 20px 40px;color:var(--dim);font-size:13px;text-align:center}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:12px 20px;border-radius:10px;font-weight:700;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;width:max-content;max-width:90vw}
+#toast.on{opacity:1}
+</style>
+<footer>© 2026 Furaito Visuals · Не связано с Mojang или Microsoft</footer>
+<div id="toast" role="status"></div>
+
+<script>
+// ===== НАСТРОЙКИ САЙТА: меняй здесь =====
+const CONFIG = {
+  download: "https://github.com/ser4phiiiim/FuraitoVis/releases/latest/download/furaito-visuals.jar",
+  versions: "1.21.11",
+  system: "Windows 10/11"
+};
+// ========================================
+const $ = id => document.getElementById(id);
+const line = `Minecraft Java ${CONFIG.versions} · ${CONFIG.system}`;
+$("versions").textContent = line; $("req").textContent = line;
+
+let toastTimer;
+function toast(t){const e=$("toast");e.textContent=t;e.classList.add("on");clearTimeout(toastTimer);toastTimer=setTimeout(()=>e.classList.remove("on"),2500)}
+function go(url,msg){url?location.href=url:toast(msg)}
+document.querySelectorAll("[data-download]").forEach(b=>b.onclick=()=>go(CONFIG.download,"Скачивание скоро откроется"));
+
+const TABS={"Визуалы":["Прицел","Маркер удара","Частицы","Круги прыжка","Яркость"],"HUD":["FPS и пинг","Клавиши","Инфо о цели","Эффекты"]};
+const on=new Set(["Прицел","Частицы","FPS и пинг","Клавиши"]);
+let tab="Визуалы";
+function draw(){
+  const q=$("search").value.trim().toLowerCase();
+  const list=q?Object.values(TABS).flat().filter(n=>n.toLowerCase().includes(q)):TABS[tab];
+  $("mods").replaceChildren(...list.map(n=>{
+    const l=document.createElement("label");l.className="mod";l.textContent=n;
+    const i=document.createElement("input");i.type="checkbox";i.checked=on.has(n);i.onchange=()=>i.checked?on.add(n):on.delete(n);
+    l.append(i);return l;
+  }));
+  if(!list.length){const p=document.createElement("p");p.className="empty";p.textContent="Ничего не найдено";$("mods").append(p)}
+  [...$("tabs").children].forEach(b=>b.setAttribute("aria-pressed",!q&&b.textContent===tab));
+}
+for(const n of Object.keys(TABS)){
+  const b=document.createElement("button");b.className="tab";b.textContent=n;
+  b.onclick=()=>{tab=n;$("search").value="";draw()};$("tabs").append(b);
+}
+$("search").oninput=draw;
+draw();
+["#6fe3c4","#ffb08a","#8ab4ff","#ff7fb0","#ffe36e"].forEach((c,n)=>{
+  const b=document.createElement("button");b.style.background=c;b.setAttribute("aria-label","Цвет "+(n+1));b.setAttribute("aria-pressed",n===0);
+  b.onclick=()=>{document.documentElement.style.setProperty("--acc",c);$("colors").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b))};
+  $("colors").append(b);
+});
+</script>
+</body>
+</html>
