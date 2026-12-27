@@ -27,6 +27,11 @@ public final class Config {
             for (Module m : Module.values()) {
                 String v = p.getProperty(m.name());
                 if (v != null) m.enabled = Boolean.parseBoolean(v);
+                m.key = Integer.parseInt(p.getProperty(m.name() + ".key", "-1"));
+                for (int i = 0; i < m.settings.length; i++) {
+                    Setting s = m.settings[i];
+                    s.index = Math.floorMod(Integer.parseInt(p.getProperty(m.name() + "." + i, String.valueOf(s.index))), s.values.length);
+                }
             }
             color = Math.floorMod(Integer.parseInt(p.getProperty("color", "0")), COLORS.length);
         } catch (IOException | NumberFormatException e) {
@@ -36,7 +41,11 @@ public final class Config {
 
     public static void save() {
         Properties p = new Properties();
-        for (Module m : Module.values()) p.setProperty(m.name(), String.valueOf(m.enabled));
+        for (Module m : Module.values()) {
+            p.setProperty(m.name(), String.valueOf(m.enabled));
+            p.setProperty(m.name() + ".key", String.valueOf(m.key));
+            for (int i = 0; i < m.settings.length; i++) p.setProperty(m.name() + "." + i, String.valueOf(m.settings[i].index));
+        }
         p.setProperty("color", String.valueOf(color));
         try (Writer w = Files.newBufferedWriter(FILE)) {
             p.store(w, "Furaito Visuals");

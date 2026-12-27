@@ -4,6 +4,7 @@ import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandManager;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
+import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
@@ -15,9 +16,13 @@ import net.minecraft.util.ActionResult;
 import net.minecraft.util.Identifier;
 import org.lwjgl.glfw.GLFW;
 
+import java.util.EnumSet;
+import java.util.Set;
+
 public class Furaito implements ClientModInitializer {
     private Integer normalFov;
     private boolean openMenu;
+    private final Set<Module> heldBinds = EnumSet.noneOf(Module.class);
 
     @Override
     public void onInitializeClient() {
@@ -46,6 +51,14 @@ public class Furaito implements ClientModInitializer {
                 openMenu = false;
                 client.setScreen(new ClickGui());
             }
+            for (Module module : Module.values()) {
+                boolean down = module.key >= 0 && InputUtil.isKeyPressed(client.getWindow(), module.key);
+                if (!down) heldBinds.remove(module);
+                else if (heldBinds.add(module) && client.currentScreen == null) {
+                    module.enabled = !module.enabled;
+                    Config.save();
+                }
+            }
             Effects.tick(client);
         });
 
@@ -62,11 +75,25 @@ public class Furaito implements ClientModInitializer {
             }
         });
 
+        WorldRenderEvents.BEFORE_TRANSLUCENT.register(WorldVisuals::render);
+
+        // NoRender: the numbers are the positions of the module's options.
+        hideable(VanillaHudElements.MISC_OVERLAYS, 3);
+        hideable(VanillaHudElements.BOSS_BAR, 4);
+        hideable(VanillaHudElements.SCOREBOARD, 5);
+        hideable(VanillaHudElements.STATUS_EFFECTS, 6);
+
         AttackEntityCallback.EVENT.register((player, world, hand, entity, hit) -> {
             if (world.isClient() && !player.isSpectator()) Effects.onHit(entity);
             return ActionResult.PASS;
         });
 
         HudElementRegistry.addLast(Identifier.of("furaito", "hud"), (context, tickCounter) -> Hud.render(context));
+    }
+
+    private static void hideable(Identifier element, int option) {
+        HudElementRegistry.replaceElement(element, vanilla -> (context, tickCounter) -> {
+            if (!Module.hidden(option)) vanilla.render(context, tickCounter);
+        });
     }
 }

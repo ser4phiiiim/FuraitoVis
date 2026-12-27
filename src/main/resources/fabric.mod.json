@@ -1,10 +1,11 @@
 {
   "schemaVersion": 1,
   "id": "furaito",
-  "version": "0.3.1",
+  "version": "0.4.0",
   "name": "Furaito Visuals",
   "description": "Visual client: crosshair, effects and HUD.",
   "environment": "client",
+  "mixins": ["furaito.mixins.json"],
   "entrypoints": { "client": ["dev.furaito.Furaito"] },
   "depends": {
     "fabricloader": ">=0.18.1",

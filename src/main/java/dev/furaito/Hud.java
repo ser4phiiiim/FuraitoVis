@@ -4,6 +4,7 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.network.PlayerListEntry;
 import net.minecraft.client.option.KeyBinding;
+import net.minecraft.client.util.InputUtil;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.effect.StatusEffectInstance;
@@ -30,12 +31,7 @@ public final class Hud {
         int accent = Config.accent();
 
         if (client.options.getPerspective().isFirstPerson() && client.currentScreen == null) {
-            if (Module.CROSSHAIR.enabled) {
-                context.fill(cx - 9, cy, cx - 4, cy + 1, accent);
-                context.fill(cx + 5, cy, cx + 10, cy + 1, accent);
-                context.fill(cx, cy - 9, cx + 1, cy - 4, accent);
-                context.fill(cx, cy + 5, cx + 1, cy + 10, accent);
-            }
+            if (Module.CROSSHAIR.enabled) crosshair(context, cx, cy, accent);
             if (Module.HIT_MARKER.enabled && System.currentTimeMillis() - Effects.hitTime < 250) {
                 for (int i = 4; i < 9; i++) {
                     context.fill(cx - i, cy - i, cx - i + 1, cy - i + 1, accent);
@@ -83,6 +79,8 @@ public final class Hud {
             }
         }
 
+        if (Module.BIND_LIST.enabled) binds(context, client, width, accent);
+
         if (Module.KEYSTROKES.enabled) {
             int y = height - 80;
             key(context, client, "W", client.options.forwardKey, 28, y, 20);
@@ -119,6 +117,60 @@ public final class Hud {
                 context.drawTextWithShadow(client.textRenderer, name, width - 125, y + 3, WHITE);
                 context.drawTextWithShadow(client.textRenderer, time, width - 11 - client.textRenderer.getWidth(time), y + 3, accent);
                 y += 16;
+            }
+        }
+    }
+
+    public static String keyName(int code) {
+        return InputUtil.Type.KEYSYM.createFromCode(code).getLocalizedText().getString();
+    }
+
+    private static void binds(DrawContext context, MinecraftClient client, int width, int accent) {
+        int y = 60;
+        for (Module module : Module.values()) {
+            if (module.key < 0) continue;
+            if (y == 60) {
+                context.fill(width - 130, y, width - 6, y + 14, BACK);
+                context.fill(width - 130, y + 13, width - 6, y + 14, accent);
+                context.drawTextWithShadow(client.textRenderer, "Бинды", width - 125, y + 3, WHITE);
+                y += 15;
+            }
+            String key = keyName(module.key);
+            context.fill(width - 130, y, width - 6, y + 14, BACK);
+            context.drawTextWithShadow(client.textRenderer, module.title, width - 125, y + 3, module.enabled ? accent : 0xFF8FA3BA);
+            context.drawTextWithShadow(client.textRenderer, key, width - 11 - client.textRenderer.getWidth(key), y + 3, WHITE);
+            y += 14;
+        }
+    }
+
+    private static void crosshair(DrawContext context, int cx, int cy, int color) {
+        int size = 3 + Module.CROSSHAIR.setting(1) * 2;
+        switch (Module.CROSSHAIR.setting(0)) {
+            case 1 -> context.fill(cx - size / 3, cy - size / 3, cx + size / 3 + 1, cy + size / 3 + 1, color);
+            case 2 -> {
+                for (int i = 0; i < 32; i++) {
+                    double a = Math.PI * 2 * i / 32;
+                    int x = cx + (int) Math.round(Math.cos(a) * size);
+                    int y = cy + (int) Math.round(Math.sin(a) * size);
+                    context.fill(x, y, x + 1, y + 1, color);
+                }
+                context.fill(cx, cy, cx + 1, cy + 1, color);
+            }
+            case 3 -> {
+                for (int sx = -1; sx <= 1; sx += 2) {
+                    for (int sy = -1; sy <= 1; sy += 2) {
+                        int x = cx + sx * size;
+                        int y = cy + sy * size;
+                        context.fill(Math.min(x, x - sx * 3), y, Math.max(x, x - sx * 3) + 1, y + 1, color);
+                        context.fill(x, Math.min(y, y - sy * 3), x + 1, Math.max(y, y - sy * 3) + 1, color);
+                    }
+                }
+            }
+            default -> {
+                context.fill(cx - size - 4, cy, cx - 3, cy + 1, color);
+                context.fill(cx + 4, cy, cx + size + 5, cy + 1, color);
+                context.fill(cx, cy - size - 4, cx + 1, cy - 3, color);
+                context.fill(cx, cy + 4, cx + 1, cy + size + 5, color);
             }
         }
     }

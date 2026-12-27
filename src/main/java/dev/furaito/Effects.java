@@ -7,6 +7,7 @@ import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.particle.DustParticleEffect;
+import net.minecraft.particle.ParticleEffect;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.util.math.Vec3d;
 
@@ -36,13 +37,27 @@ public final class Effects {
         return new DustParticleEffect(Config.COLORS[Config.color], 1.0f);
     }
 
+    /** The entity under the crosshair, or the one hit during the last 3 seconds. */
+    public static LivingEntity target(MinecraftClient client) {
+        if (client.targetedEntity instanceof LivingEntity living) return living;
+        if (lastTarget != null && !lastTarget.isDead() && System.currentTimeMillis() - hitTime < 3000) return lastTarget;
+        return null;
+    }
+
     public static void onHit(Entity target) {
         MinecraftClient client = MinecraftClient.getInstance();
         hitTime = System.currentTimeMillis();
         if (target instanceof LivingEntity living) lastTarget = living;
         if (!Module.PARTICLES.enabled || client.world == null) return;
-        for (int i = 0; i < 24; i++) {
-            client.world.addParticleClient(dust(),
+        ParticleEffect effect = switch (Module.PARTICLES.setting(0)) {
+            case 1 -> ParticleTypes.CRIT;
+            case 2 -> ParticleTypes.HEART;
+            case 3 -> ParticleTypes.FLAME;
+            default -> dust();
+        };
+        int count = new int[]{10, 24, 60}[Module.PARTICLES.setting(1)];
+        for (int i = 0; i < count; i++) {
+            client.world.addParticleClient(effect,
                     target.getX() + RANDOM.nextGaussian() * 0.35,
                     target.getBodyY(0.6) + RANDOM.nextGaussian() * 0.35,
                     target.getZ() + RANDOM.nextGaussian() * 0.35,
@@ -118,6 +133,11 @@ public final class Effects {
             player.setSprinting(true);
         }
 
+        if (Module.hidden(1)) {
+            client.world.setRainGradient(0);
+            client.world.setThunderGradient(0);
+        }
+
         boolean onGround = player.isOnGround();
         if (Module.JUMP_CIRCLES.enabled && wasOnGround && !onGround && player.getVelocity().y > 0) {
             RINGS.add(new Ring(player.getEntityPos()));
@@ -125,9 +145,9 @@ public final class Effects {
         wasOnGround = onGround;
 
         for (Ring ring : RINGS) {
-            double radius = 0.6 + ring.age * 0.1;
+            double radius = 0.6 + ring.age * new double[]{0.05, 0.1, 0.18}[Module.JUMP_CIRCLES.setting(0)];
             // A new circle every 4 ticks, so the rings stay separate instead of filling a disc.
-            for (int i = 0; ring.age % 4 == 0 && i < 40; i++) {
+            for (int i = 0; ring.age % 4 == 0 && ring.age / 4 < 1 + Module.JUMP_CIRCLES.setting(1) * 2 && i < 40; i++) {
                 double a = Math.PI * 2 * i / 40;
                 client.world.addParticleClient(dust(),
                         ring.center.x + Math.cos(a) * radius,

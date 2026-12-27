@@ -1,0 +1,7 @@
+{
+  "required": true,
+  "package": "dev.furaito.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": ["GameRendererMixin", "InGameOverlayMixin"],
+  "injectors": { "defaultRequire": 0 }
+}
