@@ -19,6 +19,8 @@ public class ClickGui extends Screen {
     private TextFieldWidget search;
     /** Module whose settings are open, or null for the module list. */
     private Module editing;
+    /** Cosmetic category whose catalog is open, or null. */
+    private Module catalog;
     /** Module waiting for a key to be bound, or null. */
     private Module binding;
 
@@ -34,6 +36,12 @@ public class ClickGui extends Screen {
     protected void init() {
         search = new TextFieldWidget(textRenderer, left() + W - 88, top() + 8, 80, 16, Text.literal("Поиск"));
         search.setPlaceholder(Text.literal("Поиск"));
+        search.setChangedListener(text -> {
+            if (!text.isEmpty()) {
+                catalog = null;
+                editing = null;
+            }
+        });
         addDrawableChild(search);
     }
 
@@ -73,6 +81,8 @@ public class ClickGui extends Screen {
             }
             String key = binding == editing ? "нажми клавишу..." : editing.key < 0 ? "нет" : Hud.keyName(editing.key);
             row(context, x, y + 56 + editing.settings.length * 18, "Бинд", key);
+        } else if (catalog != null) {
+            drawCatalog(context, x, y, mouseX, mouseY);
         } else {
             List<Module> list = visible();
             for (int i = 0; i < list.size(); i++) {
@@ -81,10 +91,16 @@ public class ClickGui extends Screen {
                 int my = y + 40 + (i / 2) * 28;
                 context.fill(mx, my, mx + 210, my + 24, m.enabled ? 0xFF1A2636 : 0xFF0D141E);
                 context.drawTextWithShadow(textRenderer, binding == m ? "Нажми клавишу..." : m.title, mx + 8, my + 8, 0xFFEEF4FB);
-                if (m.key >= 0 && binding != m) {
+                if (m.key >= 0 && binding != m && m.tab != Module.Tab.COSMETICS) {
                     String key = Hud.keyName(m.key);
                     if (textRenderer.getWidth(key) > 34) key = textRenderer.trimToWidth(key, 34);
                     context.drawTextWithShadow(textRenderer, key, mx + 176 - textRenderer.getWidth(key), my + 8, 0xFF8FA3BA);
+                }
+                if (m.tab == Module.Tab.COSMETICS) {
+                    String chosen = m.enabled ? m.settings[Cosmetics.typeSetting(m)].value() : "нет";
+                    context.drawTextWithShadow(textRenderer, chosen + " >", mx + 202 - textRenderer.getWidth(chosen + " >"), my + 8,
+                            m.enabled ? accent : 0xFF8FA3BA);
+                    continue;
                 }
                 int sx = mx + 180;
                 context.fill(sx, my + 7, sx + 22, my + 17, m.enabled ? accent : 0xFF2A3A4F);
@@ -99,6 +115,25 @@ public class ClickGui extends Screen {
             int cx = x + W - 100 + i * 18;
             if (i == Config.color) context.fill(cx - 2, y + H - 22, cx + 14, y + H - 6, 0xFFFFFFFF);
             context.fill(cx, y + H - 20, cx + 12, y + H - 8, 0xFF000000 | Config.COLORS[i]);
+        }
+    }
+
+    /** Tiles of the catalog: "off" first, then every type, five in a row. */
+    private void drawCatalog(DrawContext context, int x, int y, int mouseX, int mouseY) {
+        Setting types = catalog.settings[Cosmetics.typeSetting(catalog)];
+        context.drawTextWithShadow(textRenderer, "< " + catalog.title, x + 12, y + 42, Config.accent());
+        String more = "цвет и настройки >";
+        context.drawTextWithShadow(textRenderer, more, x + W - 12 - textRenderer.getWidth(more), y + 42, 0xFF8FA3BA);
+        for (int i = 0; i <= types.values.length; i++) {
+            int tx = x + 8 + (i % 5) * 85;
+            int ty = y + 56 + (i / 5) * 74;
+            boolean chosen = i == 0 ? !catalog.enabled : catalog.enabled && types.index == i - 1;
+            boolean hover = inside(mouseX, mouseY, tx, ty, 82, 70);
+            if (chosen) context.fill(tx - 1, ty - 1, tx + 83, ty + 71, Config.accent());
+            context.fill(tx, ty, tx + 82, ty + 70, hover ? 0xFF2A3D54 : 0xFF1A2636);
+            if (i == 0) context.drawCenteredTextWithShadow(textRenderer, "X", tx + 41, ty + 24, 0xFF8FA3BA);
+            else Preview.draw(context, catalog, i - 1, tx + 4, ty + 4, 74, 50);
+            context.drawCenteredTextWithShadow(textRenderer, i == 0 ? "Выкл" : types.values[i - 1], tx + 41, ty + 58, 0xFFEEF4FB);
         }
     }
 
@@ -127,6 +162,7 @@ public class ClickGui extends Screen {
                 if (inside(mouseX, mouseY, tx, y + 8, tw, 16)) {
                     tab = t;
                     editing = null;
+                    catalog = null;
                     binding = null;
                     search.setText("");
                     return true;
@@ -157,12 +193,31 @@ public class ClickGui extends Screen {
                 binding = editing;
                 return true;
             }
+        } else if (catalog != null) {
+            if (button == 0 && inside(mouseX, mouseY, x + 8, y + 38, 150, 16)) {
+                catalog = null;
+                return true;
+            }
+            if (button == 0 && inside(mouseX, mouseY, x + W - 130, y + 38, 122, 16)) {
+                editing = catalog;
+                return true;
+            }
+            Setting types = catalog.settings[Cosmetics.typeSetting(catalog)];
+            for (int i = 0; button == 0 && i <= types.values.length; i++) {
+                if (!inside(mouseX, mouseY, x + 8 + (i % 5) * 85, y + 56 + (i / 5) * 74, 82, 70)) continue;
+                catalog.enabled = i > 0;
+                if (i > 0) types.index = i - 1;
+                Extras.toggled(catalog.enabled);
+                return true;
+            }
         } else {
             List<Module> list = visible();
             for (int i = 0; i < list.size(); i++) {
                 if (!inside(mouseX, mouseY, x + 8 + (i % 2) * 214, y + 40 + (i / 2) * 28, 210, 24)) continue;
                 Module m = list.get(i);
-                if (button == 0) {
+                if (button == 0 && m.tab == Module.Tab.COSMETICS) {
+                    catalog = m;
+                } else if (button == 0) {
                     m.enabled = !m.enabled;
                     Extras.toggled(m.enabled);
                 } else if (button == 1) editing = m;

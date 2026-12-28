@@ -53,7 +53,7 @@ public final class Effects {
         };
         int count = new int[]{10, 24, 60}[Module.PARTICLES.setting(1)];
         for (int i = 0; i < count; i++) {
-            client.world.addParticleClient(effect,
+            client.world.addParticleClient(effect, true, true,
                     target.getX() + RANDOM.nextGaussian() * 0.35,
                     target.getBodyY(0.6) + RANDOM.nextGaussian() * 0.35,
                     target.getZ() + RANDOM.nextGaussian() * 0.35,
@@ -80,7 +80,7 @@ public final class Effects {
         lastPos = pos;
 
         if (Module.TRAIL.enabled && moved > 0.05) {
-            client.world.addParticleClient(dust(), pos.x, pos.y + 0.15, pos.z, 0, 0, 0);
+            client.world.addParticleClient(dust(), true, true, pos.x, pos.y + 0.15, pos.z, 0, 0, 0);
         }
 
         if (Module.CHINA_HAT.enabled && ticks % 3 == 0 && !client.options.getPerspective().isFirstPerson()) {
@@ -89,7 +89,7 @@ public final class Effects {
             for (int ring = 1; ring <= 3; ring++) {
                 for (int i = 0; i < ring * 7; i++) {
                     double a = Math.PI * 2 * i / (ring * 7);
-                    client.world.addParticleClient(small,
+                    client.world.addParticleClient(small, true, true,
                             pos.x + Math.cos(a) * ring * 0.18, top - ring * 0.09, pos.z + Math.sin(a) * ring * 0.18,
                             0, 0, 0);
                 }
@@ -98,7 +98,7 @@ public final class Effects {
 
         if (Module.SNOW.enabled) {
             for (int i = 0; i < 3; i++) {
-                client.world.addParticleClient(ParticleTypes.SNOWFLAKE,
+                client.world.addParticleClient(ParticleTypes.SNOWFLAKE, true, true,
                         pos.x + (RANDOM.nextDouble() - 0.5) * 16,
                         pos.y + 2 + RANDOM.nextDouble() * 5,
                         pos.z + (RANDOM.nextDouble() - 0.5) * 16,
@@ -116,9 +116,9 @@ public final class Effects {
                 case 6 -> dust();
                 default -> ParticleTypes.END_ROD;
             };
-            int amount = new int[]{1, 3, 8}[Module.ATMOSPHERE.setting(1)];
+            int amount = new int[]{3, 8, 20}[Module.ATMOSPHERE.setting(1)];
             for (int i = 0; i < amount; i++) {
-                client.world.addParticleClient(air,
+                client.world.addParticleClient(air, true, true,
                         pos.x + (RANDOM.nextDouble() - 0.5) * 20,
                         pos.y + RANDOM.nextDouble() * 7,
                         pos.z + (RANDOM.nextDouble() - 0.5) * 20,
@@ -133,7 +133,7 @@ public final class Effects {
             } else if (lastTarget.isDead()) {
                 if (Module.KILL_EFFECT.enabled) {
                     for (int i = 0; i < 60; i++) {
-                        client.world.addParticleClient(dust(),
+                        client.world.addParticleClient(dust(), true, true,
                                 lastTarget.getX() + RANDOM.nextGaussian() * 0.3,
                                 lastTarget.getY() + RANDOM.nextDouble() * 3,
                                 lastTarget.getZ() + RANDOM.nextGaussian() * 0.3,
