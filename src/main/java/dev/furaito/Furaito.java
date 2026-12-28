@@ -11,6 +11,10 @@ import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.screen.TitleScreen;
+import net.minecraft.client.gui.widget.ButtonWidget;
+import net.minecraft.text.Text;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
+import net.fabricmc.fabric.api.client.screen.v1.Screens;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.util.InputUtil;
 import net.minecraft.util.ActionResult;
@@ -28,6 +32,17 @@ public class Furaito implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         Config.load();
+
+        // The way back from the ordinary title screen to ours.
+        ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> {
+            if (screen.getClass() != TitleScreen.class) return;
+            Screens.getButtons(screen).add(ButtonWidget.builder(Text.literal("Меню Furaito"), button -> {
+                MainMenu.vanilla = false;
+                Ui.setOption("mainmenu", 0);
+                Config.save();
+                client.setScreen(new MainMenu());
+            }).dimensions(4, 4, 90, 20).build());
+        });
 
         KeyBinding menu = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "Открыть меню Furaito", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_SHIFT,

@@ -158,6 +158,6 @@ public class SocialScreen extends Page {
 
     @Override
     public void close() {
-        client.setScreen(parent);
+        leave(() -> client.setScreen(parent));
     }
 }

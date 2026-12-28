@@ -16,11 +16,11 @@ public final class Ui {
     private static final Style FONT = Style.EMPTY.withFont(new StyleSpriteSource.Font(Identifier.of("furaito", "ui")));
 
     public static final String[] THEMES = {"Тёмная", "Светлая", "Чёрная", "Синяя"};
-    private static final int[] WINDOW = {0x101419, 0xF2F5F9, 0x050608, 0x101A2E};
-    private static final int[] CARD = {0x171D25, 0xE6EBF2, 0x0F1116, 0x182640};
-    private static final int[] HOVER = {0x202835, 0xDAE1EB, 0x1A1E26, 0x223456};
-    private static final int[] OFF = {0x2C3643, 0xC3CCD9, 0x262B34, 0x30436A};
-    private static final int[] DIM = {0x8494AA, 0x66758A, 0x7A828F, 0x8FA3C4};
+    private static final int[] WINDOW = {0x08080A, 0xF2F5F9, 0x050608, 0x101A2E};
+    private static final int[] CARD = {0x121214, 0xE6EBF2, 0x0F1116, 0x182640};
+    private static final int[] HOVER = {0x1C1C20, 0xDAE1EB, 0x1A1E26, 0x223456};
+    private static final int[] OFF = {0x2A2A30, 0xC3CCD9, 0x262B34, 0x30436A};
+    private static final int[] DIM = {0x85858F, 0x66758A, 0x7A828F, 0x8FA3C4};
 
     /** A number from the look settings, kept in the config. */
     public static int option(String name, int fallback, int size) {

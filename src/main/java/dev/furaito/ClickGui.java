@@ -33,6 +33,8 @@ public class ClickGui extends Screen {
     /** The pages opened from the bottom of the side column, instead of a tab. */
     private static final int PROFILE = 1;
     private static final int LOOK = 2;
+    private static final int ALL = 3;
+    private boolean closing;
     private static final String[] TAB_ICONS = {"eye", "globe", "hud", "gear", "hat"};
 
     /** A clickable place; the list is rebuilt on every frame together with the picture. */
@@ -130,7 +132,7 @@ public class ClickGui extends Screen {
         lastFrame = now;
         // Without animations every value jumps to its end at once.
         if (Ui.option("animations", 0, 2) == 1) step = 1;
-        opened = Math.min(1f, opened + step / 0.22f);
+        opened = closing ? Math.max(0f, opened - step / 0.18f) : Math.min(1f, opened + step / 0.22f);
         shown = Math.min(1f, shown + step / 0.2f);
         mouseX = (int) unscale(rawX, width);
         mouseY = (int) unscale(rawY, height);
@@ -140,7 +142,7 @@ public class ClickGui extends Screen {
         int y = top();
         context.getMatrices().pushMatrix();
         // The window grows a little while it opens.
-        float scale = fit() * (0.9f + 0.1f * ease(opened));
+        float scale = fit() * (closing ? Math.max(0.05f, ease(opened)) : 0.9f + 0.1f * ease(opened));
         context.getMatrices().translate(width / 2f, height / 2f + (1 - ease(opened)) * 14);
         context.getMatrices().scale(scale, scale);
         context.getMatrices().translate(-width / 2f, -height / 2f);
@@ -148,6 +150,12 @@ public class ClickGui extends Screen {
         Ui.round(context, x - 3, y - 1, W + 6, H + 7, 15, 0x28000000);
         Ui.round(context, x - 1, y, W + 2, H + 2, 13, 0x30000000);
         Ui.round(context, x, y, W, H, 12, Ui.window());
+        // Slowly falling stars, the same as on the site.
+        if (!Ui.light()) for (int i = 0; i < 45; i++) {
+            int px = x + 6 + (i * 97) % (W - 12);
+            int py = y + 6 + (int) ((i * 53 + System.currentTimeMillis() / (90 + i % 5 * 30)) % (H - 12));
+            context.fill(px, py, px + 1, py + 1, i % 3 == 0 ? 0x70FFFFFF : 0x38FFFFFF);
+        }
         header(context, x, y);
         footer(context, x, y);
 
@@ -161,7 +169,7 @@ public class ClickGui extends Screen {
         int height;
         if (page == PROFILE && search.isEmpty()) height = profile(context, contentX, contentY);
         else if (page == LOOK && search.isEmpty()) height = look(context, contentX, contentY);
-        else if (tab == Module.Tab.COSMETICS && search.isEmpty()) height = cosmetics(context, contentX, contentY);
+        else if (page == 0 && tab == Module.Tab.COSMETICS && search.isEmpty()) height = cosmetics(context, contentX, contentY);
         else if (editing != null) height = settings(context, contentX, contentY);
         else height = modules(context, contentX, contentY);
         context.disableScissor();
@@ -177,6 +185,22 @@ public class ClickGui extends Screen {
         Ui.round(context, x + (W - hintWidth) / 2f - 10, y + H + 5, hintWidth + 20, 15, 7, Ui.window());
         Ui.centered(context, hint, x + W / 2, y + H + 8, Ui.text());
         context.getMatrices().popMatrix();
+        if (closing && opened <= 0.15f) super.close();
+    }
+
+    @Override
+    public void close() {
+        if (Ui.option("animations", 0, 2) == 1) super.close();
+        else closing = true;
+    }
+
+    /** One row of the side column. */
+    private void row(DrawContext context, int x, int y, String title, String icon, boolean chosen, String count, IntConsumer action) {
+        if (chosen || over(x + 10, y, SIDE - 20, 18)) Ui.round(context, x + 10, y, SIDE - 20, 18, 6, chosen ? Ui.off() : Ui.cardHover());
+        Ui.icon(context, icon, x + 15, y + 4, 10, chosen ? Ui.accent() : Ui.dim());
+        Ui.text(context, title, x + 30, y + 5, chosen ? Ui.text() : Ui.dim());
+        if (!count.isEmpty()) Ui.text(context, count, x + SIDE - 15 - Ui.width(count), y + 5, Ui.dim());
+        hit(x + 10, y, SIDE - 20, 18, action);
     }
 
     private void header(DrawContext context, int x, int y) {
@@ -184,31 +208,25 @@ public class ClickGui extends Screen {
         Ui.icon(context, "plane", x + 15, y + 13, 14, Ui.accent());
         Ui.text(context, "Furaito", x + 34, y + 16, Ui.text());
 
-        float selected = animate("tabY", 38 + tab.ordinal() * 24, 38 + tab.ordinal() * 24);
-        if (page == 0) Ui.round(context, x + 10, y + selected, SIDE - 20, 21, 7, Ui.accent());
+        Ui.text(context, "Разделы", x + 14, y + 30, Ui.dim());
+        int total = 0;
+        for (Module m : Module.values()) if (m.enabled) total++;
+        row(context, x, y + 40, "Все", "plane", page == ALL, total > 0 ? "" + total : "", button -> open(ALL));
         for (Module.Tab t : Module.Tab.values()) {
-            int ty = y + 38 + t.ordinal() * 24;
-            boolean chosen = t == tab && page == 0;
             int on = 0;
             for (Module m : Module.values()) if (m.tab == t && m.enabled) on++;
-            if (!chosen && over(x + 10, ty, SIDE - 20, 21)) Ui.round(context, x + 10, ty, SIDE - 20, 21, 7, Ui.cardHover());
-            int color = chosen ? Ui.onAccent() : Ui.dim();
-            Ui.icon(context, TAB_ICONS[t.ordinal()], x + 16, ty + 5, 11, color);
-            Ui.text(context, t.title, x + 31, ty + 6, color);
-            if (on > 0) {
-                String count = String.valueOf(on);
-                Ui.text(context, count, x + SIDE - 16 - Ui.width(count), ty + 6, color);
-            }
-            hit(x + 10, ty, SIDE - 20, 21, button -> {
+            row(context, x, y + 60 + t.ordinal() * 20, t.title, TAB_ICONS[t.ordinal()], t == tab && page == 0,
+                    on > 0 ? "" + on : "", button -> {
                 tab = t;
-                page = 0;
-                editing = null;
-                search = "";
-                switchView();
+                open(0);
             });
         }
+        Ui.text(context, "Настройки", x + 14, y + 164, Ui.dim());
+        row(context, x, y + 174, "Друзья, конфиги", "globe", false, "", button -> client.setScreen(new SocialScreen(this)));
+        row(context, x, y + 193, "Вид меню", "sliders", page == LOOK, "", button -> open(LOOK));
+        row(context, x, y + 212, "Редактор HUD", "hud", false, "", button -> client.setScreen(new HudEditor()));
 
-        String title = !search.isEmpty() ? "Поиск" : page == PROFILE ? "Профиль" : page == LOOK ? "Вид меню" : tab.title;
+        String title = !search.isEmpty() ? "Поиск" : page == PROFILE ? "Профиль" : page == LOOK ? "Вид меню" : page == ALL ? "Все" : tab.title;
         Ui.text(context, title, x + SIDE + 10, y + 16, Ui.text());
         int sx = x + W - 118;
         Ui.round(context, sx, y + 10, 108, 21, 7, Ui.card());
@@ -259,19 +277,14 @@ public class ClickGui extends Screen {
     /** The profile card and the button of the look settings at the bottom of the side column. */
     private void footer(DrawContext context, int x, int y) {
         int py = y + H - 41;
-        boolean card = over(x + 10, py, SIDE - 42, 31);
-        boolean look = over(x + SIDE - 30, py, 20, 31);
-        Ui.round(context, x + 10, py, SIDE - 42, 31, 8, page == PROFILE ? Ui.off() : card ? Ui.cardHover() : Ui.window());
+        boolean card = over(x + 10, py, SIDE - 20, 31);
+        Ui.round(context, x + 10, py, SIDE - 20, 31, 8, page == PROFILE ? Ui.off() : card ? Ui.cardHover() : Ui.window());
         avatar(context, x + 14, py + 6, 19);
         String status = profileStatus();
-        Ui.text(context, fitText(profileName(), SIDE - 72), x + 37, py + (status.isEmpty() ? 12 : 6), Ui.text());
-        if (!status.isEmpty()) Ui.text(context, fitText(status, SIDE - 72), x + 37, py + 18, Ui.dim());
-        Ui.round(context, x + SIDE - 30, py, 20, 31, 8, page == LOOK ? Ui.accent() : look ? Ui.cardHover() : Ui.window());
-        Ui.icon(context, "sliders", x + SIDE - 26, py + 10, 12, page == LOOK ? Ui.onAccent() : Ui.dim());
+        Ui.text(context, fitText(profileName(), SIDE - 52), x + 37, py + (status.isEmpty() ? 12 : 6), Ui.text());
+        if (!status.isEmpty()) Ui.text(context, fitText(status, SIDE - 52), x + 37, py + 18, Ui.dim());
         if (card) hint = "Твой профиль";
-        if (look) hint = "Настройки вида меню";
-        hit(x + 10, py, SIDE - 42, 31, button -> open(PROFILE));
-        hit(x + SIDE - 30, py, 20, 31, button -> open(LOOK));
+        hit(x + 10, py, SIDE - 20, 31, button -> open(PROFILE));
     }
 
     private void open(int chosen) {
@@ -363,7 +376,7 @@ public class ClickGui extends Screen {
         String query = search.trim().toLowerCase(Locale.ROOT);
         List<Module> list = new ArrayList<>();
         for (Module m : Module.values()) {
-            boolean match = query.isEmpty() ? m.tab == tab : m.title.toLowerCase(Locale.ROOT).contains(query);
+            boolean match = query.isEmpty() ? page == ALL || m.tab == tab : m.title.toLowerCase(Locale.ROOT).contains(query);
             if (match) list.add(m);
         }
         return list;
@@ -554,6 +567,7 @@ public class ClickGui extends Screen {
 
     @Override
     public boolean mouseClicked(Click click, boolean doubled) {
+        if (closing) return true;
         double x = unscale(click.x(), width);
         double y = unscale(click.y(), height);
         // A click ends typing; a click on the same line starts it again.
@@ -578,6 +592,7 @@ public class ClickGui extends Screen {
     @Override
     public boolean keyPressed(KeyInput input) {
         int code = input.key();
+        if (closing) return true;
         if (typing != null) {
             if (code == GLFW.GLFW_KEY_ENTER || code == GLFW.GLFW_KEY_ESCAPE) typing = null;
             else if (code == GLFW.GLFW_KEY_BACKSPACE) {

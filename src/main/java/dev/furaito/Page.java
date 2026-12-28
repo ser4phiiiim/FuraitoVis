@@ -28,6 +28,22 @@ public abstract class Page extends Screen {
     private int mouseY;
     protected float scroll;
     protected float maxScroll;
+    private Runnable leaving;
+    private long leaveStart;
+
+    /** Plays the closing animation and only then does the action. */
+    protected void leave(Runnable action) {
+        if (Ui.option("animations", 0, 2) == 1) action.run();
+        else if (leaving == null) {
+            leaving = action;
+            leaveStart = System.currentTimeMillis();
+        }
+    }
+
+    @Override
+    public void close() {
+        leave(() -> super.close());
+    }
 
     protected Page(String title) {
         super(Text.literal(title));
@@ -51,7 +67,8 @@ public abstract class Page extends Screen {
             Ui.round(context, width * 0.9f - r, height * 0.9f - r, r * 2, r * 2, r, 0x07000000 | glow);
         }
         super.render(context, rawX, rawY, delta);
-        float scale = fit();
+        float left0 = leaving == null ? 1 : Math.max(0.1f, 1 - (System.currentTimeMillis() - leaveStart) / 160f);
+        float scale = fit() * left0;
         float left = (width - W * scale) / 2;
         float top = (height - H * scale) / 2;
         mouseX = (int) ((rawX - left) / scale);
@@ -64,6 +81,11 @@ public abstract class Page extends Screen {
         Ui.round(context, 0, 0, W, H, 12, 0xFF000000 | Ui.window());
         draw(context);
         context.getMatrices().popMatrix();
+        if (leaving != null && left0 <= 0.1f) {
+            Runnable action = leaving;
+            leaving = null;
+            action.run();
+        }
     }
 
     protected boolean over(float x, float y, float w, float h) {
@@ -77,7 +99,7 @@ public abstract class Page extends Screen {
     protected void header(DrawContext context, String title, Screen back) {
         Ui.icon(context, "plane", 12, 11, 13, Ui.accent());
         Ui.text(context, title, 31, 14, Ui.text());
-        button(context, "Назад", W - 58, 7, 50, false, () -> client.setScreen(back));
+        button(context, "Назад", W - 58, 7, 50, false, () -> leave(() -> client.setScreen(back)));
     }
 
     protected void button(DrawContext context, String label, float x, float y, float w, boolean accent, Runnable action) {
@@ -119,6 +141,7 @@ public abstract class Page extends Screen {
         float x = (float) (click.x() - (width - W * scale) / 2) / scale;
         float y = (float) (click.y() - (height - H * scale) / 2) / scale;
         focus = null;
+        if (leaving != null) return true;
         for (int i = hits.size() - 1; i >= 0; i--) {
             Hit hit = hits.get(i);
             if (x >= hit.x && x < hit.x + hit.w && y >= hit.y && y < hit.y + hit.h) {
