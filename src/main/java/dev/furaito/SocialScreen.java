@@ -17,12 +17,18 @@ public class SocialScreen extends Page {
     private String confirm = "";
 
     public SocialScreen(Screen parent) {
+        this(parent, false);
+    }
+
+    public SocialScreen(Screen parent, boolean configs) {
         super("Друзья и конфиги");
         this.parent = parent;
+        this.configs = configs;
     }
 
     @Override
     protected void init() {
+        super.init();
         Cloud.message = "";
         Cloud.refreshFriends();
         Cloud.refreshConfigs();

@@ -18,7 +18,7 @@ import java.util.function.IntConsumer;
 
 public class ClickGui extends Screen {
     private static final int W = 516;
-    private static final int H = 280;
+    private static final int H = 312;
     /** Width of the column with the sections. */
     private static final int SIDE = 128;
     /** Where the scrolling part of the window starts and ends. */
@@ -35,6 +35,10 @@ public class ClickGui extends Screen {
     private static final int LOOK = 2;
     private static final int ALL = 3;
     private boolean closing;
+    /** What to do when the window has closed; null returns to the game. */
+    private Runnable after;
+    /** The change of view that waits for the old view to slide away. */
+    private Runnable pending;
     private static final String[] TAB_ICONS = {"eye", "globe", "hud", "gear", "hat"};
 
     /** A clickable place; the list is rebuilt on every frame together with the picture. */
@@ -111,6 +115,22 @@ public class ClickGui extends Screen {
         return over(x, y, w, h) && mouseY >= top() + TOP && mouseY < top() + BOTTOM;
     }
 
+    private void change(Runnable action) {
+        if (Ui.option("animations", 0, 2) == 1) {
+            action.run();
+            switchView();
+        } else pending = action;
+    }
+
+    /** Closes the window with its animation and only then opens another screen. */
+    private void leaveTo(Runnable action) {
+        if (Ui.option("animations", 0, 2) == 1) action.run();
+        else {
+            after = action;
+            closing = true;
+        }
+    }
+
     private void switchView() {
         shown = 0;
         scroll = 0;
@@ -133,7 +153,13 @@ public class ClickGui extends Screen {
         // Without animations every value jumps to its end at once.
         if (Ui.option("animations", 0, 2) == 1) step = 1;
         opened = closing ? Math.max(0f, opened - step / 0.18f) : Math.min(1f, opened + step / 0.22f);
-        shown = Math.min(1f, shown + step / 0.2f);
+        shown = pending != null ? Math.max(0f, shown - step / 0.1f) : Math.min(1f, shown + step / 0.2f);
+        if (pending != null && shown == 0) {
+            Runnable action = pending;
+            pending = null;
+            action.run();
+            switchView();
+        }
         mouseX = (int) unscale(rawX, width);
         mouseY = (int) unscale(rawY, height);
         hits.clear();
@@ -149,6 +175,7 @@ public class ClickGui extends Screen {
 
         Ui.round(context, x - 3, y - 1, W + 6, H + 7, 15, 0x28000000);
         Ui.round(context, x - 1, y, W + 2, H + 2, 13, 0x30000000);
+        Ui.round(context, x - 0.6f, y - 0.6f, W + 1.2f, H + 1.2f, 13, Ui.line());
         Ui.round(context, x, y, W, H, 12, Ui.window());
         // Slowly falling stars, the same as on the site.
         if (!Ui.light()) for (int i = 0; i < 45; i++) {
@@ -185,7 +212,10 @@ public class ClickGui extends Screen {
         Ui.round(context, x + (W - hintWidth) / 2f - 10, y + H + 5, hintWidth + 20, 15, 7, Ui.window());
         Ui.centered(context, hint, x + W / 2, y + H + 8, Ui.text());
         context.getMatrices().popMatrix();
-        if (closing && opened <= 0.15f) super.close();
+        if (closing && opened <= 0.15f) {
+            if (after != null) after.run();
+            else super.close();
+        }
     }
 
     @Override
@@ -196,40 +226,48 @@ public class ClickGui extends Screen {
 
     /** One row of the side column. */
     private void row(DrawContext context, int x, int y, String title, String icon, boolean chosen, String count, IntConsumer action) {
-        if (chosen || over(x + 10, y, SIDE - 20, 18)) Ui.round(context, x + 10, y, SIDE - 20, 18, 6, chosen ? Ui.off() : Ui.cardHover());
-        Ui.icon(context, icon, x + 15, y + 4, 10, chosen ? Ui.accent() : Ui.dim());
-        Ui.text(context, title, x + 30, y + 5, chosen ? Ui.text() : Ui.dim());
+        float glow = animate("side" + title, chosen ? 1 : over(x + 10, y, SIDE - 20, 18) ? 0.5f : 0, chosen ? 1 : 0);
+        if (glow > 0) Ui.round(context, x + 10, y, SIDE - 20, 18, 6, Ui.mix(Ui.window(), Ui.cardHover(), glow));
+        Ui.icon(context, icon, x + 15, y + 4, 10, Ui.text());
+        Ui.text(context, title, x + 30, y + 5, Ui.text());
         if (!count.isEmpty()) Ui.text(context, count, x + SIDE - 15 - Ui.width(count), y + 5, Ui.dim());
         hit(x + 10, y, SIDE - 20, 18, action);
     }
 
     private void header(DrawContext context, int x, int y) {
-        Ui.round(context, x + 5, y + 5, SIDE - 10, H - 10, 9, Ui.card());
+        Ui.panel(context, x + 5, y + 5, SIDE - 10, H - 10, 10, Ui.window());
         Ui.icon(context, "plane", x + 15, y + 13, 14, Ui.accent());
         Ui.text(context, "Furaito", x + 34, y + 16, Ui.text());
 
         Ui.text(context, "Разделы", x + 14, y + 30, Ui.dim());
         int total = 0;
         for (Module m : Module.values()) if (m.enabled) total++;
-        row(context, x, y + 40, "Все", "plane", page == ALL, total > 0 ? "" + total : "", button -> open(ALL));
+        row(context, x, y + 40, "Все", "grid", page == ALL, total > 0 ? "" + total : "", button -> open(ALL));
         for (Module.Tab t : Module.Tab.values()) {
             int on = 0;
             for (Module m : Module.values()) if (m.tab == t && m.enabled) on++;
             row(context, x, y + 60 + t.ordinal() * 20, t.title, TAB_ICONS[t.ordinal()], t == tab && page == 0,
                     on > 0 ? "" + on : "", button -> {
-                tab = t;
-                open(0);
+                open(0, t);
             });
         }
-        Ui.text(context, "Настройки", x + 14, y + 164, Ui.dim());
-        row(context, x, y + 174, "Друзья, конфиги", "globe", false, "", button -> client.setScreen(new SocialScreen(this)));
-        row(context, x, y + 193, "Вид меню", "sliders", page == LOOK, "", button -> open(LOOK));
-        row(context, x, y + 212, "Редактор HUD", "hud", false, "", button -> client.setScreen(new HudEditor()));
+        Ui.text(context, "Настройки", x + 14, y + 165, Ui.dim());
+        row(context, x, y + 175, "Конфиги", "cloud", false, "",
+                button -> leaveTo(() -> client.setScreen(new SocialScreen(new ClickGui(), true))));
+        row(context, x, y + 194, "Друзья", "users", false, "",
+                button -> leaveTo(() -> client.setScreen(new SocialScreen(new ClickGui(), false))));
+        row(context, x, y + 213, "Вид меню", "sliders", page == LOOK, "", button -> open(LOOK));
+        row(context, x, y + 232, "Редактор HUD", "hud", false, "", button -> leaveTo(() -> client.setScreen(new HudEditor())));
+        row(context, x, y + 251, "Поиск", "search", !search.isEmpty(), "", button -> open(ALL));
 
         String title = !search.isEmpty() ? "Поиск" : page == PROFILE ? "Профиль" : page == LOOK ? "Вид меню" : page == ALL ? "Все" : tab.title;
-        Ui.text(context, title, x + SIDE + 10, y + 16, Ui.text());
+        String icon = !search.isEmpty() ? "search" : page == PROFILE ? "plane" : page == LOOK ? "sliders"
+                : page == ALL ? "grid" : TAB_ICONS[tab.ordinal()];
+        Ui.panel(context, x + SIDE + 8, y + 10, 21, 21, 7, Ui.window());
+        Ui.icon(context, icon, x + SIDE + 13, y + 15, 11, Ui.text());
+        Ui.text(context, title, x + SIDE + 36, y + 16, Ui.text());
         int sx = x + W - 118;
-        Ui.round(context, sx, y + 10, 108, 21, 7, Ui.card());
+        Ui.panel(context, sx, y + 10, 108, 21, 7, Ui.card());
         boolean caret = System.currentTimeMillis() / 500 % 2 == 0;
         if (search.isEmpty()) Ui.text(context, "Начни печатать...", sx + 9, y + 16, Ui.dim());
         else {
@@ -245,7 +283,7 @@ public class ClickGui extends Screen {
             Ui.round(context, mx, y + 10, w, 21, 7, over(mx, y + 10, w, 21) ? Ui.mix(Ui.accent(), Ui.text(), 0.2f) : Ui.accent());
             Ui.text(context, move, mx + 9, y + 16, Ui.onAccent());
             if (over(mx, y + 10, w, 21)) hint = "Перетаскивай элементы HUD мышкой";
-            hit(mx, y + 10, w, 21, button -> client.setScreen(new HudEditor()));
+            hit(mx, y + 10, w, 21, button -> leaveTo(() -> client.setScreen(new HudEditor())));
         }
     }
 
@@ -278,27 +316,33 @@ public class ClickGui extends Screen {
     private void footer(DrawContext context, int x, int y) {
         int py = y + H - 41;
         boolean card = over(x + 10, py, SIDE - 20, 31);
-        Ui.round(context, x + 10, py, SIDE - 20, 31, 8, page == PROFILE ? Ui.off() : card ? Ui.cardHover() : Ui.window());
+        Ui.panel(context, x + 10, py, SIDE - 20, 31, 8, page == PROFILE || card ? Ui.cardHover() : Ui.window());
         avatar(context, x + 14, py + 6, 19);
-        String status = profileStatus();
-        Ui.text(context, fitText(profileName(), SIDE - 52), x + 37, py + (status.isEmpty() ? 12 : 6), Ui.text());
-        if (!status.isEmpty()) Ui.text(context, fitText(status, SIDE - 52), x + 37, py + 18, Ui.dim());
+        String status = profileStatus().isEmpty() ? "Furaito Visuals" : profileStatus();
+        Ui.text(context, fitText(profileName(), SIDE - 52), x + 37, py + 6, Ui.text());
+        Ui.text(context, fitText(status, SIDE - 52), x + 37, py + 18, Ui.dim());
         if (card) hint = "Твой профиль";
         hit(x + 10, py, SIDE - 20, 31, button -> open(PROFILE));
     }
 
     private void open(int chosen) {
-        page = chosen;
-        editing = null;
-        search = "";
-        switchView();
+        open(chosen, tab);
+    }
+
+    private void open(int chosen, Module.Tab next) {
+        change(() -> {
+            tab = next;
+            page = chosen;
+            editing = null;
+            search = "";
+        });
     }
 
     /** One line of a settings page: a name on the left and a value on the right. */
     private void option(DrawContext context, int x, int y, String title, String value, IntConsumer action) {
         int w = W - SIDE - 18;
         float glow = animate("opt" + title, hover(x + 8, y, w, 23) ? 1 : 0, 0);
-        Ui.round(context, x + 8, y, w, 23, 7, Ui.mix(Ui.card(), Ui.cardHover(), glow));
+        Ui.panel(context, x + 8, y, w, 23, 7, Ui.mix(Ui.card(), Ui.cardHover(), glow));
         Ui.text(context, title, x + 18, y + 7, Ui.dim());
         Ui.text(context, value, x + w - 2 - Ui.width(value), y + 7, Ui.text());
         contentHit(x + 8, y, w, 23, action);
@@ -406,7 +450,7 @@ public class ClickGui extends Screen {
             float glow = animate("over" + m, over ? 1 : 0, 0);
             float on = animate("on" + m, m.enabled ? 1 : 0, m.enabled ? 1 : 0);
 
-            Ui.round(context, mx, my, cardWidth, cardHeight, 8, Ui.mix(Ui.card(), Ui.cardHover(), glow));
+            Ui.panel(context, mx, my, cardWidth, cardHeight, 8, Ui.mix(Ui.card(), Ui.cardHover(), glow));
             if (on > 0) Ui.round(context, mx + 1, my + cardHeight / 2 - 8, 2, 16, 1, Ui.mix(Ui.accent() & 0xFFFFFF, Ui.accent(), on));
             Ui.text(context, binding == m ? "Нажми клавишу..." : m.title, mx + 12, my + (compact ? 9 : 7),
                     Ui.mix(Ui.dim(), Ui.text(), Math.max(on, glow)));
@@ -432,14 +476,10 @@ public class ClickGui extends Screen {
                     m.enabled = !m.enabled;
                     Extras.toggled(m.enabled);
                 } else if (button == 1) {
-                    editing = m;
-                    switchView();
+                    change(() -> editing = m);
                 } else if (button == 2) binding = m;
             });
-            contentHit(mx + cardWidth - 64, my + cardHeight / 2 - 10, 24, 20, button -> {
-                editing = m;
-                switchView();
-            });
+            contentHit(mx + cardWidth - 64, my + cardHeight / 2 - 10, 24, 20, button -> change(() -> editing = m));
         }
         return list.size() * gap;
     }
@@ -458,10 +498,7 @@ public class ClickGui extends Screen {
         Ui.round(context, x + 8, y, 24, 22, 7, back ? Ui.cardHover() : Ui.card());
         Ui.centered(context, "<", x + 20, y + 6, Ui.text());
         Ui.text(context, module.title, x + 40, y + 6, Ui.accent());
-        contentHit(x + 8, y, Ui.width(module.title) + 36, 22, button -> {
-            editing = null;
-            switchView();
-        });
+        contentHit(x + 8, y, Ui.width(module.title) + 36, 22, button -> change(() -> editing = null));
         Ui.text(context, fitText(Info.of(module), cardWidth), x + 10, y + 29, Ui.dim());
 
         int rows = module.settings.length + 1;
@@ -473,7 +510,7 @@ public class ClickGui extends Screen {
             String value = !bind ? s.value()
                     : binding == module ? "нажми клавишу..." : module.key < 0 ? "нет" : Hud.keyName(module.key);
             float glow = animate("row" + module + i, hover(x + 8, ry, cardWidth, 21) ? 1 : 0, 0);
-            Ui.round(context, x + 8, ry, cardWidth, 21, 7, Ui.mix(Ui.card(), Ui.cardHover(), glow));
+            Ui.panel(context, x + 8, ry, cardWidth, 21, 7, Ui.mix(Ui.card(), Ui.cardHover(), glow));
             Ui.text(context, title, x + 18, ry + 6, Ui.dim());
             Ui.text(context, value, x + cardWidth - 2 - Ui.width(value), ry + 6, Ui.text());
             contentHit(x + 8, ry, cardWidth, 21, button -> {
@@ -495,8 +532,7 @@ public class ClickGui extends Screen {
             else Ui.round(context, tx, y, w, 19, 9, hover(tx, y, w, 19) ? Ui.cardHover() : Ui.card());
             Ui.text(context, c.title, tx + 6, y + 5, c == category ? Ui.onAccent() : Ui.dim());
             contentHit(tx, y, w, 19, button -> {
-                category = c;
-                switchView();
+                change(() -> category = c);
             });
             tx += w + 3;
         }

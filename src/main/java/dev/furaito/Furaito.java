@@ -14,6 +14,10 @@ import net.minecraft.client.gui.screen.TitleScreen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.text.Text;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenKeyboardEvents;
+import net.minecraft.client.gui.screen.GameMenuScreen;
+import net.minecraft.client.gui.screen.multiplayer.MultiplayerScreen;
+import net.minecraft.client.gui.screen.world.SelectWorldScreen;
 import net.fabricmc.fabric.api.client.screen.v1.Screens;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.util.InputUtil;
@@ -33,20 +37,20 @@ public class Furaito implements ClientModInitializer {
     public void onInitializeClient() {
         Config.load();
 
-        // The way back from the ordinary title screen to ours.
-        ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> {
-            if (screen.getClass() != TitleScreen.class) return;
-            Screens.getButtons(screen).add(ButtonWidget.builder(Text.literal("Меню Furaito"), button -> {
-                MainMenu.vanilla = false;
-                Ui.setOption("mainmenu", 0);
-                Config.save();
-                client.setScreen(new MainMenu());
-            }).dimensions(4, 4, 90, 20).build());
-        });
-
         KeyBinding menu = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "Открыть меню Furaito", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_SHIFT,
                 KeyBinding.Category.create(Identifier.of("furaito", "main"))));
+
+        // The way back from the ordinary menus to ours: a button and the menu key.
+        ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> {
+            if (!(screen instanceof TitleScreen || screen instanceof GameMenuScreen
+                    || screen instanceof MultiplayerScreen || screen instanceof SelectWorldScreen)) return;
+            Screens.getButtons(screen).add(ButtonWidget.builder(Text.literal("Меню Furaito"), button -> back(client))
+                    .dimensions(4, 4, 90, 20).build());
+            ScreenKeyboardEvents.afterKeyPress(screen).register((current, key) -> {
+                if (menu.matchesKey(key)) back(client);
+            });
+        });
 
         KeyBinding zoom = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "Зум Furaito", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_C,
@@ -116,6 +120,19 @@ public class Furaito implements ClientModInitializer {
         });
 
         HudElementRegistry.addLast(Identifier.of("furaito", "hud"), (context, tickCounter) -> Hud.render(context));
+    }
+
+    /** In a world it opens the client menu, outside of it our main menu. */
+    private static void back(MinecraftClient client) {
+        if (client.world != null) {
+            client.setScreen(new ClickGui());
+            Extras.menu(true);
+            return;
+        }
+        MainMenu.vanilla = false;
+        Ui.setOption("mainmenu", 0);
+        Config.save();
+        client.setScreen(new MainMenu());
     }
 
     private static void hideable(Identifier element, int option) {

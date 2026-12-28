@@ -57,6 +57,11 @@ public abstract class Page extends Screen {
     }
 
     @Override
+    protected void init() {
+        leaving = null;
+    }
+
+    @Override
     public void render(DrawContext context, int rawX, int rawY, float delta) {
         // Our own background: a plain color with two soft spots of the client color.
         context.fill(0, 0, width, height, 0xFF000000 | Ui.window());

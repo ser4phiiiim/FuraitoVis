@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Furaito Visuals</title>
 <meta name="claude:search" content="Лендинг визуального клиента Furaito Visuals для Minecraft. Живое превью с тумблерами: прицел, частицы, круги прыжка, HUD. Тёмный стиль с бумажным самолётиком.">
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Manrope:wght@400;600;700&family=Pinyon+Script&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#000;--card:#0c0c0e;--line:#1f1f24;--text:#f2f2f4;--dim:#85858f;--acc:#6fe3c4;--warm:#ffb08a}
+:root{--bg:#000;--card:#0b0b0c;--line:#1c1c1f;--text:#f2f2f4;--dim:#7d7d83;--acc:#6fe3c4}
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
 body{background:var(--bg);color:var(--text);font:400 16px/1.6 Manrope,system-ui,sans-serif;overflow-x:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
@@ -16,9 +16,9 @@ h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;line-height:1.15}
 .wrap{max-width:1120px;margin:0 auto;padding-inline:20px}
 a{color:inherit;text-decoration:none}
 .btn{display:inline-block;border:1px solid var(--line);background:var(--card);color:var(--text);padding:13px 24px;border-radius:12px;font:700 15px Manrope,sans-serif;cursor:pointer;transition:transform .15s,border-color .15s}
-.btn:hover{transform:translateY(-2px);border-color:var(--acc)}
-.btn.main{background:var(--acc);border-color:var(--acc);color:#06221b}
-:focus-visible{outline:2px solid var(--warm);outline-offset:3px}
+.btn:hover{transform:translateY(-2px);border-color:#55555c}
+.btn.main{background:#f2f2f4;border-color:#f2f2f4;color:#08080a}
+:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
 section{padding:clamp(120px,22vh,220px) 0 0;scroll-margin-top:0}
 section:last-of-type{padding-bottom:clamp(120px,22vh,220px)}
 h2{font-size:clamp(22px,3.4vw,34px);margin-bottom:28px}
@@ -28,8 +28,23 @@ body::after{background-size:310px 100px;animation-duration:12s}
 body{background:none}html{background:#000}
 @keyframes fall{to{transform:translateY(200px)}}
 </style>
+<script>if(!matchMedia("(prefers-reduced-motion:reduce)").matches)document.documentElement.classList.add("js","intro")</script>
+<style>
+#intro{display:none}
+.intro #intro{display:grid;place-items:center;position:fixed;inset:0;z-index:20;background:#000;cursor:pointer;transition:opacity .45s}
+#intro span{font:400 clamp(72px,16vw,160px)/1.5 "Pinyon Script",cursive;padding:0 .3em;text-shadow:0 0 18px #fff6;clip-path:inset(0 100% 0 0);animation:write 1.3s .25s cubic-bezier(.5,0,.4,1) forwards}
+@keyframes write{to{clip-path:inset(0 0 0 0)}}
+#intro.out{opacity:0;pointer-events:none}
+.word{display:inline-block;white-space:nowrap}
+.js .ch{display:inline-block;opacity:0;filter:blur(14px);text-shadow:0 0 22px #fff}
+.js .go .ch{animation:appear .9s forwards;animation-delay:var(--d)}
+@keyframes appear{to{opacity:1;filter:blur(0);text-shadow:0 0 0 #fff0}}
+.js .reveal{opacity:0;filter:blur(12px);transform:translateY(24px);transition:opacity .7s,filter .7s,transform .7s}
+.js .reveal.in{opacity:1;filter:none;transform:none}
+</style>
 </head>
 <body>
+<div id="intro" aria-hidden="true"><span>Furaito</span></div>
 
 <style>
 header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-top:20px}
@@ -39,8 +54,8 @@ nav a:hover{color:var(--text)}
 header .btn{padding:9px 18px;font-size:14px}
 @media(max-width:720px){nav{display:none}}
 </style>
-<header class="wrap">
-  <a class="logo" href="#top"><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><path d="M2 15 30 3 22 29 15 20Z" fill="#6fe3c4"/><path d="M15 20 30 3 11 17 12 27Z" fill="#ffb08a"/></svg>Furaito</a>
+<header class="wrap reveal">
+  <a class="logo" href="#top"><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><path d="M2 15 30 3 22 29 15 20Z" fill="#f2f2f4"/><path d="M15 20 30 3 11 17 12 27Z" style="fill:var(--acc)"/></svg>Furaito</a>
   <nav><a href="#preview">Превью</a><a href="#features">Функции</a><a href="#faq">Вопросы</a></nav>
   <button class="btn" data-download>Скачать</button>
 </header>
@@ -48,7 +63,7 @@ header .btn{padding:9px 18px;font-size:14px}
 <style>
 .hero{padding-block:72px 36px;display:grid;grid-template-columns:1.4fr 1fr;gap:40px;align-items:end}
 .hero h1{font-size:clamp(36px,6.5vw,72px)}
-.hero h1 span{color:var(--acc)}
+
 .hero p{color:var(--dim);margin-bottom:20px}
 .actions{display:flex;flex-wrap:wrap;gap:12px}
 .hero small{display:block;margin-top:14px;color:var(--dim)}
@@ -56,8 +71,8 @@ header .btn{padding:9px 18px;font-size:14px}
 .hero{display:block;text-align:center}.hero h1{font-size:clamp(48px,9vw,104px);margin-bottom:20px}.hero p{max-width:520px;margin-inline:auto}.actions{justify-content:center}.hero h1 span{color:inherit}
 </style>
 <div class="wrap hero" id="top">
-  <h1>Твоя игра.<br><span>Твой полёт.</span></h1>
-  <div>
+  <h1 id="h1">Твоя игра.<br>Твой полёт.</h1>
+  <div class="reveal">
     <p>Furaito Visuals — визуальный клиент для Minecraft: прицел, эффекты и HUD, которые настраиваются под тебя.</p>
     <div class="actions"><button class="btn main" data-download>Скачать клиент</button><a class="btn" href="#preview">Попробовать тут</a></div>
     <small id="versions"></small>
@@ -65,67 +80,66 @@ header .btn{padding:9px 18px;font-size:14px}
 </div>
 
 <style>
-.gui{--win:#08080a;--g-card:#121214;--hov:#1c1c20;--off:#2a2a30;--g-text:#f2f2f4;--g-dim:#85858f;max-width:860px;margin:0 auto;border:1px solid #1f1f24;display:grid;grid-template-columns:200px minmax(0,1fr);gap:12px;background:var(--win);color:var(--g-text);border-radius:20px;padding:10px;scroll-margin-top:20px;box-shadow:0 30px 80px #0008}
-.gui[data-theme="1"]{--win:#f2f5f9;--g-card:#e6ebf2;--hov:#dae1eb;--off:#c3ccd9;--g-text:#18202b;--g-dim:#66758a}
-.gui[data-theme="2"]{--win:#050608;--g-card:#0f1116;--hov:#1a1e26;--off:#262b34;--g-dim:#7a828f}
-.gui[data-theme="3"]{--win:#101a2e;--g-card:#182640;--hov:#223456;--off:#30436a;--g-dim:#8fa3c4}
+.gui{--win:#050505;--g-card:#0e0e0f;--line2:#1d1d20;--hov:#19191b;--off:#26262a;--g-text:#f2f2f4;--g-dim:#7d7d83;max-width:900px;margin:0 auto;border:1px solid var(--line2);display:grid;grid-template-columns:200px minmax(0,1fr);gap:14px;background:var(--win);color:var(--g-text);border-radius:22px;padding:12px;scroll-margin-top:20px;box-shadow:0 30px 90px #000c,0 0 70px #ffffff0d}
+.gui[data-theme="1"]{--win:#f4f5f7;--g-card:#eaebee;--line2:#d9dbe0;--hov:#dee0e5;--off:#c5c8cf;--g-text:#17181c;--g-dim:#696c75}
+.gui[data-theme="2"]{--win:#000;--g-card:#070708;--line2:#18181a;--hov:#111113;--off:#222226}
+.gui[data-theme="3"]{--win:#0c1424;--g-card:#121d33;--line2:#22304d;--hov:#1b2a48;--off:#30436a;--g-dim:#8fa3c4}
 .gui button{font:600 14px Manrope,sans-serif;color:inherit;background:none;border:0;cursor:pointer;text-align:left}
-.gui svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.side{display:flex;flex-direction:column;gap:4px;background:var(--g-card);border-radius:14px;padding:10px}
-.brand{display:flex;align-items:center;gap:8px;font-weight:700;padding:4px 8px 12px}
-.brand svg{color:var(--acc)}
-.side .tab{display:flex;align-items:center;gap:10px;width:100%;padding:9px 10px;border-radius:10px;color:var(--g-dim)}
-.side .tab:hover{background:var(--hov)}
-.side .tab[aria-pressed=true]{background:var(--acc);color:#0c1116}
-.gui[data-theme="1"] .side .tab[aria-pressed=true]{color:#fff}
-.foot{display:flex;gap:6px;margin-top:auto;padding-top:12px}
-.foot button{background:var(--win);border-radius:12px;padding:8px;display:flex;align-items:center;gap:8px}
-.foot button[aria-pressed=true]{background:var(--off)}
-#me{flex:1;min-width:0}
-#me b{display:block;width:30px;height:30px;border-radius:8px;background:var(--acc);color:#0c1116;text-align:center;line-height:30px;flex:none}
-#me small{display:block;color:var(--g-dim);font-size:12px;line-height:1.3}
-#me span{line-height:1.3}
-.gmain{min-width:0;display:flex;flex-direction:column;gap:8px;height:420px}
-.head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 2px}
-#title{font-weight:700}
-#search{width:180px;max-width:55%;background:var(--g-card);border:0;border-radius:10px;color:var(--g-text);padding:9px 12px;font:600 13px Manrope,sans-serif}
-#mods{overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding-right:4px}
-.mod{display:flex;justify-content:space-between;align-items:center;gap:10px;flex:none;min-height:52px;padding:6px 14px;border-radius:12px;background:var(--g-card);color:var(--g-dim);font-weight:600;font-size:14px;cursor:pointer;line-height:1.35}
+.gui svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.side{display:flex;flex-direction:column;gap:2px;border:1px solid var(--line2);border-radius:14px;padding:10px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:15px;padding:6px 8px 4px}
+.label{color:var(--g-dim);font-size:11px;font-weight:600;padding:12px 8px 5px}
+#tabs{display:flex;flex-direction:column;gap:2px}
+.gui .side .tab{display:flex;align-items:center;gap:10px;width:100%;padding:7px 9px;border-radius:9px;transition:background .2s}
+.gui .side .tab:hover{background:var(--g-card)}
+.gui .side .tab[aria-pressed=true]{background:var(--hov)}
+.side .tab i{margin-left:auto;font-style:normal;font-size:12px;color:var(--g-dim)}
+.gui #me{display:flex;align-items:center;gap:10px;margin-top:auto;border:1px solid var(--line2);border-radius:12px;padding:8px}
+.gui #me[aria-pressed=true]{background:var(--hov)}
+#me b{width:32px;height:32px;border-radius:9px;background:var(--hov);display:grid;place-items:center;flex:none}
+#me span{line-height:1.3}#me small{display:block;color:var(--g-dim);font-size:11px}
+.gmain{min-width:0;display:flex;flex-direction:column;gap:10px;height:500px}
+.head{display:flex;align-items:center;gap:10px}
+.ico{width:34px;height:34px;display:grid;place-items:center;border:1px solid var(--line2);border-radius:10px;flex:none}
+.gui #x{justify-content:center;text-align:center}
+#title{font-weight:700;font-size:14px;margin-right:auto}
+#search{width:200px;max-width:42%;min-width:0;background:var(--g-card);border:1px solid var(--line2);border-radius:10px;color:var(--g-text);padding:8px 12px;font:600 13px Manrope,sans-serif}
+#mods{overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding-right:4px;flex:1;min-height:0;scrollbar-width:thin;scrollbar-color:var(--off) transparent}
+.mod,.row{flex:none;background:var(--g-card);border:1px solid var(--line2);border-radius:12px;font-weight:600;font-size:14px}
+.mod{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:54px;padding:7px 14px;cursor:pointer;line-height:1.35;transition:background .2s}
 .mod:hover{background:var(--hov)}
-.mod small{display:block;font-weight:600;font-size:12px;color:var(--g-dim)}
-.mod:has(input:checked){color:var(--g-text);box-shadow:inset 3px 0 0 var(--acc)}
-.mod input{appearance:none;width:40px;height:22px;border-radius:20px;background:var(--off);position:relative;cursor:pointer;flex:none;transition:background .2s}
-.mod input::after{content:"";position:absolute;width:16px;height:16px;border-radius:50%;background:var(--g-dim);top:3px;left:3px;transition:left .2s}
+.mod small{display:block;font-size:12px;color:var(--g-dim)}
+.mod input{appearance:none;width:38px;height:21px;border-radius:20px;background:var(--off);position:relative;cursor:pointer;flex:none;transition:background .2s}
+.mod input::after{content:"";position:absolute;width:15px;height:15px;border-radius:50%;background:var(--g-dim);top:3px;left:3px;transition:left .2s}
 .mod input:checked{background:var(--acc)}
-.mod input:checked::after{left:21px;background:#0c1116}
-.chips{display:flex;flex-wrap:wrap;gap:6px}
-.gui .chips button{background:var(--g-card);border-radius:20px;padding:6px 14px}
-.gui .chips button[aria-pressed=true]{background:var(--acc);color:#0c1116}
-.row{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;flex:none;background:var(--g-card);border-radius:12px;padding:12px 14px;color:var(--g-dim);font-weight:600;font-size:14px}
-.dots{display:flex;gap:6px}
-.gui .dots button{width:22px;height:22px;border-radius:50%;border:2px solid var(--off)}
-.gui .dots button[aria-pressed=true]{border-color:var(--g-text)}
+.mod input:checked::after{left:20px;background:#0c0c0e}
+.chips{display:flex;flex-wrap:wrap;gap:6px;flex:none}
+.gui .chips button{background:var(--g-card);border:1px solid var(--line2);border-radius:10px;padding:6px 14px}
+.gui .chips button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#0c0c0e}
+.row{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;padding:12px 14px;color:var(--g-dim)}
+.row .chips button{color:var(--g-text)}
+.dots{display:flex;flex-wrap:wrap;gap:8px}
+.gui .dots button{width:22px;height:22px;border-radius:50%;border:2px solid var(--g-card)}
+.gui .dots button[aria-pressed=true]{box-shadow:0 0 0 2px var(--g-text)}
 .empty{color:var(--g-dim);font-size:14px}
-.label{color:var(--g-dim);font-size:11px;padding:8px 10px 2px}
-.side .tab i{margin-left:auto;font-style:normal;font-size:12px}
-.side .tab[aria-pressed=true],.gui[data-theme="1"] .side .tab[aria-pressed=true]{background:var(--hov);color:var(--g-text)}
-.side .tab[aria-pressed=true] svg{color:var(--acc)}
-#x{margin-left:auto;padding:6px 10px;border-radius:8px}
 #open{display:block;margin:0 auto}#open[hidden]{display:none}
-@media(max-width:640px){.label{display:none}.gui{grid-template-columns:1fr}.brand{display:none}.side{flex-direction:row;flex-wrap:wrap}.side .tab{width:auto}#tabs{display:flex;flex-wrap:wrap;gap:4px}.foot{width:100%;padding-top:4px}}
+@media(max-width:640px){.label,.brand{display:none}.gui{grid-template-columns:minmax(0,1fr)}.side,#tabs{flex-direction:row;flex-wrap:wrap}.gui .side .tab{width:auto}.gui #me{margin-top:0}}
 </style>
-<div class="wrap">
+<div class="wrap reveal">
   <div class="gui" id="preview">
     <div class="side">
       <div class="brand"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg>Furaito</div>
       <small class="label">Разделы</small>
       <div id="tabs"></div>
       <small class="label">Настройки</small>
-      <button id="look" class="tab" aria-pressed="false" aria-label="Вид меню"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16M9 4v4M15 10v4M8 16v4"/></svg>Вид меню</button>
-      <div class="foot"><button id="me" aria-pressed="false" aria-label="Профиль"><b>P</b><span>Player<small>в полёте</small></span></button></div>
+      <button type="button" class="tab" data-page="configs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a5 5 0 1 1 1-9.9A6 6 0 0 1 19.5 10 4 4 0 0 1 18 18z"/></svg>Конфиги</button>
+      <button type="button" class="tab" data-page="friends"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M16 4a4 4 0 0 1 0 8M18 14a7 7 0 0 1 4 7"/></svg>Друзья</button>
+      <button type="button" class="tab" data-page="look"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16M9 4v4M15 10v4M8 16v4"/></svg>Вид меню</button>
+      <button type="button" class="tab" id="find"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-5-5"/></svg>Поиск</button>
+      <button type="button" id="me" data-page="me"><b>P</b><span>Player<small>Furaito Visuals</small></span></button>
     </div>
     <div class="gmain">
-      <div class="head"><span id="title"></span><button id="x" type="button" aria-label="Закрыть меню">✕</button><input id="search" type="search" placeholder="Поиск" aria-label="Поиск модуля"></div>
+      <div class="head"><span class="ico" id="ticon"></span><span id="title"></span><input id="search" type="search" placeholder="Поиск" aria-label="Поиск модуля"><button id="x" class="ico" type="button" aria-label="Закрыть меню">✕</button></div>
       <div id="mods"></div>
     </div>
   </div>
@@ -135,19 +149,19 @@ header .btn{padding:9px 18px;font-size:14px}
 <style>
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px}
-.card h3{font-size:16px;margin-bottom:8px;color:var(--acc)}
+.card h3{font-size:19px;margin-bottom:8px}
 .card p{color:var(--dim);font-size:15px}
 @media(max-width:820px){.grid{grid-template-columns:1fr}}
 </style>
 <section class="wrap" id="features">
-  <h2>Что внутри</h2>
+  <h2 class="reveal">Что внутри</h2>
   <div class="grid">
-    <div class="card"><h3>Прицел</h3><p>Свой цвет и форма, чтобы прицел не терялся на фоне.</p></div>
-    <div class="card"><h3>Эффекты удара</h3><p>Частицы и маркер у прицела — сразу видно, что попал.</p></div>
-    <div class="card"><h3>Круги прыжка</h3><p>Расходящиеся кольца под ногами в цвет клиента.</p></div>
-    <div class="card"><h3>HUD</h3><p>FPS, пинг, клавиши, эффекты и здоровье цели на экране.</p></div>
-    <div class="card"><h3>Яркость</h3><p>Тёмные пещеры и ночь видно без факелов.</p></div>
-    <div class="card"><h3>Темы</h3><p>Один цвет меняет оформление всех элементов сразу.</p></div>
+    <div class="card reveal"><h3>Прицел</h3><p>Свой цвет и форма, чтобы прицел не терялся на фоне.</p></div>
+    <div class="card reveal"><h3>Эффекты удара</h3><p>Частицы и маркер у прицела — сразу видно, что попал.</p></div>
+    <div class="card reveal"><h3>Круги прыжка</h3><p>Расходящиеся кольца под ногами в цвет клиента.</p></div>
+    <div class="card reveal"><h3>HUD</h3><p>FPS, пинг, клавиши, эффекты и здоровье цели на экране.</p></div>
+    <div class="card reveal"><h3>Яркость</h3><p>Тёмные пещеры и ночь видно без факелов.</p></div>
+    <div class="card reveal"><h3>Темы</h3><p>Один цвет меняет оформление всех элементов сразу.</p></div>
   </div>
 </section>
 
@@ -157,15 +171,16 @@ summary{font-weight:700;cursor:pointer}
 details p{color:var(--dim);padding-top:8px}
 </style>
 <section class="wrap" id="faq">
-  <h2>Вопросы</h2>
-  <details><summary>Это чит?</summary><p>Furaito меняет то, как игра выглядит. Правила у серверов разные, поэтому перед игрой проверь, разрешены ли там клиентские модификации.</p></details>
-  <details><summary>На чём работает?</summary><p id="req"></p></details>
-  <details><summary>Просядет ли FPS?</summary><p>Зависит от компьютера и включённых эффектов. Каждый модуль можно выключить отдельно.</p></details>
+  <h2 class="reveal">Вопросы</h2>
+  <details class="reveal"><summary>Это чит?</summary><p>Furaito меняет то, как игра выглядит. Правила у серверов разные, поэтому перед игрой проверь, разрешены ли там клиентские модификации.</p></details>
+  <details class="reveal"><summary>На чём работает?</summary><p id="req"></p></details>
+  <details class="reveal"><summary>Просядет ли FPS?</summary><p>Зависит от компьютера и включённых эффектов. Каждый модуль можно выключить отдельно.</p></details>
 </section>
 
 <style>
 footer{border-top:1px solid var(--line);padding:28px 20px 40px;color:var(--dim);font-size:13px;text-align:center}
-#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:12px 20px;border-radius:10px;font-weight:700;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;width:max-content;max-width:90vw}
+#toast{z-index:10;position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:12px 20px;border-radius:10px;font-weight:700;font-size:14px;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;translate:0;width:max-content;max-width:90vw}
+#toast:not(.on){transform:translate(-50%,12px)}
 #toast.on{opacity:1}
 </style>
 <footer>© 2026 Furaito Visuals · Не связано с Mojang или Microsoft</footer>
@@ -197,10 +212,37 @@ const TABS={
 const COSMETICS={"Шляпы":["Цилиндр","Корона","Нимб","Ушки","Колпак","Кепка","Ковбойская","Рога","Санта","Наушники","Китайская"],"Очки":["Обычные","Тёмные","Монокль","Визор","3D","Пиксельные"],"Спина":["Рюкзак","Крылья ангела","Крылья демона","Катана","Джетпак","Щит"],"Плащи":["Ровный","С полосой","Градиент","Рваный","Флаг"],"На плече":["Птичка","Дрон","Котик","Призрак","Кубик"],"Мечи":["Катана","Алая катана","Сакура","Неон","Лёд","Огонь","Кристалл","Коса","Тесак","Кинжал"]};
 const COLORS=["#6fe3c4","#ffb08a","#8ab4ff","#ff7fb0","#ffe36e","#ff5c66","#a77bff","#f4f7fb"];
 const THEMES=["Тёмная","Светлая","Чёрная","Синяя"];
-const on=new Set(["Прицел","Частицы","Надпись Furaito","Клавиши"]);
-const worn={};
-let tab="Визуалы",page="",group="Шляпы",theme=0,color=0;
+const DEFAULT_ON=["Прицел","Частицы","Надпись Furaito","Клавиши"];
+const on=new Set(DEFAULT_ON);
+let worn={},tab="Визуалы",page="",group="Шляпы",theme=0,color=0,closed=false,faq=[],ready=false;
+const KEY="furaito-preview";
+const ALL_MODS=Object.values(TABS).flatMap(t=>t.mods);
 function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e}
+
+// Настройки пишутся сразу в три места: если браузер запрещает одно, сработает другое.
+function snapshot(){return JSON.stringify({t:Date.now(),on:[...on],worn,tab,page,group,theme,color,closed,faq})}
+function save(){
+  if(!ready)return;
+  const v=snapshot();
+  try{localStorage.setItem(KEY,v)}catch(e){}
+  try{document.cookie=KEY+"="+encodeURIComponent(v)+";max-age=31536000;path=/;SameSite=Lax"}catch(e){}
+  try{window.name=KEY+v}catch(e){}
+}
+function load(){
+  const found=[];
+  const add=f=>{try{const d=JSON.parse(f());if(d&&Array.isArray(d.on))found.push(d)}catch(e){}};
+  add(()=>localStorage.getItem(KEY));
+  add(()=>decodeURIComponent(document.cookie.split("; ").find(c=>c.startsWith(KEY+"=")).slice(KEY.length+1)));
+  add(()=>window.name.startsWith(KEY)?window.name.slice(KEY.length):null);
+  const d=found.sort((a,b)=>(b.t||0)-(a.t||0))[0];
+  if(!d)return;
+  on.clear();d.on.forEach(n=>on.add(n));worn={...d.worn};
+  if(d.tab==="Все"||TABS[d.tab])tab=d.tab;
+  page=d.page||"";if(COSMETICS[d.group])group=d.group;
+  theme=d.theme%THEMES.length||0;color=d.color%COLORS.length||0;
+  closed=!!d.closed;faq=Array.isArray(d.faq)?d.faq:[];
+}
+
 function chips(names,chosen,pick){
   const box=el("div","chips");
   names.forEach(n=>{const b=el("button","",n);b.type="button";b.setAttribute("aria-pressed",chosen===n);b.onclick=()=>{pick(n);draw()};box.append(b)});
@@ -212,9 +254,7 @@ function card([name,info]){
   i.onchange=()=>{i.checked?on.add(name):on.delete(name);counts();save()};
   l.append(t,i);return l;
 }
-const KEY="furaito-preview";
-function save(){try{localStorage.setItem(KEY,JSON.stringify({on:[...on],worn,tab,page,group,theme,color}))}catch(e){}}
-function counts(){[...$("tabs").children].forEach(b=>{const t=b.dataset.tab,m=t==="Все"?Object.values(TABS).flatMap(x=>x.mods):TABS[t].mods;b.querySelector("i").textContent=m.filter(x=>on.has(x[0])).length||""})}
+function counts(){[...$("tabs").children].forEach(b=>{const t=b.dataset.tab,m=t==="Все"?ALL_MODS:TABS[t].mods;b.querySelector("i").textContent=m.filter(x=>on.has(x[0])).length||""})}
 function lookPage(){
   const themes=el("div","row","Тема");
   themes.append(chips(THEMES,THEMES[theme],n=>theme=THEMES.indexOf(n)));
@@ -224,48 +264,105 @@ function lookPage(){
   colors.append(dots);
   return [themes,colors];
 }
+function configPage(){
+  const row=(title,label,act)=>{const r=el("div","row",title),c=el("div","chips"),b=el("button","",label);b.type="button";b.onclick=()=>{act();draw();toast("Сохранено")};c.append(b);r.append(c);return r};
+  return [
+    row("Все визуалы","Включить",()=>TABS["Визуалы"].mods.forEach(m=>on.add(m[0]))),
+    row("Все модули","Выключить",()=>on.clear()),
+    row("Настройки превью","Сбросить",()=>{on.clear();DEFAULT_ON.forEach(n=>on.add(n));worn={};theme=0;color=0}),
+    el("p","empty","Конфиги друзей и облако есть в самом клиенте.")];
+}
+const PAGES={me:["Профиль",()=>[el("div","row","Имя и статус настраиваются в самом клиенте"),el("div","row","Аватар: голова скина, буква или самолётик")]],
+  friends:["Друзья",()=>[el("div","row","Список друзей работает в самом клиенте, когда включено облако")]],
+  configs:["Конфиги",configPage],look:["Вид меню",lookPage]};
 function draw(){
   const q=$("search").value.trim().toLowerCase();
   let parts;
-  if(q){parts=Object.values(TABS).flatMap(t=>t.mods).filter(m=>m[0].toLowerCase().includes(q)).map(card);if(!parts.length)parts=[el("p","empty","Ничего не найдено")]}
-  else if(page==="me")parts=[el("div","row","Имя и статус настраиваются в самом клиенте"),el("div","row","Аватар: голова скина, буква или самолётик")];
-  else if(page==="look")parts=lookPage();
+  if(q){parts=ALL_MODS.filter(m=>m[0].toLowerCase().includes(q)).map(card);if(!parts.length)parts=[el("p","empty","Ничего не найдено")]}
+  else if(PAGES[page])parts=PAGES[page][1]();
   else if(tab==="Косметика")parts=[chips(Object.keys(COSMETICS),group,n=>group=n),chips(COSMETICS[group],worn[group],n=>worn[group]=worn[group]===n?"":n)];
-  else parts=(tab==="Все"?Object.values(TABS).flatMap(t=>t.mods):TABS[tab].mods).map(card);
-  $("mods").replaceChildren(...parts);
-  $("title").textContent=q?"Поиск":page==="me"?"Профиль":page==="look"?"Вид меню":tab;
-  [...$("tabs").children].forEach(b=>b.setAttribute("aria-pressed",!q&&!page&&b.dataset.tab===tab));
-  $("me").setAttribute("aria-pressed",page==="me");$("look").setAttribute("aria-pressed",page==="look");
+  else parts=(tab==="Все"?ALL_MODS:TABS[tab].mods).map(card);
+  const top=$("mods").scrollTop;
+  $("mods").replaceChildren(...parts);$("mods").scrollTop=top;
+  $("title").textContent=q?"Поиск":PAGES[page]?PAGES[page][0]:tab;
+  document.querySelectorAll(".side [data-tab]").forEach(b=>b.setAttribute("aria-pressed",!q&&!page&&b.dataset.tab===tab));
+  document.querySelectorAll(".side [data-page]").forEach(b=>b.setAttribute("aria-pressed",!q&&b.dataset.page===page));
+  const active=document.querySelector(".side [aria-pressed=true] svg");
+  $("ticon").innerHTML=active?active.outerHTML:$("find").querySelector("svg").outerHTML;
   $("preview").dataset.theme=theme;
   document.documentElement.style.setProperty("--acc",COLORS[color]);
   counts();save();
 }
+
+const calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
+const anim=(e,frames,ms=220)=>e.animate(frames,{duration:calm?0:ms,easing:"ease"});
+// Смена раздела: старое уезжает, новое приезжает.
+let leaving;
+function go2(change){
+  leaving?.cancel();
+  leaving=$("mods").animate([{opacity:1,transform:"none"},{opacity:0,transform:"translateX(-14px)",filter:"blur(4px)"}],{duration:calm?0:120,fill:"forwards"});
+  const mine=leaving;
+  mine.onfinish=()=>{change();$("search").value="";draw();$("mods").scrollTop=0;mine.cancel();
+    anim($("mods"),[{opacity:0,transform:"translateX(18px)",filter:"blur(4px)"},{opacity:1,transform:"none",filter:"blur(0)"}])};
+}
 for(const [n,t] of [["Все",{icon:'<path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/>'}],...Object.entries(TABS)]){
   const b=el("button","tab");b.type="button";b.dataset.tab=n;
   b.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true">${t.icon}</svg>${n}<i></i>`;
-  b.onclick=()=>{tab=n;page="";$("search").value="";draw()};$("tabs").append(b);
+  b.onclick=()=>go2(()=>{tab=n;page=""});$("tabs").append(b);
 }
-for(const id of ["me","look"])$(id).onclick=()=>{page=id;$("search").value="";draw()};
+document.querySelectorAll(".side [data-page]").forEach(b=>b.onclick=()=>go2(()=>page=b.dataset.page));
+$("find").onclick=()=>$("search").focus();
 $("search").oninput=draw;
-try{
-  const d=JSON.parse(localStorage.getItem(KEY));
-  if(d){on.clear();d.on.forEach(n=>on.add(n));Object.assign(worn,d.worn);
-    if(d.tab==="Все"||TABS[d.tab])tab=d.tab;
-    page=d.page||"";group=COSMETICS[d.group]?d.group:group;theme=d.theme%THEMES.length||0;color=d.color%COLORS.length||0}
-}catch(e){}
+
+load();
 draw();
 
-// Анимации закрытия
-const calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
-const anim=(e,frames,ms=220)=>e.animate(frames,{duration:calm?0:ms,easing:"ease"});
-const shut=[{opacity:1,transform:"none"},{opacity:0,transform:"scale(.9) translateY(20px)"}];
-$("x").onclick=()=>anim($("preview"),shut).onfinish=()=>{$("preview").style.display="none";$("open").hidden=false};
-$("open").onclick=()=>{$("open").hidden=true;$("preview").style.display="";anim($("preview"),[...shut].reverse())};
-document.querySelectorAll("summary").forEach(q=>q.onclick=e=>{
-  const d=q.parentElement,p=q.nextElementSibling;if(!d.open)return;
-  e.preventDefault();p.style.overflow="hidden";
-  anim(p,[{height:p.offsetHeight+"px",opacity:1},{height:0,paddingTop:0,opacity:0}]).onfinish=()=>d.open=false;
+// Открытие и закрытие меню
+const shut=[{opacity:1,transform:"none",filter:"blur(0)"},{opacity:0,transform:"scale(.92) translateY(20px)",filter:"blur(8px)"}];
+function hide(){$("preview").style.display="none";$("open").hidden=false}
+$("x").onclick=()=>{closed=true;save();anim($("preview"),shut,260).onfinish=hide};
+$("open").onclick=()=>{closed=false;save();$("open").hidden=true;$("preview").style.display="";anim($("preview"),[...shut].reverse(),260)};
+if(closed)hide();
+
+// Вопросы открываются и закрываются плавно
+document.querySelectorAll("details").forEach((d,n)=>{
+  const q=d.querySelector("summary"),p=d.querySelector("p");
+  d.open=faq.includes(n);
+  let run;
+  q.onclick=e=>{
+    e.preventDefault();run?.cancel();
+    const opening=!faq.includes(n);
+    faq=opening?[...faq,n]:faq.filter(x=>x!==n);save();
+    if(opening)d.open=true;
+    p.style.overflow="hidden";
+    const f=[{height:0,paddingTop:0,opacity:0},{height:p.offsetHeight+"px",opacity:1}];
+    run=anim(p,opening?f:f.reverse());
+    run.onfinish=()=>d.open=opening;
+  };
 });
+ready=true;save();
+addEventListener("pagehide",save);
+
+// Заголовок по буквам
+const h1=$("h1");
+h1.setAttribute("aria-label",h1.innerText.replace("\n"," "));
+h1.innerHTML=h1.innerText.split("\n").map(line=>line.split(" ").map(w=>`<span class="word" aria-hidden="true">${[...w].map(c=>`<span class="ch" style="--d:${(Math.random()*.8).toFixed(2)}s">${c}</span>`).join("")}</span>`).join(" ")).join("<br>");
+
+// Интро: росчерк названия, потом заголовок, потом остальное. Клик или клавиша пропускают.
+let started=false;
+function start(){
+  if(started)return;started=true;
+  $("intro").classList.add("out");
+  setTimeout(()=>{document.documentElement.classList.remove("intro");h1.classList.add("go")},450);
+  setTimeout(()=>{
+    const seen=new IntersectionObserver(list=>list.filter(x=>x.isIntersecting).forEach((x,i)=>{
+      setTimeout(()=>x.target.classList.add("in"),i*90);seen.unobserve(x.target)}),{threshold:.08});
+    document.querySelectorAll(".reveal").forEach(e=>seen.observe(e));
+  },1100);
+}
+if(document.documentElement.classList.contains("intro")){
+  $("intro").onclick=start;addEventListener("keydown",start,{once:true});setTimeout(start,1900);
+}else start();
 
 // Счётчик скачиваний: GitHub сам считает загрузки файлов каждого релиза.
 fetch("https://api.github.com/repos/ser4phiiiim/FuraitoVis/releases?per_page=100")

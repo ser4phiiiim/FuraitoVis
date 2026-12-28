@@ -10,6 +10,8 @@ public class HudEditor extends Screen {
     private Hud.Element dragged;
     private int grabX;
     private int grabY;
+    /** When closing began, or 0. */
+    private long leaving;
 
     public HudEditor() {
         super(Text.literal("HUD Furaito"));
@@ -18,7 +20,8 @@ public class HudEditor extends Screen {
     /** No blur here: the game and the HUD have to stay sharp. */
     @Override
     public void renderBackground(DrawContext context, int mouseX, int mouseY, float delta) {
-        context.fill(0, 0, width, height, 0x50000000);
+        int alpha = (int) (0x50 * (1 - gone()));
+        context.fill(0, 0, width, height, alpha << 24);
     }
 
     @Override
@@ -40,8 +43,18 @@ public class HudEditor extends Screen {
 
         String hint = "Тяни мышкой. ПКМ вернуть на место, Esc назад. Выключенные модули тут не видны";
         int w = Ui.width(hint);
-        Ui.round(context, width / 2f - w / 2f - 10, 34, w + 20, 17, 8, Ui.window());
-        Ui.centered(context, hint, width / 2, 38, Ui.text());
+        int lift = (int) (60 * gone());
+        Ui.round(context, width / 2f - w / 2f - 10, 34 - lift, w + 20, 17, 8, Ui.window());
+        Ui.centered(context, hint, width / 2, 38 - lift, Ui.text());
+        if (gone() >= 1) {
+            client.setScreen(new ClickGui());
+            Extras.menu(true);
+        }
+    }
+
+    /** How far the closing animation has gone, from 0 to 1. */
+    private float gone() {
+        return leaving == 0 ? 0 : Math.min(1f, (System.currentTimeMillis() - leaving) / 180f);
     }
 
     /** Sticks to the edges and the middle of the screen when close to them. */
@@ -85,8 +98,10 @@ public class HudEditor extends Screen {
 
     @Override
     public void close() {
-        client.setScreen(new ClickGui());
-        Extras.menu(true);
+        if (Ui.option("animations", 0, 2) == 1) {
+            client.setScreen(new ClickGui());
+            Extras.menu(true);
+        } else if (leaving == 0) leaving = System.currentTimeMillis();
     }
 
     @Override

@@ -36,6 +36,7 @@ public class ServerScreen extends Page {
 
     @Override
     protected void init() {
+        super.init();
         if (servers == null) reload();
     }
 
