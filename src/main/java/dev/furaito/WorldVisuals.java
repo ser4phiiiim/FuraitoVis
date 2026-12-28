@@ -54,15 +54,13 @@ public final class WorldVisuals {
             int style = Module.TARGET_ESP.setting(0);
             if (style == 4) {
                 spiral(lines, entry, center.x, box.minY, center.z, radius, height, time);
-            } else if (style == 6) {
-                square(lines, entry, center, radius * 1.3, time, client.gameRenderer.getCamera().getYaw());
-            } else if (style == 3 || style == 5) {
+            } else if (style == 0 || style == 3 || style == 5 || style == 6) {
                 // These are made of quads and drawn after all the lines.
             } else if (style == 2) {
                 double pulse = 0.1 + 0.08 * Math.sin(time * 2);
                 frame(lines, entry, box.expand(pulse), 0.3, Config.accent(), 4f);
             } else {
-                for (int i = 0; i <= style; i++) {
+                for (int i = 0; i < 2; i++) {
                     double y = box.minY + height * (0.5 + 0.5 * Math.sin(time + i * Math.PI));
                     ring(lines, entry, center.x, y, center.z, radius, Config.accent(), 4f);
                 }
@@ -72,17 +70,27 @@ public final class WorldVisuals {
         if (Module.TRAIL.enabled && Module.TRAIL.setting(0) == 1) trailLines(lines, entry, camera, tick);
 
         // Quads go last: asking for another layer finishes the lines.
-        boolean ghosts = Module.TARGET_ESP.enabled && target != null && !target.isInvisible()
-                && (Module.TARGET_ESP.setting(0) == 3 || Module.TARGET_ESP.setting(0) == 5);
+        int esp = Module.TARGET_ESP.setting(0);
+        boolean glowing = Module.TARGET_ESP.enabled && target != null && !target.isInvisible()
+                && (esp == 0 || esp == 3 || esp == 5 || esp == 6);
         boolean ribbon = Module.TRAIL.enabled && Module.TRAIL.setting(0) == 0 && !Effects.TRAIL.isEmpty();
-        if (!Sparks.empty() || ghosts || ribbon) {
+        if (!Sparks.empty() || glowing || ribbon) {
             VertexConsumer quads = context.consumers().getBuffer(RenderLayers.debugQuads());
             if (ribbon) ribbon(quads, entry, camera, tick);
-            if (ghosts) {
+            if (glowing) {
                 Box box = boxOf(target, tick).offset(-camera.x, -camera.y, -camera.z);
                 double time = System.currentTimeMillis() % 1_000_000L * 0.0015 * (Module.TARGET_ESP.setting(1) + 1);
-                if (Module.TARGET_ESP.setting(0) == 3) ghosts(quads, entry, box, time);
-                else crystals(quads, entry, box, time);
+                double yaw = Math.toRadians(client.gameRenderer.getCamera().getYaw());
+                double pitch = Math.toRadians(client.gameRenderer.getCamera().getPitch());
+                Vec3d right = new Vec3d(-Math.cos(yaw), 0, -Math.sin(yaw));
+                Vec3d up = new Vec3d(-Math.sin(yaw) * Math.sin(pitch), Math.cos(pitch), Math.cos(yaw) * Math.sin(pitch));
+                Vec3d forward = new Vec3d(-Math.sin(yaw) * Math.cos(pitch), -Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch));
+                switch (esp) {
+                    case 0 -> TargetFx.ring(quads, entry, box, time, Config.accent());
+                    case 3 -> TargetFx.comets(quads, entry, box, right, up, time, Config.accent());
+                    case 5 -> crystals(quads, entry, box, time);
+                    default -> TargetFx.brackets(quads, entry, box, right, up, forward, time, Config.accent());
+                }
             }
             if (!Sparks.empty()) Sparks.render(quads, entry, camera);
         }
@@ -114,35 +122,6 @@ public final class WorldVisuals {
                 int color = (int) (255 * (0.3 + 0.7 * i / 40.0)) << 24 | Config.accent() & 0xFFFFFF;
                 line(lines, entry, x + Math.cos(a) * radius, y + height * i / 40.0, z + Math.sin(a) * radius,
                         x + Math.cos(b) * radius, y + height * (i + 1) / 40.0, z + Math.sin(b) * radius, color, 4f);
-            }
-        }
-    }
-
-    /** A square that faces the camera and turns around its middle. */
-    private static void square(VertexConsumer lines, MatrixStack.Entry entry, Vec3d center, double size, double time,
-                               float cameraYaw) {
-        double yaw = Math.toRadians(cameraYaw);
-        for (int i = 0; i < 4; i++) {
-            double a = time + i * Math.PI / 2;
-            double b = a + Math.PI / 2;
-            double ax = Math.cos(a) * size, bx = Math.cos(b) * size;
-            line(lines, entry, center.x - Math.cos(yaw) * ax, center.y + Math.sin(a) * size, center.z - Math.sin(yaw) * ax,
-                    center.x - Math.cos(yaw) * bx, center.y + Math.sin(b) * size, center.z - Math.sin(yaw) * bx,
-                    Config.accent(), 5f);
-        }
-    }
-
-    /** Three glowing comets flying around the target. */
-    private static void ghosts(VertexConsumer quads, MatrixStack.Entry entry, Box box, double time) {
-        Vec3d center = box.getCenter();
-        double radius = (box.maxX - box.minX) * 0.9;
-        for (int g = 0; g < 3; g++) {
-            for (int i = 0; i < 18; i++) {
-                double a = time * 2 + g * Math.PI * 2 / 3 - i * 0.13;
-                Vec3d at = center.add(Math.cos(a) * radius, Math.sin(a * 1.3 + g * 2) * (box.maxY - box.minY) * 0.35,
-                        Math.sin(a) * radius);
-                int color = (int) (230 * (1 - i / 18.0)) << 24 | Config.accent() & 0xFFFFFF;
-                diamond(quads, entry, at, 0.09 * (1 - i / 24.0), 0.09 * (1 - i / 24.0), color);
             }
         }
     }
