@@ -39,7 +39,7 @@ public final class Music {
         thread = new Thread(() -> {
             try {
                 if (os.contains("win")) windows();
-                else if (os.contains("mac")) poll("osascript", "-e", MAC);
+                else if (os.contains("mac")) poll("osascript", "-e", mac());
                 else poll("playerctl", "metadata", "--format", "{{status}}\t{{title}}\t{{artist}}\t{{position}}\t{{mpris:length}}");
             } catch (IOException | InterruptedException e) {
                 System.err.println("[Furaito] music is not available: " + e.getMessage());
@@ -68,19 +68,26 @@ public final class Music {
         }
     }
 
-    private static final String MAC = """
-            if application "Spotify" is running then
-              tell application "Spotify"
-                if player state is playing then return "Playing" & tab & name of current track & tab & artist of current track & tab & ((player position * 1000000) as integer) & tab & ((duration of current track) * 1000)
-              end tell
-            end if
-            if application "Music" is running then
-              tell application "Music"
-                if player state is playing then return "Playing" & tab & name of current track & tab & artist of current track & tab & ((player position * 1000000) as integer) & tab & (((duration of current track) * 1000000) as integer)
-              end tell
-            end if
-            return ""
-            """;
+    /**
+     * AppleScript asks "where is the application?" for a program that is not installed,
+     * so Spotify is mentioned only when it is there. Music is a part of the system.
+     */
+    private static String mac() {
+        boolean spotify = Files.exists(Path.of("/Applications/Spotify.app"))
+                || Files.exists(Path.of(System.getProperty("user.home"), "Applications", "Spotify.app"));
+        return (spotify ? block("Spotify", "((duration of current track) * 1000)") : "")
+                + block("Music", "(((duration of current track) * 1000000) as integer)") + "return \"\"";
+    }
+
+    private static String block(String app, String length) {
+        return """
+                if application "%s" is running then
+                  tell application "%s"
+                    if player state is playing then return "Playing" & tab & name of current track & tab & artist of current track & tab & ((player position * 1000000) as integer) & tab & %s
+                  end tell
+                end if
+                """.formatted(app, app, length);
+    }
 
     /** Commands that answer with: status, title, artist, position and length in microseconds. */
     private static void poll(String... command) throws IOException, InterruptedException {

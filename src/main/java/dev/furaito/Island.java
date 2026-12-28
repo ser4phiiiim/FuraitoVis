@@ -25,7 +25,7 @@ final class Island {
             if (musicSince == 0) musicSince = now;
         }
         boolean player = track != null && (now - musicSince) / TURN % 2 == 0;
-        if (parts.isEmpty() && shown == null) return;
+        if (parts.isEmpty() && !player) return;
 
         int mainWidth = 28;
         for (String part : parts) mainWidth += Ui.width(part) + 13;
