@@ -27,7 +27,7 @@ public final class Config {
         try (Reader r = Files.newBufferedReader(FILE)) {
             p.load(r);
             for (String name : p.stringPropertyNames()) {
-                if (name.startsWith("opt.")) extra.setProperty(name, p.getProperty(name));
+                if (name.startsWith("opt.") || name.startsWith("cos.")) extra.setProperty(name, p.getProperty(name));
             }
             for (Module m : Module.values()) {
                 String v = p.getProperty(m.name());

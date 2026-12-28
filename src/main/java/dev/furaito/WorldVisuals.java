@@ -16,7 +16,7 @@ public final class WorldVisuals {
     public static void render(WorldRenderContext context) {
         MinecraftClient client = MinecraftClient.getInstance();
         if (client.world == null || client.player == null) return;
-        if (!Module.HITBOXES.enabled && !Module.TARGET_ESP.enabled && Effects.RINGS.isEmpty()) return;
+        if (!Module.HITBOXES.enabled && !Module.TARGET_ESP.enabled && Effects.RINGS.isEmpty() && Sparks.empty()) return;
 
         Vec3d camera = context.worldState().cameraRenderState.pos;
         float tick = client.getRenderTickCounter().getTickProgress(false);
@@ -57,6 +57,11 @@ public final class WorldVisuals {
                     ring(lines, entry, center.x, y, center.z, radius, Config.accent(), 4f);
                 }
             }
+        }
+
+        // Quads go last: asking for another layer finishes the lines.
+        if (!Sparks.empty()) {
+            Sparks.render(context.consumers().getBuffer(RenderLayers.debugQuads()), entry, camera);
         }
     }
 

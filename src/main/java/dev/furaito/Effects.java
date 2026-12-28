@@ -53,7 +53,7 @@ public final class Effects {
         };
         int count = new int[]{10, 24, 60}[Module.PARTICLES.setting(1)];
         for (int i = 0; i < count; i++) {
-            client.world.addParticleClient(effect, true, true,
+            client.world.addParticleClient(effect, true, true, true, true,
                     target.getX() + RANDOM.nextGaussian() * 0.35,
                     target.getBodyY(0.6) + RANDOM.nextGaussian() * 0.35,
                     target.getZ() + RANDOM.nextGaussian() * 0.35,
@@ -65,6 +65,7 @@ public final class Effects {
         ClientPlayerEntity player = client.player;
         if (player == null || client.world == null) {
             RINGS.clear();
+            Sparks.clear();
             addedNightVision = false;
             lastTarget = null;
             lastPos = null;
@@ -80,7 +81,7 @@ public final class Effects {
         lastPos = pos;
 
         if (Module.TRAIL.enabled && moved > 0.05) {
-            client.world.addParticleClient(dust(), true, true, pos.x, pos.y + 0.15, pos.z, 0, 0, 0);
+            client.world.addParticleClient(dust(), true, true, true, true, pos.x, pos.y + 0.15, pos.z, 0, 0, 0);
         }
 
         if (Module.CHINA_HAT.enabled && ticks % 3 == 0 && !client.options.getPerspective().isFirstPerson()) {
@@ -89,7 +90,7 @@ public final class Effects {
             for (int ring = 1; ring <= 3; ring++) {
                 for (int i = 0; i < ring * 7; i++) {
                     double a = Math.PI * 2 * i / (ring * 7);
-                    client.world.addParticleClient(small, true, true,
+                    client.world.addParticleClient(small, true, true, true, true,
                             pos.x + Math.cos(a) * ring * 0.18, top - ring * 0.09, pos.z + Math.sin(a) * ring * 0.18,
                             0, 0, 0);
                 }
@@ -98,7 +99,7 @@ public final class Effects {
 
         if (Module.SNOW.enabled) {
             for (int i = 0; i < 3; i++) {
-                client.world.addParticleClient(ParticleTypes.SNOWFLAKE, true, true,
+                client.world.addParticleClient(ParticleTypes.SNOWFLAKE, true, true, true, true,
                         pos.x + (RANDOM.nextDouble() - 0.5) * 16,
                         pos.y + 2 + RANDOM.nextDouble() * 5,
                         pos.z + (RANDOM.nextDouble() - 0.5) * 16,
@@ -107,39 +108,15 @@ public final class Effects {
         }
 
         if (Module.ATMOSPHERE.enabled) {
-            ParticleEffect air = switch (Module.ATMOSPHERE.setting(0)) {
-                case 1 -> ParticleTypes.CHERRY_LEAVES;
-                case 2 -> ParticleTypes.WHITE_ASH;
-                case 3 -> ParticleTypes.SCULK_SOUL;
-                case 4 -> ParticleTypes.PORTAL;
-                case 5 -> ParticleTypes.HEART;
-                case 6 -> dust();
-                default -> ParticleTypes.END_ROD;
-            };
-            int amount = new int[]{3, 8, 20}[Module.ATMOSPHERE.setting(1)];
-            for (int i = 0; i < amount; i++) {
-                client.world.addParticleClient(air, true, true,
-                        pos.x + (RANDOM.nextDouble() - 0.5) * 20,
-                        pos.y + RANDOM.nextDouble() * 7,
-                        pos.z + (RANDOM.nextDouble() - 0.5) * 20,
-                        (RANDOM.nextDouble() - 0.5) * 0.02, (RANDOM.nextDouble() - 0.5) * 0.02,
-                        (RANDOM.nextDouble() - 0.5) * 0.02);
-            }
+            Sparks.atmosphere(pos, Module.ATMOSPHERE.setting(0), Module.ATMOSPHERE.setting(1));
         }
 
         if (lastTarget != null) {
-            if (System.currentTimeMillis() - hitTime > 3000) {
+            boolean dead = lastTarget.isDead() || lastTarget.deathTime > 0;
+            if (dead) {
+                if (Module.KILL_EFFECT.enabled) Sparks.kill(lastTarget.getEntityPos(), Module.KILL_EFFECT.setting(0));
                 lastTarget = null;
-            } else if (lastTarget.isDead()) {
-                if (Module.KILL_EFFECT.enabled) {
-                    for (int i = 0; i < 60; i++) {
-                        client.world.addParticleClient(dust(), true, true,
-                                lastTarget.getX() + RANDOM.nextGaussian() * 0.3,
-                                lastTarget.getY() + RANDOM.nextDouble() * 3,
-                                lastTarget.getZ() + RANDOM.nextGaussian() * 0.3,
-                                0, 0, 0);
-                    }
-                }
+            } else if (System.currentTimeMillis() - hitTime > 5000) {
                 lastTarget = null;
             }
         }

@@ -23,6 +23,7 @@ public class ClickGui extends Screen {
     private Module catalog;
     /** Module waiting for a key to be bound, or null. */
     private Module binding;
+    private static Cosmetics.Category category = Cosmetics.Category.HAT;
 
     public ClickGui() {
         super(Text.literal("Furaito Visuals"));
@@ -73,7 +74,12 @@ public class ClickGui extends Screen {
             tx += tw + 4;
         }
 
-        if (editing != null) {
+        String hint = "ЛКМ включить, ПКМ настройки, СКМ бинд";
+        if (cosmetics()) {
+            cosmeticsPage(context, mouseX, mouseY, x, y, accent);
+            hint = "Выбери вещь. Видно только тебе, от третьего лица (F5)";
+        } else if (editing != null) {
+            hint = Info.of(editing);
             context.drawTextWithShadow(textRenderer, "< " + editing.title, x + 12, y + 42, accent);
             for (int i = 0; i < editing.settings.length; i++) {
                 Setting s = editing.settings[i];
@@ -87,6 +93,7 @@ public class ClickGui extends Screen {
             List<Module> list = visible();
             for (int i = 0; i < list.size(); i++) {
                 Module m = list.get(i);
+                if (inside(mouseX, mouseY, x + 8 + (i % 2) * 214, y + 40 + (i / 2) * 28, 210, 24)) hint = Info.of(m);
                 int mx = x + 8 + (i % 2) * 214;
                 int my = y + 40 + (i / 2) * 28;
                 context.fill(mx, my, mx + 210, my + 24, m.enabled ? 0xFF1A2636 : 0xFF0D141E);
@@ -110,7 +117,9 @@ public class ClickGui extends Screen {
         }
 
         context.drawTextWithShadow(textRenderer, "Цвет клиента", x + 12, y + H - 18, 0xFF8FA3BA);
-        context.drawCenteredTextWithShadow(textRenderer, "ПКМ настройки, СКМ бинд", x + W / 2, y + H + 6, 0xFF8FA3BA);
+        int hintWidth = textRenderer.getWidth(hint);
+        context.fill(x + (W - hintWidth) / 2 - 8, y + H + 3, x + (W + hintWidth) / 2 + 8, y + H + 17, 0xF2111A26);
+        context.drawCenteredTextWithShadow(textRenderer, hint, x + W / 2, y + H + 6, 0xFFEEF4FB);
         for (int i = 0; i < Config.COLORS.length; i++) {
             int cx = x + W - 100 + i * 18;
             if (i == Config.color) context.fill(cx - 2, y + H - 22, cx + 14, y + H - 6, 0xFFFFFFFF);
@@ -135,6 +144,81 @@ public class ClickGui extends Screen {
             else Preview.draw(context, catalog, i - 1, tx + 4, ty + 4, 74, 50);
             context.drawCenteredTextWithShadow(textRenderer, i == 0 ? "Выкл" : types.values[i - 1], tx + 41, ty + 58, 0xFFEEF4FB);
         }
+    }
+
+    private boolean cosmetics() {
+        return tab == Module.Tab.COSMETICS && search.getText().trim().isEmpty();
+    }
+
+    private void cosmeticsPage(DrawContext context, int mouseX, int mouseY, int x, int y, int accent) {
+        int tx = x + 8;
+        for (Cosmetics.Category c : Cosmetics.Category.values()) {
+            int w = textRenderer.getWidth(c.title) + 12;
+            if (c == category) context.fill(tx, y + 38, tx + w, y + 54, 0xFF1D2A3B);
+            context.drawTextWithShadow(textRenderer, c.title, tx + 6, y + 42, c == category ? accent : 0xFF8FA3BA);
+            tx += w + 2;
+        }
+        String color = "Цвет: " + Cosmetics.COLOR_NAMES[category.colorOption()];
+        context.drawTextWithShadow(textRenderer, color, x + W - 8 - textRenderer.getWidth(color), y + 42, 0xFFEEF4FB);
+
+        for (int i = 0; i <= category.items.length; i++) {
+            int cx = x + 8 + (i % 4) * 107;
+            int cy = y + 58 + (i / 4) * 51;
+            boolean chosen = category.selected() == i;
+            boolean over = inside(mouseX, mouseY, cx, cy, 103, 48);
+            if (chosen) context.fill(cx - 1, cy - 1, cx + 104, cy + 49, accent);
+            context.fill(cx, cy, cx + 103, cy + 48, over || chosen ? 0xFF1A2636 : 0xFF0D141E);
+            if (i == 0) {
+                context.drawCenteredTextWithShadow(textRenderer, "Ничего", cx + 51, cy + 20, 0xFF8FA3BA);
+                continue;
+            }
+            context.enableScissor(cx, cy, cx + 103, cy + 37);
+            Preview.draw(context, category, i - 1, Cosmetics.color(category.colorOption()), cx + 51, cy + 19, 36);
+            context.disableScissor();
+            context.drawCenteredTextWithShadow(textRenderer, category.items[i - 1], cx + 51, cy + 38, 0xFFEEF4FB);
+        }
+
+        if (category == Cosmetics.Category.GLASSES) {
+            context.drawTextWithShadow(textRenderer, "Высота:  [-]  " + Cosmetics.glassesHeight() + "  [+]", x + 12, y + 166, 0xFFEEF4FB);
+        }
+    }
+
+    private boolean cosmeticsClick(double mouseX, double mouseY, int x, int y) {
+        int tx = x + 8;
+        for (Cosmetics.Category c : Cosmetics.Category.values()) {
+            int w = textRenderer.getWidth(c.title) + 12;
+            if (inside(mouseX, mouseY, tx, y + 38, w, 16)) {
+                category = c;
+                return true;
+            }
+            tx += w + 2;
+        }
+        int colorWidth = textRenderer.getWidth("Цвет: " + Cosmetics.COLOR_NAMES[category.colorOption()]);
+        if (inside(mouseX, mouseY, x + W - 8 - colorWidth, y + 38, colorWidth, 16)) {
+            category.nextColor();
+            return true;
+        }
+        for (int i = 0; i <= category.items.length; i++) {
+            if (inside(mouseX, mouseY, x + 8 + (i % 4) * 107, y + 58 + (i / 4) * 51, 103, 48)) {
+                category.select(i);
+                Extras.toggled(i > 0);
+                return true;
+            }
+        }
+        if (category == Cosmetics.Category.GLASSES) {
+            int minus = x + 12 + textRenderer.getWidth("Высота:  ");
+            int plus = x + 12 + textRenderer.getWidth("Высота:  [-]  " + Cosmetics.glassesHeight() + "  ");
+            int w = textRenderer.getWidth("[+]");
+            if (inside(mouseX, mouseY, minus, y + 163, w, 14)) {
+                Cosmetics.moveGlasses(-1);
+                return true;
+            }
+            if (inside(mouseX, mouseY, plus, y + 163, w, 14)) {
+                Cosmetics.moveGlasses(1);
+                return true;
+            }
+        }
+        return false;
     }
 
     private void row(DrawContext context, int x, int y, String name, String value) {
@@ -177,7 +261,9 @@ public class ClickGui extends Screen {
             }
         }
 
-        if (editing != null) {
+        if (cosmetics()) {
+            if (button == 0 && cosmeticsClick(mouseX, mouseY, x, y)) return true;
+        } else if (editing != null) {
             if (button == 0 && inside(mouseX, mouseY, x + 8, y + 38, 150, 16)) {
                 editing = null;
                 binding = null;
