@@ -3,7 +3,7 @@ package dev.furaito;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gl.PostEffectProcessor;
 import net.minecraft.client.render.DefaultFramebufferSet;
-import net.minecraft.client.util.ObjectAllocator;
+import net.minecraft.client.util.memory.ObjectAllocator;
 import net.minecraft.util.Identifier;
 
 /** Blurs the far part of the world with our own post effect, before the hand and the HUD are drawn. */
