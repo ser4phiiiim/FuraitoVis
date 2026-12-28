@@ -46,6 +46,14 @@ public enum Module {
     PETS("Pets", Tab.WORLD, false,
             new Setting("Кто", 0, "Лиса", "Кошка", "Собака")),
 
+    ATMOSPHERE("Atmosphere", Tab.WORLD, false,
+            new Setting("Частицы", 0, "Светлячки", "Лепестки", "Пепел", "Души", "Порталы", "Сердца", "Цвет клиента"),
+            new Setting("Количество", 1, "Мало", "Средне", "Много")),
+    SKY("Цвет неба", Tab.WORLD, false,
+            new Setting("Цвет", 2, "Клиента", "Розовый", "Фиолетовый", "Закат", "Ночной", "Мятный")),
+    FOG("Цвет тумана", Tab.WORLD, false,
+            new Setting("Цвет", 2, "Клиента", "Розовый", "Фиолетовый", "Закат", "Ночной", "Мятный")),
+
     WATERMARK("Надпись Furaito", Tab.HUD, true,
             new Setting("Название", 1, "Нет", "Да"),
             new Setting("FPS", 1, "Нет", "Да"),
@@ -68,16 +76,28 @@ public enum Module {
             new Setting("Вид", 0, "Цилиндр", "Корона", "Нимб", "Ушки"),
             new Setting("Цвет", 0, "Клиента", "Чёрный", "Белый", "Красный", "Золото")),
     GLASSES("Очки", Tab.COSMETICS, false,
-            new Setting("Цвет", 1, "Клиента", "Чёрный", "Белый", "Красный", "Золото")),
+            new Setting("Цвет", 1, "Клиента", "Чёрный", "Белый", "Красный", "Золото"),
+            new Setting("Вид", 0, "Обычные", "Тёмные", "Монокль"),
+            new Setting("Высота", 4, "-4", "-3", "-2", "-1", "0", "+1", "+2", "+3", "+4")),
     BACKPACK("За спиной", Tab.COSMETICS, false,
             new Setting("Вид", 0, "Рюкзак", "Крылья"),
+            new Setting("Цвет", 0, "Клиента", "Чёрный", "Белый", "Красный", "Золото")),
+
+    CAPE("Плащ", Tab.COSMETICS, false,
+            new Setting("Цвет", 0, "Клиента", "Чёрный", "Белый", "Красный", "Золото")),
+    SHOULDER("На плече", Tab.COSMETICS, false,
+            new Setting("Кто", 0, "Птичка", "Дрон"),
             new Setting("Цвет", 0, "Клиента", "Чёрный", "Белый", "Красный", "Золото")),
 
     ZOOM("Зум (клавиша C)", Tab.UTILS, true),
     AUTO_SPRINT("Авто-спринт", Tab.UTILS, false),
     SOUNDS("Client Sound", Tab.UTILS, true,
             new Setting("Громкость", 1, "Тихо", "Средне", "Громко")),
-    OPTIMIZER("Optimizer", Tab.UTILS, false);
+    OPTIMIZER("Optimizer", Tab.UTILS, false),
+    SMOOTH_F5("Плавный F5", Tab.UTILS, true,
+            new Setting("Скорость", 1, "Медленно", "Обычно", "Быстро")),
+    SMOOTH_TAB("Плавный Tab", Tab.UTILS, true,
+            new Setting("Скорость", 1, "Медленно", "Обычно", "Быстро"));
 
     public enum Tab {
         VISUALS("Визуалы"), WORLD("Мир"), HUD("HUD"), UTILS("Утилиты"), COSMETICS("Косметика");
@@ -99,6 +119,18 @@ public enum Module {
         this.tab = tab;
         this.enabled = enabled;
         this.settings = settings;
+    }
+
+    /** Color for the sky and fog options. */
+    public static int paint(int option) {
+        return switch (option) {
+            case 1 -> 0xF59AC6;
+            case 2 -> 0x6B4FD8;
+            case 3 -> 0xF28B50;
+            case 4 -> 0x0B1030;
+            case 5 -> 0x8FE8CF;
+            default -> Config.COLORS[Config.color];
+        };
     }
 
     public int setting(int i) {

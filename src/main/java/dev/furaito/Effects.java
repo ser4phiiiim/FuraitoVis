@@ -110,6 +110,27 @@ public final class Effects {
             }
         }
 
+        if (Module.ATMOSPHERE.enabled) {
+            ParticleEffect air = switch (Module.ATMOSPHERE.setting(0)) {
+                case 1 -> ParticleTypes.CHERRY_LEAVES;
+                case 2 -> ParticleTypes.WHITE_ASH;
+                case 3 -> ParticleTypes.SCULK_SOUL;
+                case 4 -> ParticleTypes.PORTAL;
+                case 5 -> ParticleTypes.HEART;
+                case 6 -> dust();
+                default -> ParticleTypes.END_ROD;
+            };
+            int amount = new int[]{1, 3, 8}[Module.ATMOSPHERE.setting(1)];
+            for (int i = 0; i < amount; i++) {
+                client.world.addParticleClient(air,
+                        pos.x + (RANDOM.nextDouble() - 0.5) * 20,
+                        pos.y + RANDOM.nextDouble() * 7,
+                        pos.z + (RANDOM.nextDouble() - 0.5) * 20,
+                        (RANDOM.nextDouble() - 0.5) * 0.02, (RANDOM.nextDouble() - 0.5) * 0.02,
+                        (RANDOM.nextDouble() - 0.5) * 0.02);
+            }
+        }
+
         if (lastTarget != null) {
             if (System.currentTimeMillis() - hitTime > 3000) {
                 lastTarget = null;

@@ -15,6 +15,8 @@ import net.minecraft.util.math.Vec3d;
  * in third person.
  */
 public final class Cosmetics {
+    /** The player model is drawn a bit smaller than the block units used here. */
+    private static final double SCALE = 0.9375;
     private static final int DARK = 0x1B1F2A;
     private static final int GOLD = 0xF2C14E;
 
@@ -22,7 +24,8 @@ public final class Cosmetics {
         MinecraftClient client = MinecraftClient.getInstance();
         ClientPlayerEntity player = client.player;
         if (player == null || player.isInvisible() || client.options.getPerspective().isFirstPerson()) return;
-        if (!Module.HAT.enabled && !Module.GLASSES.enabled && !Module.BACKPACK.enabled) return;
+        if (!Module.HAT.enabled && !Module.GLASSES.enabled && !Module.BACKPACK.enabled
+                && !Module.CAPE.enabled && !Module.SHOULDER.enabled) return;
         // Swimming, gliding and sleeping turn the whole model, the boxes would not follow.
         if (player.getPose() != EntityPose.STANDING && player.getPose() != EntityPose.CROUCHING) return;
 
@@ -34,11 +37,13 @@ public final class Cosmetics {
 
         VertexConsumer buffer = context.consumers().getBuffer(RenderLayers.debugQuads());
         MatrixStack.Entry entry = context.matrices().peek();
-        Model head = new Model(buffer, entry, feet.add(0, 1.5 - sneak, 0), headYaw, player.getPitch(tick));
+        Model head = new Model(buffer, entry, feet.add(0, 1.5 * SCALE - sneak, 0), headYaw, player.getPitch(tick));
         Model body = new Model(buffer, entry, feet.add(0, -sneak * 0.7, 0), bodyYaw, 0);
 
         if (Module.HAT.enabled) hat(head, color(Module.HAT.setting(1)));
         if (Module.GLASSES.enabled) glasses(head, color(Module.GLASSES.setting(0)));
+        if (Module.CAPE.enabled) cape(body, color(Module.CAPE.setting(0)));
+        if (Module.SHOULDER.enabled) shoulder(body, color(Module.SHOULDER.setting(1)));
         if (Module.BACKPACK.enabled) {
             int color = color(Module.BACKPACK.setting(1));
             if (Module.BACKPACK.setting(0) == 0) backpack(body, color);
@@ -93,13 +98,56 @@ public final class Cosmetics {
     }
 
     private static void glasses(Model m, int color) {
+        // Middle of the eyes, moved by the "height" option.
+        double y = 0.225 + (Module.GLASSES.setting(2) - 4) * 0.02;
+        int style = Module.GLASSES.setting(1);
         for (int side = -1; side <= 1; side += 2) {
-            m.box(side * 0.12 - 0.09, 0.19, 0.27, side * 0.12 + 0.09, 0.3, 0.29, color);
-            // Temple from the lens back to the ear.
-            m.box(side * 0.275 - 0.01, 0.26, -0.02, side * 0.275 + 0.01, 0.29, 0.29, color);
-            m.box(side * 0.24 - 0.04, 0.26, 0.27, side * 0.24 + 0.04, 0.29, 0.29, color);
+            if (style == 2 && side < 0) continue;
+            double x = side * 0.12;
+            if (style == 1) {
+                m.box(x - 0.09, y - 0.055, 0.285, x + 0.09, y + 0.055, 0.3, color);
+            } else {
+                m.box(x - 0.09, y + 0.04, 0.285, x + 0.09, y + 0.06, 0.3, color);
+                m.box(x - 0.09, y - 0.06, 0.285, x + 0.09, y - 0.04, 0.3, color);
+                m.box(x - 0.09, y - 0.04, 0.285, x - 0.07, y + 0.04, 0.3, color);
+                m.box(x + 0.07, y - 0.04, 0.285, x + 0.09, y + 0.04, 0.3, color);
+            }
+            if (style == 2) {
+                m.box(x + 0.08, y - 0.22, 0.285, x + 0.095, y - 0.05, 0.3, GOLD);
+            } else {
+                // Temple from the lens back to the ear.
+                m.box(side * 0.285 - 0.01, y + 0.02, -0.02, side * 0.285 + 0.01, y + 0.05, 0.3, color);
+                m.box(side * 0.245 - 0.045, y + 0.02, 0.285, side * 0.245 + 0.045, y + 0.05, 0.3, color);
+            }
         }
-        m.box(-0.04, 0.26, 0.27, 0.04, 0.29, 0.29, color);
+        if (style != 2) m.box(-0.035, y + 0.02, 0.285, 0.035, y + 0.045, 0.3, color);
+    }
+
+    private static void cape(Model m, int color) {
+        // The faster the player runs, the more the cape lifts.
+        double lift = 0.008 + Math.min(Effects.speed / 6, 1) * 0.07;
+        for (int i = 0; i < 8; i++) {
+            double top = 1.42 - i * 0.11;
+            double z = -0.16 - i * lift;
+            m.box(-0.26, top - 0.115, z - 0.025, 0.26, top, z, color);
+        }
+    }
+
+    private static void shoulder(Model m, int color) {
+        double bob = Math.sin(System.currentTimeMillis() % 1_000_000L * 0.005) * 0.03;
+        if (Module.SHOULDER.setting(0) == 0) {
+            m.box(0.27, 1.5, -0.08, 0.41, 1.66, 0.06, color);
+            m.box(0.28, 1.66, -0.03, 0.40, 1.77, 0.09, color);
+            m.box(0.32, 1.69, 0.09, 0.36, 1.73, 0.15, GOLD);
+            m.box(0.29, 1.73, 0.09, 0.31, 1.75, 0.095, DARK);
+            m.box(0.37, 1.73, 0.09, 0.39, 1.75, 0.095, DARK);
+            m.box(0.31, 1.46, -0.16, 0.37, 1.54, -0.08, DARK);
+        } else {
+            double y = 1.85 + bob;
+            m.box(0.48, y, -0.08, 0.64, y + 0.12, 0.08, color);
+            m.box(0.53, y + 0.03, 0.08, 0.59, y + 0.09, 0.095, 0xE0455A);
+            m.box(0.43, y + 0.14, -0.02, 0.69, y + 0.155, 0.02, DARK);
+        }
     }
 
     private static void backpack(Model m, int color) {
@@ -147,11 +195,14 @@ public final class Cosmetics {
 
         private void vertex(double[] local, int color) {
             double tilt = Math.toRadians(pitch);
-            double y = local[1] * Math.cos(tilt) - local[2] * Math.sin(tilt);
-            double z = local[1] * Math.sin(tilt) + local[2] * Math.cos(tilt);
+            double lx = local[0] * SCALE;
+            double ly = local[1] * SCALE;
+            double lz = local[2] * SCALE;
+            double y = ly * Math.cos(tilt) - lz * Math.sin(tilt);
+            double z = ly * Math.sin(tilt) + lz * Math.cos(tilt);
             double turn = Math.toRadians(yaw);
-            double wx = pivot.x - Math.cos(turn) * local[0] - Math.sin(turn) * z;
-            double wz = pivot.z - Math.sin(turn) * local[0] + Math.cos(turn) * z;
+            double wx = pivot.x - Math.cos(turn) * lx - Math.sin(turn) * z;
+            double wz = pivot.z - Math.sin(turn) * lx + Math.cos(turn) * z;
             buffer.vertex(entry, (float) wx, (float) (pivot.y + y), (float) wz).color(color);
         }
     }
