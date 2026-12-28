@@ -353,7 +353,7 @@ public class ClickGui extends Screen {
                 Ui.centered(context, "Ничего", cx + 53, cy + 21, Ui.dim());
             } else {
                 context.enableScissor(cx, cy, cx + 107, cy + 38);
-                Preview.draw(context, category, i - 1, Cosmetics.color(category.colorOption()), cx + 53, cy + 20 - 2 * glow, 36);
+                Preview.draw(context, category, i - 1, Cosmetics.color(category.colorOption()), cx + 53, cy + 21 - 2 * glow, 34);
                 context.disableScissor();
                 Ui.centered(context, category.items[i - 1], cx + 53, cy + 39, chosen ? Ui.text() : Ui.dim());
             }
