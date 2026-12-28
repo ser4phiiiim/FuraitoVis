@@ -64,6 +64,15 @@ public enum Module {
     ARMOR("Броня", Tab.HUD, true),
     BIND_LIST("Список биндов", Tab.HUD, true),
 
+    HAT("Шляпа", Tab.COSMETICS, false,
+            new Setting("Вид", 0, "Цилиндр", "Корона", "Нимб", "Ушки"),
+            new Setting("Цвет", 0, "Клиента", "Чёрный", "Белый", "Красный", "Золото")),
+    GLASSES("Очки", Tab.COSMETICS, false,
+            new Setting("Цвет", 1, "Клиента", "Чёрный", "Белый", "Красный", "Золото")),
+    BACKPACK("За спиной", Tab.COSMETICS, false,
+            new Setting("Вид", 0, "Рюкзак", "Крылья"),
+            new Setting("Цвет", 0, "Клиента", "Чёрный", "Белый", "Красный", "Золото")),
+
     ZOOM("Зум (клавиша C)", Tab.UTILS, true),
     AUTO_SPRINT("Авто-спринт", Tab.UTILS, false),
     SOUNDS("Client Sound", Tab.UTILS, true,
@@ -71,7 +80,7 @@ public enum Module {
     OPTIMIZER("Optimizer", Tab.UTILS, false);
 
     public enum Tab {
-        VISUALS("Визуалы"), WORLD("Мир"), HUD("HUD"), UTILS("Утилиты");
+        VISUALS("Визуалы"), WORLD("Мир"), HUD("HUD"), UTILS("Утилиты"), COSMETICS("Косметика");
 
         public final String title;
 

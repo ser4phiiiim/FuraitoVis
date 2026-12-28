@@ -80,6 +80,7 @@ public class Furaito implements ClientModInitializer {
         });
 
         WorldRenderEvents.BEFORE_TRANSLUCENT.register(WorldVisuals::render);
+        WorldRenderEvents.BEFORE_TRANSLUCENT.register(Cosmetics::render);
 
         // NoRender: the numbers are the positions of the module's options.
         hideable(VanillaHudElements.MISC_OVERLAYS, 3);
