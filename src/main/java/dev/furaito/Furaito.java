@@ -50,16 +50,20 @@ public class Furaito implements ClientModInitializer {
             if (openMenu) {
                 openMenu = false;
                 client.setScreen(new ClickGui());
+                Extras.menu(true);
             }
             for (Module module : Module.values()) {
                 boolean down = module.key >= 0 && InputUtil.isKeyPressed(client.getWindow(), module.key);
                 if (!down) heldBinds.remove(module);
                 else if (heldBinds.add(module) && client.currentScreen == null) {
                     module.enabled = !module.enabled;
+                    Extras.toggled(module.enabled);
                     Config.save();
                 }
             }
             Effects.tick(client);
+            Extras.tick(client);
+            Pets.tick(client);
         });
 
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) ->

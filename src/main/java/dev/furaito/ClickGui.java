@@ -13,7 +13,7 @@ import java.util.List;
 import java.util.Locale;
 
 public class ClickGui extends Screen {
-    private static final int W = 360;
+    private static final int W = 400;
     private static final int H = 240;
     private static Module.Tab tab = Module.Tab.VISUALS;
     private TextFieldWidget search;
@@ -77,16 +77,16 @@ public class ClickGui extends Screen {
             List<Module> list = visible();
             for (int i = 0; i < list.size(); i++) {
                 Module m = list.get(i);
-                int mx = x + 8 + (i % 2) * 174;
+                int mx = x + 8 + (i % 2) * 194;
                 int my = y + 40 + (i / 2) * 28;
-                context.fill(mx, my, mx + 170, my + 24, m.enabled ? 0xFF1A2636 : 0xFF0D141E);
+                context.fill(mx, my, mx + 190, my + 24, m.enabled ? 0xFF1A2636 : 0xFF0D141E);
                 context.drawTextWithShadow(textRenderer, binding == m ? "Нажми клавишу..." : m.title, mx + 8, my + 8, 0xFFEEF4FB);
                 if (m.key >= 0 && binding != m) {
                     String key = Hud.keyName(m.key);
                     if (textRenderer.getWidth(key) > 34) key = textRenderer.trimToWidth(key, 34);
-                    context.drawTextWithShadow(textRenderer, key, mx + 136 - textRenderer.getWidth(key), my + 8, 0xFF8FA3BA);
+                    context.drawTextWithShadow(textRenderer, key, mx + 156 - textRenderer.getWidth(key), my + 8, 0xFF8FA3BA);
                 }
-                int sx = mx + 140;
+                int sx = mx + 160;
                 context.fill(sx, my + 7, sx + 22, my + 17, m.enabled ? accent : 0xFF2A3A4F);
                 int knob = m.enabled ? sx + 13 : sx + 1;
                 context.fill(knob, my + 8, knob + 8, my + 16, 0xFFFFFFFF);
@@ -160,10 +160,12 @@ public class ClickGui extends Screen {
         } else {
             List<Module> list = visible();
             for (int i = 0; i < list.size(); i++) {
-                if (!inside(mouseX, mouseY, x + 8 + (i % 2) * 174, y + 40 + (i / 2) * 28, 170, 24)) continue;
+                if (!inside(mouseX, mouseY, x + 8 + (i % 2) * 194, y + 40 + (i / 2) * 28, 190, 24)) continue;
                 Module m = list.get(i);
-                if (button == 0) m.enabled = !m.enabled;
-                else if (button == 1) editing = m;
+                if (button == 0) {
+                    m.enabled = !m.enabled;
+                    Extras.toggled(m.enabled);
+                } else if (button == 1) editing = m;
                 else if (button == 2) binding = m;
                 return true;
             }
@@ -190,6 +192,7 @@ public class ClickGui extends Screen {
     @Override
     public void removed() {
         Config.save();
+        Extras.menu(false);
     }
 
     @Override

@@ -12,6 +12,8 @@ import java.util.Properties;
 public final class Config {
     public static final int[] COLORS = {0x6FE3C4, 0xFFB08A, 0x8AB4FF, 0xFF7FB0, 0xFFE36E};
     public static int color = 0;
+    /** Values that are not modules, kept in the same file. */
+    public static final Properties extra = new Properties();
 
     private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("furaito.properties");
 
@@ -24,6 +26,9 @@ public final class Config {
         Properties p = new Properties();
         try (Reader r = Files.newBufferedReader(FILE)) {
             p.load(r);
+            for (String name : p.stringPropertyNames()) {
+                if (name.startsWith("opt.")) extra.setProperty(name, p.getProperty(name));
+            }
             for (Module m : Module.values()) {
                 String v = p.getProperty(m.name());
                 if (v != null) m.enabled = Boolean.parseBoolean(v);
@@ -41,6 +46,7 @@ public final class Config {
 
     public static void save() {
         Properties p = new Properties();
+        p.putAll(extra);
         for (Module m : Module.values()) {
             p.setProperty(m.name(), String.valueOf(m.enabled));
             p.setProperty(m.name() + ".key", String.valueOf(m.key));

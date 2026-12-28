@@ -27,7 +27,7 @@ public final class WorldVisuals {
             float width = 1.5f + Module.HITBOXES.setting(1) * 1.5f;
             boolean playersOnly = Module.HITBOXES.setting(2) == 1;
             for (Entity entity : client.world.getEntities()) {
-                if (!(entity instanceof LivingEntity) || entity.isInvisible()) continue;
+                if (!(entity instanceof LivingEntity) || entity instanceof Pets.Pet || entity.isInvisible()) continue;
                 if (playersOnly && !(entity instanceof PlayerEntity)) continue;
                 if (entity == client.player && client.options.getPerspective().isFirstPerson()) continue;
                 if (entity.squaredDistanceTo(client.player) > 32 * 32) continue;
@@ -43,7 +43,7 @@ public final class WorldVisuals {
             double speed = 0.0015 * (Module.TARGET_ESP.setting(1) + 1);
             double time = System.currentTimeMillis() % 1_000_000L * speed;
             Vec3d center = box.getCenter();
-            double radius = (box.maxX - box.minX) * 0.9;
+            double radius = (box.maxX - box.minX) * 0.75;
             double height = box.maxY - box.minY;
             int style = Module.TARGET_ESP.setting(0);
             if (style == 2) {

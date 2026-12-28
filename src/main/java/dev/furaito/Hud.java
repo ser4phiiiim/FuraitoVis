@@ -31,27 +31,23 @@ public final class Hud {
         int accent = Config.accent();
 
         if (client.options.getPerspective().isFirstPerson() && client.currentScreen == null) {
-            if (Module.CROSSHAIR.enabled) crosshair(context, cx, cy, accent);
+            // The real centre of the window: width / 2 is half a pixel off on odd sizes.
+            float scale = (float) client.getWindow().getScaleFactor();
+            context.getMatrices().pushMatrix();
+            context.getMatrices().translate(client.getWindow().getFramebufferWidth() / (2f * scale) - 0.5f,
+                    client.getWindow().getFramebufferHeight() / (2f * scale) - 0.5f);
+            if (Module.CROSSHAIR.enabled) crosshair(context, 0, 0, accent);
             if (Module.HIT_MARKER.enabled && System.currentTimeMillis() - Effects.hitTime < 250) {
-                for (int i = 4; i < 9; i++) {
-                    context.fill(cx - i, cy - i, cx - i + 1, cy - i + 1, accent);
-                    context.fill(cx + i, cy - i, cx + i + 1, cy - i + 1, accent);
-                    context.fill(cx - i, cy + i, cx - i + 1, cy + i + 1, accent);
-                    context.fill(cx + i, cy + i, cx + i + 1, cy + i + 1, accent);
+                for (int d = 3; d <= 6; d++) {
+                    for (int sx = -1; sx <= 1; sx += 2) {
+                        for (int sy = -1; sy <= 1; sy += 2) context.fill(sx * d, sy * d, sx * d + 1, sy * d + 1, WHITE);
+                    }
                 }
             }
+            context.getMatrices().popMatrix();
         }
 
-        if (Module.WATERMARK.enabled) {
-            PlayerListEntry entry = client.getNetworkHandler() == null ? null
-                    : client.getNetworkHandler().getPlayerListEntry(client.player.getUuid());
-            int ping = entry == null ? 0 : entry.getLatency();
-            String line = "Furaito  |  " + client.getCurrentFps() + " FPS  |  " + ping + " ms";
-            int w = client.textRenderer.getWidth(line);
-            context.fill(6, 6, 6 + w + 16, 22, BACK);
-            context.fill(6, 6, 8, 22, accent);
-            context.drawTextWithShadow(client.textRenderer, line, 14, 10, WHITE);
-        }
+        if (Module.WATERMARK.enabled) watermark(context, client, accent);
 
         boolean attacking = client.options.attackKey.isPressed();
         long now = System.currentTimeMillis();
@@ -173,6 +169,31 @@ public final class Hud {
                 context.fill(cx, cy + 4, cx + 1, cy + size + 5, color);
             }
         }
+    }
+
+    private static void watermark(DrawContext context, MinecraftClient client, int accent) {
+        PlayerListEntry entry = client.getNetworkHandler() == null ? null
+                : client.getNetworkHandler().getPlayerListEntry(client.player.getUuid());
+        String[] all = {
+                "Furaito",
+                client.getCurrentFps() + " FPS",
+                (entry == null ? 0 : entry.getLatency()) + " ms",
+                client.player.getName().getString(),
+                LocalTime.now().format(DateTimeFormatter.ofPattern("HH:mm")),
+                client.player.getBlockX() + " " + client.player.getBlockY() + " " + client.player.getBlockZ(),
+                client.getCurrentServerEntry() == null ? "Одиночная игра" : client.getCurrentServerEntry().address
+        };
+        StringBuilder line = new StringBuilder();
+        for (int i = 0; i < all.length; i++) {
+            if (Module.WATERMARK.setting(i) == 0) continue;
+            if (line.length() > 0) line.append("  |  ");
+            line.append(all[i]);
+        }
+        if (line.length() == 0) return;
+        int w = client.textRenderer.getWidth(line.toString());
+        context.fill(6, 6, 6 + w + 16, 22, BACK);
+        context.fill(6, 6, 8, 22, accent);
+        context.drawTextWithShadow(client.textRenderer, line.toString(), 14, 10, WHITE);
     }
 
     private static int label(DrawContext context, MinecraftClient client, int y, String text) {
