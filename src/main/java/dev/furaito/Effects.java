@@ -17,7 +17,7 @@ import java.util.Random;
 
 public final class Effects {
     private static final Random RANDOM = new Random();
-    private static final List<Ring> RINGS = new ArrayList<>();
+    static final List<Ring> RINGS = new ArrayList<>();
     private static boolean wasOnGround = true;
     private static boolean addedNightVision = false;
     public static long hitTime = 0;
@@ -26,12 +26,8 @@ public final class Effects {
     private static Vec3d lastPos;
     private static int ticks = 0;
 
-    private static final class Ring {
-        final Vec3d center;
-        int age = 0;
-
-        Ring(Vec3d center) { this.center = center; }
-    }
+    /** A jump circle: where the player jumped from and when. */
+    record Ring(Vec3d center, long start) {}
 
     private static DustParticleEffect dust() {
         return new DustParticleEffect(Config.COLORS[Config.color], 1.0f);
@@ -160,25 +156,12 @@ public final class Effects {
         }
 
         boolean onGround = player.isOnGround();
-        if (Module.JUMP_CIRCLES.enabled && wasOnGround && !onGround && player.getVelocity().y > 0) {
-            RINGS.add(new Ring(player.getEntityPos()));
+        boolean jumping = client.options.jumpKey.isPressed() || player.getVelocity().y > 0;
+        if (Module.JUMP_CIRCLES.enabled && wasOnGround && !onGround && jumping) {
+            RINGS.add(new Ring(player.getEntityPos(), System.currentTimeMillis()));
         }
         wasOnGround = onGround;
-
-        for (Ring ring : RINGS) {
-            double radius = 0.6 + ring.age * new double[]{0.05, 0.1, 0.18}[Module.JUMP_CIRCLES.setting(0)];
-            // A new circle every 4 ticks, so the rings stay separate instead of filling a disc.
-            for (int i = 0; ring.age % 4 == 0 && ring.age / 4 < 1 + Module.JUMP_CIRCLES.setting(1) * 2 && i < 40; i++) {
-                double a = Math.PI * 2 * i / 40;
-                client.world.addParticleClient(dust(),
-                        ring.center.x + Math.cos(a) * radius,
-                        ring.center.y + 0.05,
-                        ring.center.z + Math.sin(a) * radius,
-                        0, 0, 0);
-            }
-            ring.age++;
-        }
-        RINGS.removeIf(ring -> ring.age > 16);
+        RINGS.removeIf(ring -> System.currentTimeMillis() - ring.start() > 1500);
 
         // Night vision is added only on this client; a real one from the server is left alone.
         if (Module.FULL_BRIGHT.enabled) {

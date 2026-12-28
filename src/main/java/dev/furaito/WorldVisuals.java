@@ -16,7 +16,7 @@ public final class WorldVisuals {
     public static void render(WorldRenderContext context) {
         MinecraftClient client = MinecraftClient.getInstance();
         if (client.world == null || client.player == null) return;
-        if (!Module.HITBOXES.enabled && !Module.TARGET_ESP.enabled) return;
+        if (!Module.HITBOXES.enabled && !Module.TARGET_ESP.enabled && Effects.RINGS.isEmpty()) return;
 
         Vec3d camera = context.worldState().cameraRenderState.pos;
         float tick = client.getRenderTickCounter().getTickProgress(false);
@@ -37,6 +37,8 @@ public final class WorldVisuals {
             }
         }
 
+        if (Module.JUMP_CIRCLES.enabled) jumpCircles(lines, entry, camera);
+
         LivingEntity target = Effects.target(client);
         if (Module.TARGET_ESP.enabled && target != null && !target.isInvisible()) {
             Box box = boxOf(target, tick).offset(-camera.x, -camera.y, -camera.z);
@@ -54,6 +56,23 @@ public final class WorldVisuals {
                     double y = box.minY + height * (0.5 + 0.5 * Math.sin(time + i * Math.PI));
                     ring(lines, entry, center.x, y, center.z, radius, Config.accent(), 4f);
                 }
+            }
+        }
+    }
+
+    private static void jumpCircles(VertexConsumer lines, MatrixStack.Entry entry, Vec3d camera) {
+        double radius = new double[]{1.0, 1.7, 2.8}[Module.JUMP_CIRCLES.setting(0)];
+        int count = 1 + Module.JUMP_CIRCLES.setting(1) * 2;
+        long now = System.currentTimeMillis();
+        for (Effects.Ring circle : Effects.RINGS) {
+            Vec3d c = circle.center().subtract(camera);
+            for (int i = 0; i < count; i++) {
+                // Each next ring starts a bit later, grows and fades out.
+                float age = (now - circle.start() - i * 120) / 900f;
+                if (age < 0 || age > 1) continue;
+                double grown = radius * (1 - (1 - age) * (1 - age));
+                int alpha = (int) (255 * (1 - age));
+                ring(lines, entry, c.x, c.y + 0.04, c.z, 0.2 + grown, alpha << 24 | Config.accent() & 0xFFFFFF, 6f);
             }
         }
     }
