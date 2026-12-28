@@ -298,7 +298,8 @@ public class ClickGui extends Screen {
     }
 
     private int profile(DrawContext context, int x, int y) {
-        hint = typing != null ? "Печатай, Enter чтобы закончить" : "Профиль пока виден только тебе";
+        hint = typing != null ? "Печатай, Enter чтобы закончить"
+                : Cloud.enabled() ? "Статус и косметику видят другие с клиентом" : "Облако выключено: профиль видишь только ты";
         int w = W - SIDE - 18;
         Ui.round(context, x + 8, y, w, 62, 9, Ui.card());
         Ui.round(context, x + 8, y, w, 22, 9, Ui.mix(Ui.card(), Ui.accent(), 0.35f));
@@ -314,8 +315,12 @@ public class ClickGui extends Screen {
         option(context, x, y + 94, "Статус", "opt.status".equals(typing) ? status + caret
                 : status.isEmpty() ? "нажми, чтобы написать" : status, button -> type("opt.status", button));
         cycle(context, x, y + 120, "Аватар", "avatar", "Голова скина", "Буква", "Самолётик");
-        Ui.text(context, "ПКМ по имени или статусу очищает строку", x + 18, y + 149, Ui.dim());
-        return 164;
+        option(context, x, y + 146, "Облако (друзья, косметика, конфиги)", Cloud.enabled() ? "Включено" : "Выключено",
+                button -> Cloud.setEnabled(!Cloud.enabled()));
+        cycle(context, x, y + 172, "Друзья видят мой сервер", "shareServer", "Нет", "Да");
+        option(context, x, y + 198, "Друзья и конфиги", "открыть", button -> client.setScreen(new SocialScreen(this)));
+        Ui.text(context, "ПКМ по имени или статусу очищает строку", x + 18, y + 227, Ui.dim());
+        return 242;
     }
 
     private void type(String key, int button) {
@@ -350,7 +355,8 @@ public class ClickGui extends Screen {
         cycle(context, x, y + 130, "Карточки модулей", "compact", "С описанием", "Компактные");
         cycle(context, x, y + 156, "Размытие за меню", "blur", "Да", "Нет");
         cycle(context, x, y + 182, "Анимации", "animations", "Да", "Нет");
-        return 208;
+        cycle(context, x, y + 208, "Своё главное меню", "mainmenu", "Да", "Нет");
+        return 234;
     }
 
     private List<Module> visible() {

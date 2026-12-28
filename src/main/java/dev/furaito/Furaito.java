@@ -10,6 +10,7 @@ import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gui.screen.TitleScreen;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.util.InputUtil;
 import net.minecraft.util.ActionResult;
@@ -61,6 +62,12 @@ public class Furaito implements ClientModInitializer {
                     Config.save();
                 }
             }
+            // Our main menu takes the place of the title screen.
+            if (Ui.option("mainmenu", 0, 2) == 0 && client.currentScreen != null
+                    && client.currentScreen.getClass() == TitleScreen.class && !MainMenu.vanilla) {
+                client.setScreen(new MainMenu());
+            }
+            Cloud.tick(client);
             Effects.tick(client);
             Extras.tick(client);
             Pets.tick(client);

@@ -2,7 +2,7 @@ package dev.furaito;
 
 import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderContext;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.network.ClientPlayerEntity;
+import net.minecraft.client.network.AbstractClientPlayerEntity;
 import net.minecraft.client.render.RenderLayers;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.util.math.MatrixStack;
@@ -97,27 +97,45 @@ public final class Cosmetics {
         };
     }
 
+    /** Set while another player's glasses are built; null means our own height. */
+    private static Integer otherGlasses;
+
     public static void render(WorldRenderContext context) {
         MinecraftClient client = MinecraftClient.getInstance();
-        ClientPlayerEntity player = client.player;
-        if (player == null || player.isInvisible() || client.options.getPerspective().isFirstPerson()) return;
-        // Swimming, gliding and sleeping turn the whole model, the boxes would not follow.
-        if (player.getPose() != EntityPose.STANDING && player.getPose() != EntityPose.CROUCHING) return;
+        if (client.player == null || client.world == null) return;
+        VertexConsumer buffer = null;
+        for (AbstractClientPlayerEntity player : client.world.getPlayers()) {
+            boolean own = player == client.player;
+            if (player.isInvisible() || own && client.options.getPerspective().isFirstPerson()) continue;
+            // Swimming, gliding and sleeping turn the whole model, the boxes would not follow.
+            if (player.getPose() != EntityPose.STANDING && player.getPose() != EntityPose.CROUCHING) continue;
+            Cloud.Look look = null;
+            if (!own) {
+                if (!Cloud.enabled() || player.squaredDistanceTo(client.player) > 48 * 48) continue;
+                look = Cloud.look(player.getName().getString());
+                if (look == null) continue;
+            }
 
-        float tick = client.getRenderTickCounter().getTickProgress(false);
-        Vec3d feet = player.getLerpedPos(tick).subtract(context.worldState().cameraRenderState.pos);
-        double sneak = player.getPose() == EntityPose.CROUCHING ? 0.3 : 0;
-        float bodyYaw = MathHelper.lerpAngleDegrees(tick, player.lastBodyYaw, player.bodyYaw);
-        float headYaw = MathHelper.lerpAngleDegrees(tick, player.lastHeadYaw, player.headYaw);
+            float tick = client.getRenderTickCounter().getTickProgress(false);
+            Vec3d feet = player.getLerpedPos(tick).subtract(context.worldState().cameraRenderState.pos);
+            double sneak = player.getPose() == EntityPose.CROUCHING ? 0.3 : 0;
+            float bodyYaw = MathHelper.lerpAngleDegrees(tick, player.lastBodyYaw, player.bodyYaw);
+            float headYaw = MathHelper.lerpAngleDegrees(tick, player.lastHeadYaw, player.headYaw);
 
-        VertexConsumer buffer = context.consumers().getBuffer(RenderLayers.debugQuads());
-        MatrixStack.Entry entry = context.matrices().peek();
-        Model head = new Model(buffer, entry, feet.add(0, 1.5 * SCALE - sneak, 0), headYaw, player.getPitch(tick));
-        Model body = new Model(buffer, entry, feet.add(0, -sneak * 0.7, 0), bodyYaw, 0);
+            if (buffer == null) buffer = context.consumers().getBuffer(RenderLayers.debugQuads());
+            MatrixStack.Entry entry = context.matrices().peek();
+            Model head = new Model(buffer, entry, feet.add(0, 1.5 * SCALE - sneak, 0), headYaw, player.getPitch(tick));
+            Model body = new Model(buffer, entry, feet.add(0, -sneak * 0.7, 0), bodyYaw, 0);
 
-        for (Category category : Category.values()) {
-            int item = category.selected();
-            if (item > 0 && category != Category.SWORD) build(category, item - 1, category.onHead ? head : body, color(category.colorOption()));
+            otherGlasses = own ? null : look.glasses();
+            for (Category category : Category.values()) {
+                int item = own ? category.selected() : look.items()[category.ordinal()];
+                if (item > 0 && category != Category.SWORD) {
+                    build(category, item - 1, category.onHead ? head : body,
+                            own ? color(category.colorOption()) : look.colors()[category.ordinal()]);
+                }
+            }
+            otherGlasses = null;
         }
     }
 
@@ -224,7 +242,7 @@ public final class Cosmetics {
 
     private static void glasses(Boxes m, int item, int color) {
         // Middle of the eyes, moved by the height buttons.
-        double y = 0.225 + glassesHeight() * 0.02;
+        double y = 0.225 + (otherGlasses != null ? otherGlasses : glassesHeight()) * 0.02;
         if (item == 3) {
             m.box(-0.27, y - 0.045, 0.285, 0.27, y + 0.055, 0.3, color);
             m.box(-0.25, y - 0.005, 0.3, 0.25, y + 0.015, 0.305, WHITE);

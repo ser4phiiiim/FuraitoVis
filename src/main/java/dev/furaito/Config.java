@@ -61,6 +61,46 @@ public final class Config {
         if (!extra.containsKey("cos.HAT") && Boolean.parseBoolean(p.getProperty("CHINA_HAT"))) extra.setProperty("cos.HAT", "11");
     }
 
+    /** Module settings, color and cosmetics as text, for sharing. Names, keys and binds stay at home. */
+    public static String export() {
+        StringBuilder out = new StringBuilder("color=" + color + "\n");
+        for (Module m : Module.values()) {
+            out.append(m.name()).append('=').append(m.enabled).append('\n');
+            for (int i = 0; i < m.settings.length; i++) out.append(m.name()).append('.').append(i).append('=').append(m.settings[i].index).append('\n');
+        }
+        for (String name : extra.stringPropertyNames()) {
+            if (name.startsWith("cos.")) out.append(name).append('=').append(extra.getProperty(name)).append('\n');
+        }
+        return out.toString();
+    }
+
+    /** Takes over a shared config; lines that are unknown or broken are skipped. */
+    public static void apply(String text) {
+        for (String line : text.split("\n")) {
+            int at = line.indexOf('=');
+            if (at < 1) continue;
+            String name = line.substring(0, at);
+            String value = line.substring(at + 1).trim();
+            if (name.startsWith("cos.")) {
+                if (name.matches("cos\\.[A-Za-z.]{1,24}") && value.matches("-?\\d{1,3}")) extra.setProperty(name, value);
+                continue;
+            }
+            try {
+                if (name.equals("color")) color = Math.floorMod(Integer.parseInt(value), COLORS.length);
+                for (Module m : Module.values()) {
+                    if (name.equals(m.name())) m.enabled = Boolean.parseBoolean(value);
+                    for (int i = 0; i < m.settings.length; i++) {
+                        Setting s = m.settings[i];
+                        if (name.equals(m.name() + "." + i)) s.index = Math.floorMod(Integer.parseInt(value), s.values.length);
+                    }
+                }
+            } catch (NumberFormatException ignored) {
+                // A broken line does not spoil the rest.
+            }
+        }
+        save();
+    }
+
     public static void save() {
         Properties p = new Properties();
         p.putAll(extra);
