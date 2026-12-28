@@ -5,14 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Furaito Visuals</title>
 <meta name="claude:search" content="Лендинг визуального клиента Furaito Visuals для Minecraft. Живое превью с тумблерами: прицел, частицы, круги прыжка, HUD. Тёмный стиль с бумажным самолётиком.">
-<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#0a1018;--card:#111a26;--line:#203043;--text:#eef4fb;--dim:#8fa3ba;--acc:#6fe3c4;--warm:#ffb08a}
+:root{--bg:#000;--card:#0c0c0e;--line:#1f1f24;--text:#f2f2f4;--dim:#85858f;--acc:#6fe3c4;--warm:#ffb08a}
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
 body{background:var(--bg);color:var(--text);font:400 16px/1.6 Manrope,system-ui,sans-serif;overflow-x:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 input[type=search]{-webkit-user-select:text;user-select:text}
-h1,h2,h3{font-family:Unbounded,system-ui,sans-serif;line-height:1.15}
+h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;line-height:1.15}
 .wrap{max-width:1120px;margin:0 auto;padding-inline:20px}
 a{color:inherit;text-decoration:none}
 .btn{display:inline-block;border:1px solid var(--line);background:var(--card);color:var(--text);padding:13px 24px;border-radius:12px;font:700 15px Manrope,sans-serif;cursor:pointer;transition:transform .15s,border-color .15s}
@@ -23,13 +23,17 @@ section{padding:clamp(120px,22vh,220px) 0 0;scroll-margin-top:0}
 section:last-of-type{padding-bottom:clamp(120px,22vh,220px)}
 h2{font-size:clamp(22px,3.4vw,34px);margin-bottom:28px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+body::before,body::after{content:"";position:fixed;inset:-200px 0 0;pointer-events:none;z-index:-1;background:radial-gradient(1px 1px at 20px 30px,#fff8,#0000),radial-gradient(1px 1px at 130px 120px,#fff5,#0000);background-size:190px 200px;animation:fall 20s linear infinite}
+body::after{background-size:310px 100px;animation-duration:12s}
+body{background:none}html{background:#000}
+@keyframes fall{to{transform:translateY(200px)}}
 </style>
 </head>
 <body>
 
 <style>
 header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-top:20px}
-.logo{display:flex;align-items:center;gap:10px;font:700 17px Unbounded,sans-serif}
+.logo{display:flex;align-items:center;gap:10px;font:700 17px Manrope,sans-serif}
 nav{display:flex;gap:28px;color:var(--dim);font-weight:600;font-size:14px}
 nav a:hover{color:var(--text)}
 header .btn{padding:9px 18px;font-size:14px}
@@ -49,6 +53,7 @@ header .btn{padding:9px 18px;font-size:14px}
 .actions{display:flex;flex-wrap:wrap;gap:12px}
 .hero small{display:block;margin-top:14px;color:var(--dim)}
 @media(max-width:820px){.hero{grid-template-columns:1fr;padding-top:48px}}
+.hero{display:block;text-align:center}.hero h1{font-size:clamp(48px,9vw,104px);margin-bottom:20px}.hero p{max-width:520px;margin-inline:auto}.actions{justify-content:center}.hero h1 span{color:inherit}
 </style>
 <div class="wrap hero" id="top">
   <h1>Твоя игра.<br><span>Твой полёт.</span></h1>
@@ -60,7 +65,7 @@ header .btn{padding:9px 18px;font-size:14px}
 </div>
 
 <style>
-.gui{--win:#101419;--g-card:#171d25;--hov:#202835;--off:#2c3643;--g-text:#eef4fb;--g-dim:#8494aa;max-width:860px;margin:0 auto;display:grid;grid-template-columns:200px minmax(0,1fr);gap:12px;background:var(--win);color:var(--g-text);border-radius:20px;padding:10px;scroll-margin-top:20px;box-shadow:0 30px 80px #0008}
+.gui{--win:#08080a;--g-card:#121214;--hov:#1c1c20;--off:#2a2a30;--g-text:#f2f2f4;--g-dim:#85858f;max-width:860px;margin:0 auto;border:1px solid #1f1f24;display:grid;grid-template-columns:200px minmax(0,1fr);gap:12px;background:var(--win);color:var(--g-text);border-radius:20px;padding:10px;scroll-margin-top:20px;box-shadow:0 30px 80px #0008}
 .gui[data-theme="1"]{--win:#f2f5f9;--g-card:#e6ebf2;--hov:#dae1eb;--off:#c3ccd9;--g-text:#18202b;--g-dim:#66758a}
 .gui[data-theme="2"]{--win:#050608;--g-card:#0f1116;--hov:#1a1e26;--off:#262b34;--g-dim:#7a828f}
 .gui[data-theme="3"]{--win:#101a2e;--g-card:#182640;--hov:#223456;--off:#30436a;--g-dim:#8fa3c4}
@@ -101,23 +106,30 @@ header .btn{padding:9px 18px;font-size:14px}
 .gui .dots button{width:22px;height:22px;border-radius:50%;border:2px solid var(--off)}
 .gui .dots button[aria-pressed=true]{border-color:var(--g-text)}
 .empty{color:var(--g-dim);font-size:14px}
-@media(max-width:640px){.gui{grid-template-columns:1fr}.brand{display:none}.side{flex-direction:row;flex-wrap:wrap}.side .tab{width:auto}#tabs{display:flex;flex-wrap:wrap;gap:4px}.foot{width:100%;padding-top:4px}}
+.label{color:var(--g-dim);font-size:11px;padding:8px 10px 2px}
+.side .tab i{margin-left:auto;font-style:normal;font-size:12px}
+.side .tab[aria-pressed=true],.gui[data-theme="1"] .side .tab[aria-pressed=true]{background:var(--hov);color:var(--g-text)}
+.side .tab[aria-pressed=true] svg{color:var(--acc)}
+#x{margin-left:auto;padding:6px 10px;border-radius:8px}
+#open{display:block;margin:0 auto}#open[hidden]{display:none}
+@media(max-width:640px){.label{display:none}.gui{grid-template-columns:1fr}.brand{display:none}.side{flex-direction:row;flex-wrap:wrap}.side .tab{width:auto}#tabs{display:flex;flex-wrap:wrap;gap:4px}.foot{width:100%;padding-top:4px}}
 </style>
 <div class="wrap">
   <div class="gui" id="preview">
     <div class="side">
       <div class="brand"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg>Furaito</div>
+      <small class="label">Разделы</small>
       <div id="tabs"></div>
-      <div class="foot">
-        <button id="me" aria-pressed="false" aria-label="Профиль"><b>P</b><span>Player<small>в полёте</small></span></button>
-        <button id="look" aria-pressed="false" aria-label="Вид меню"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16M9 4v4M15 10v4M8 16v4"/></svg></button>
-      </div>
+      <small class="label">Настройки</small>
+      <button id="look" class="tab" aria-pressed="false" aria-label="Вид меню"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16M9 4v4M15 10v4M8 16v4"/></svg>Вид меню</button>
+      <div class="foot"><button id="me" aria-pressed="false" aria-label="Профиль"><b>P</b><span>Player<small>в полёте</small></span></button></div>
     </div>
     <div class="gmain">
-      <div class="head"><span id="title"></span><input id="search" type="search" placeholder="Поиск" aria-label="Поиск модуля"></div>
+      <div class="head"><span id="title"></span><button id="x" type="button" aria-label="Закрыть меню">✕</button><input id="search" type="search" placeholder="Поиск" aria-label="Поиск модуля"></div>
       <div id="mods"></div>
     </div>
   </div>
+  <button class="btn" id="open" hidden>Открыть меню</button>
 </div>
 
 <style>
@@ -197,9 +209,12 @@ function chips(names,chosen,pick){
 function card([name,info]){
   const l=el("label","mod"),t=el("span","",name),i=el("input");
   t.append(el("small","",info));i.type="checkbox";i.checked=on.has(name);
-  i.onchange=()=>i.checked?on.add(name):on.delete(name);
+  i.onchange=()=>{i.checked?on.add(name):on.delete(name);counts();save()};
   l.append(t,i);return l;
 }
+const KEY="furaito-preview";
+function save(){try{localStorage.setItem(KEY,JSON.stringify({on:[...on],worn,tab,page,group,theme,color}))}catch(e){}}
+function counts(){[...$("tabs").children].forEach(b=>{const t=b.dataset.tab,m=t==="Все"?Object.values(TABS).flatMap(x=>x.mods):TABS[t].mods;b.querySelector("i").textContent=m.filter(x=>on.has(x[0])).length||""})}
 function lookPage(){
   const themes=el("div","row","Тема");
   themes.append(chips(THEMES,THEMES[theme],n=>theme=THEMES.indexOf(n)));
@@ -216,22 +231,41 @@ function draw(){
   else if(page==="me")parts=[el("div","row","Имя и статус настраиваются в самом клиенте"),el("div","row","Аватар: голова скина, буква или самолётик")];
   else if(page==="look")parts=lookPage();
   else if(tab==="Косметика")parts=[chips(Object.keys(COSMETICS),group,n=>group=n),chips(COSMETICS[group],worn[group],n=>worn[group]=worn[group]===n?"":n)];
-  else parts=TABS[tab].mods.map(card);
+  else parts=(tab==="Все"?Object.values(TABS).flatMap(t=>t.mods):TABS[tab].mods).map(card);
   $("mods").replaceChildren(...parts);
   $("title").textContent=q?"Поиск":page==="me"?"Профиль":page==="look"?"Вид меню":tab;
   [...$("tabs").children].forEach(b=>b.setAttribute("aria-pressed",!q&&!page&&b.dataset.tab===tab));
   $("me").setAttribute("aria-pressed",page==="me");$("look").setAttribute("aria-pressed",page==="look");
   $("preview").dataset.theme=theme;
   document.documentElement.style.setProperty("--acc",COLORS[color]);
+  counts();save();
 }
-for(const [n,t] of Object.entries(TABS)){
+for(const [n,t] of [["Все",{icon:'<path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/>'}],...Object.entries(TABS)]){
   const b=el("button","tab");b.type="button";b.dataset.tab=n;
-  b.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true">${t.icon}</svg>${n}`;
+  b.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true">${t.icon}</svg>${n}<i></i>`;
   b.onclick=()=>{tab=n;page="";$("search").value="";draw()};$("tabs").append(b);
 }
 for(const id of ["me","look"])$(id).onclick=()=>{page=id;$("search").value="";draw()};
 $("search").oninput=draw;
+try{
+  const d=JSON.parse(localStorage.getItem(KEY));
+  if(d){on.clear();d.on.forEach(n=>on.add(n));Object.assign(worn,d.worn);
+    if(d.tab==="Все"||TABS[d.tab])tab=d.tab;
+    page=d.page||"";group=COSMETICS[d.group]?d.group:group;theme=d.theme%THEMES.length||0;color=d.color%COLORS.length||0}
+}catch(e){}
 draw();
+
+// Анимации закрытия
+const calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
+const anim=(e,frames,ms=220)=>e.animate(frames,{duration:calm?0:ms,easing:"ease"});
+const shut=[{opacity:1,transform:"none"},{opacity:0,transform:"scale(.9) translateY(20px)"}];
+$("x").onclick=()=>anim($("preview"),shut).onfinish=()=>{$("preview").style.display="none";$("open").hidden=false};
+$("open").onclick=()=>{$("open").hidden=true;$("preview").style.display="";anim($("preview"),[...shut].reverse())};
+document.querySelectorAll("summary").forEach(q=>q.onclick=e=>{
+  const d=q.parentElement,p=q.nextElementSibling;if(!d.open)return;
+  e.preventDefault();p.style.overflow="hidden";
+  anim(p,[{height:p.offsetHeight+"px",opacity:1},{height:0,paddingTop:0,opacity:0}]).onfinish=()=>d.open=false;
+});
 
 // Счётчик скачиваний: GitHub сам считает загрузки файлов каждого релиза.
 fetch("https://api.github.com/repos/ser4phiiiim/FuraitoVis/releases?per_page=100")
