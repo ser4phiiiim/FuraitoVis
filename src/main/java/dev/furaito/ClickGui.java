@@ -208,6 +208,16 @@ public class ClickGui extends Screen {
             hit(cx - 2, fy - 2, 16, 18, button -> Config.color = index);
         }
 
+        if (tab == Module.Tab.HUD) {
+            String move = "Переместить HUD";
+            int mw = Ui.width(move) + 20;
+            int mx = x + 200;
+            Ui.round(context, mx, fy - 3, mw, 19, 7, over(mx, fy - 3, mw, 19) ? Ui.mix(Ui.accent(), Ui.text(), 0.2f) : Ui.accent());
+            Ui.text(context, move, mx + 10, fy + 2, Ui.onAccent());
+            if (over(mx, fy - 3, mw, 19)) hint = "Перетаскивай элементы HUD мышкой";
+            hit(mx, fy - 3, mw, 19, button -> client.setScreen(new HudEditor()));
+        }
+
         String theme = Ui.light() ? "Светлая тема" : "Тёмная тема";
         int w = Ui.width(theme) + 30;
         int bx = x + W - 10 - w;

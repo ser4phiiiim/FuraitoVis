@@ -1,7 +1,11 @@
 package dev.furaito;
 
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.PlayerSkinDrawer;
+import net.minecraft.client.gui.hud.InGameHud;
+import net.minecraft.client.network.AbstractClientPlayerEntity;
 import net.minecraft.client.network.PlayerListEntry;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.util.InputUtil;
@@ -9,26 +13,107 @@ import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 public final class Hud {
-    private static final int BACK = 0xCC0A1018;
     private static final int WHITE = 0xFFEEF4FB;
+
+    /** A movable part of the HUD and the module that turns it on. */
+    public enum Element {
+        WATERMARK(Module.WATERMARK), COORDS(Module.COORDS), SPEED(Module.SPEED), CLOCK(Module.CLOCK), CPS(Module.CPS),
+        KEYSTROKES(Module.KEYSTROKES), TARGET(Module.TARGET), EFFECTS(Module.EFFECTS), BINDS(Module.BIND_LIST),
+        ARMOR(Module.ARMOR);
+
+        public final Module module;
+        /** Where it was drawn last time; the editor uses this to pick it up. */
+        public int x, y, w, h;
+
+        Element(Module module) { this.module = module; }
+
+        public boolean contains(double px, double py) {
+            return w > 0 && px >= x && px < x + w && py >= y && py < y + h;
+        }
+
+        /** Puts the element at the given place. Kept as a part of the free space, so it survives a resize. */
+        public void move(int newX, int newY, int screenWidth, int screenHeight) {
+            float fx = clamp(newX / (float) Math.max(1, screenWidth - w));
+            float fy = clamp(newY / (float) Math.max(1, screenHeight - h));
+            Config.extra.setProperty("opt.hud." + name(), fx + ";" + fy);
+        }
+
+        public void reset() {
+            Config.extra.remove("opt.hud." + name());
+        }
+    }
 
     private static final ArrayDeque<Long> CLICKS = new ArrayDeque<>();
     private static boolean wasAttacking = false;
+    private static final Map<String, Float> ANIMATIONS = new HashMap<>();
+    private static long lastFrame;
+    private static float step;
+    /** Where the next info line without a chosen place goes. */
+    private static int row;
+    private static LivingEntity shownTarget;
+
+    private static float clamp(float value) {
+        return Math.max(0, Math.min(1, value));
+    }
+
+    private static float animate(String key, float target, float start) {
+        float value = ANIMATIONS.getOrDefault(key, start);
+        value += (target - value) * Math.min(1f, step * 14);
+        if (Math.abs(target - value) < 0.003f) value = target;
+        ANIMATIONS.put(key, value);
+        return value;
+    }
+
+    private static int back() {
+        return Ui.window() & 0xFFFFFF | 0xD0000000;
+    }
+
+    /** Remembers the size of the element and finds its place: the chosen one or the usual one. */
+    private static void place(Element e, DrawContext context, int w, int h, int defaultX, int defaultY) {
+        int freeX = context.getScaledWindowWidth() - w;
+        int freeY = context.getScaledWindowHeight() - h;
+        e.w = w;
+        e.h = h;
+        e.x = defaultX;
+        e.y = defaultY;
+        String saved = Config.extra.getProperty("opt.hud." + e.name());
+        if (saved != null) {
+            try {
+                String[] parts = saved.split(";");
+                e.x = Math.round(clamp(Float.parseFloat(parts[0])) * freeX);
+                e.y = Math.round(clamp(Float.parseFloat(parts[1])) * freeY);
+            } catch (NumberFormatException | ArrayIndexOutOfBoundsException ignored) {
+                // A broken line in the config: the usual place is kept.
+            }
+        }
+        e.x = Math.max(0, Math.min(e.x, freeX));
+        e.y = Math.max(0, Math.min(e.y, freeY));
+    }
 
     public static void render(DrawContext context) {
         MinecraftClient client = MinecraftClient.getInstance();
-        if (client.player == null || client.options.hudHidden || client.getDebugHud().shouldShowDebugHud()) return;
-        int width = context.getScaledWindowWidth();
-        int height = context.getScaledWindowHeight();
-        int cx = width / 2;
-        int cy = height / 2;
-        int accent = Config.accent();
+        if (client.player == null) return;
+
+        boolean attacking = client.options.attackKey.isPressed();
+        long now = System.currentTimeMillis();
+        if (attacking && !wasAttacking) CLICKS.add(now);
+        wasAttacking = attacking;
+        while (!CLICKS.isEmpty() && now - CLICKS.peek() > 1000) CLICKS.poll();
+
+        // The editor draws the HUD by itself.
+        if (client.options.hudHidden || client.getDebugHud().shouldShowDebugHud()
+                || client.currentScreen instanceof HudEditor) return;
 
         if (client.options.getPerspective().isFirstPerson() && client.currentScreen == null) {
             // The real centre of the window: width / 2 is half a pixel off on odd sizes.
@@ -36,7 +121,7 @@ public final class Hud {
             context.getMatrices().pushMatrix();
             context.getMatrices().translate(client.getWindow().getFramebufferWidth() / (2f * scale) - 0.5f,
                     client.getWindow().getFramebufferHeight() / (2f * scale) - 0.5f);
-            if (Module.CROSSHAIR.enabled) crosshair(context, 0, 0, accent);
+            if (Module.CROSSHAIR.enabled) crosshair(context, 0, 0, Config.accent());
             if (Module.HIT_MARKER.enabled && System.currentTimeMillis() - Effects.hitTime < 250) {
                 for (int d = 3; d <= 6; d++) {
                     for (int sx = -1; sx <= 1; sx += 2) {
@@ -47,95 +132,216 @@ public final class Hud {
             context.getMatrices().popMatrix();
         }
 
-        if (Module.WATERMARK.enabled) watermark(context, client, accent);
+        draw(context, false);
+    }
 
-        boolean attacking = client.options.attackKey.isPressed();
-        long now = System.currentTimeMillis();
-        if (attacking && !wasAttacking) CLICKS.add(now);
-        wasAttacking = attacking;
-        while (!CLICKS.isEmpty() && now - CLICKS.peek() > 1000) CLICKS.poll();
+    /** Draws every enabled element. In the editor the empty ones show an example. */
+    static void draw(DrawContext context, boolean editing) {
+        MinecraftClient client = MinecraftClient.getInstance();
+        if (client.player == null) return;
+        long now = System.nanoTime();
+        step = lastFrame == 0 ? 0.016f : Math.min(0.05f, (now - lastFrame) / 1e9f);
+        lastFrame = now;
+        for (Element e : Element.values()) e.w = 0;
+        row = Module.WATERMARK.enabled ? 28 : 6;
 
-        int row = Module.WATERMARK.enabled ? 26 : 6;
+        if (Module.WATERMARK.enabled) watermark(context, client);
         if (Module.COORDS.enabled) {
-            row = label(context, client, row, "XYZ " + client.player.getBlockX() + " " + client.player.getBlockY() + " "
+            info(context, Element.COORDS, "XYZ", client.player.getBlockX() + " " + client.player.getBlockY() + " "
                     + client.player.getBlockZ() + "  " + client.player.getHorizontalFacing().asString());
         }
-        if (Module.SPEED.enabled) row = label(context, client, row, String.format("%.1f бл/с", Effects.speed));
-        if (Module.CLOCK.enabled) row = label(context, client, row, LocalTime.now().format(DateTimeFormatter.ofPattern("HH:mm")));
-        if (Module.CPS.enabled) label(context, client, row, CLICKS.size() + " CPS");
-
-        if (Module.ARMOR.enabled) {
-            int x = cx + 98;
-            for (EquipmentSlot slot : new EquipmentSlot[]{EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET}) {
-                ItemStack stack = client.player.getEquippedStack(slot);
-                if (stack.isEmpty()) continue;
-                context.drawItem(stack, x, height - 20);
-                context.drawStackOverlay(client.textRenderer, stack, x, height - 20);
-                x += 18;
-            }
+        if (Module.SPEED.enabled) info(context, Element.SPEED, "Скорость", String.format("%.1f бл/с", Effects.speed));
+        if (Module.CLOCK.enabled) {
+            info(context, Element.CLOCK, "Время", LocalTime.now().format(DateTimeFormatter.ofPattern("HH:mm")));
         }
+        if (Module.CPS.enabled) info(context, Element.CPS, "CPS", String.valueOf(CLICKS.size()));
+        if (Module.KEYSTROKES.enabled) keystrokes(context, client);
+        if (Module.TARGET.enabled) target(context, client, editing);
+        if (Module.EFFECTS.enabled) effects(context, client, editing);
+        if (Module.BIND_LIST.enabled) binds(context, editing);
+        if (Module.ARMOR.enabled) armor(context, client, editing);
+    }
 
-        if (Module.BIND_LIST.enabled) binds(context, client, width, accent);
+    private static void info(DrawContext context, Element e, String name, String value) {
+        int w = Ui.width(name) + Ui.width(value) + 21;
+        place(e, context, w, 16, 6, row);
+        if (!Config.extra.containsKey("opt.hud." + e.name())) row += 19;
+        Ui.round(context, e.x, e.y, w, 16, 6, back());
+        Ui.text(context, name, e.x + 7, e.y + 4, Ui.accent());
+        Ui.text(context, value, e.x + 14 + Ui.width(name), e.y + 4, Ui.text());
+    }
 
-        if (Module.KEYSTROKES.enabled) {
-            int y = height - 80;
-            key(context, client, "W", client.options.forwardKey, 28, y, 20);
-            key(context, client, "A", client.options.leftKey, 6, y + 22, 20);
-            key(context, client, "S", client.options.backKey, 28, y + 22, 20);
-            key(context, client, "D", client.options.rightKey, 50, y + 22, 20);
-            key(context, client, "LMB", client.options.attackKey, 6, y + 44, 31);
-            key(context, client, "SPACE", client.options.jumpKey, 39, y + 44, 31);
+    private static void watermark(DrawContext context, MinecraftClient client) {
+        PlayerListEntry entry = client.getNetworkHandler() == null ? null
+                : client.getNetworkHandler().getPlayerListEntry(client.player.getUuid());
+        String[] all = {
+                "Furaito",
+                client.getCurrentFps() + " FPS",
+                (entry == null ? 0 : entry.getLatency()) + " ms",
+                client.player.getName().getString(),
+                LocalTime.now().format(DateTimeFormatter.ofPattern("HH:mm")),
+                client.player.getBlockX() + " " + client.player.getBlockY() + " " + client.player.getBlockZ(),
+                client.getCurrentServerEntry() == null ? "Одиночная игра" : client.getCurrentServerEntry().address
+        };
+        List<String> parts = new ArrayList<>();
+        int w = 23;
+        for (int i = 0; i < all.length; i++) {
+            if (Module.WATERMARK.setting(i) == 0) continue;
+            parts.add(all[i]);
+            w += Ui.width(all[i]) + 11;
         }
-
-        if (Module.TARGET.enabled && client.targetedEntity instanceof LivingEntity target) {
-            int x = cx + 20;
-            int y = cy + 20;
-            String name = target.getName().getString();
-            String hp = String.format("%.0f HP", target.getHealth());
-            int w = Math.max(110, client.textRenderer.getWidth(name + "  " + hp) + 16);
-            context.fill(x, y, x + w, y + 28, BACK);
-            context.drawTextWithShadow(client.textRenderer, name, x + 6, y + 6, WHITE);
-            context.drawTextWithShadow(client.textRenderer, hp, x + w - 6 - client.textRenderer.getWidth(hp), y + 6, accent);
-            float part = Math.min(1f, target.getHealth() / Math.max(1f, target.getMaxHealth()));
-            context.fill(x + 6, y + 19, x + w - 6, y + 23, 0xFF2A3A4F);
-            context.fill(x + 6, y + 19, x + 6 + (int) ((w - 12) * part), y + 23, accent);
+        if (parts.isEmpty()) return;
+        Element e = Element.WATERMARK;
+        place(e, context, w, 19, 6, 6);
+        Ui.round(context, e.x, e.y, w, 19, 7, back());
+        // The same paper plane as in the menu.
+        for (int i = 0; i < 10; i++) {
+            context.fill(e.x + 8 + i, e.y + 6 + i / 3, e.x + 9 + i, e.y + 13 - i / 2, Ui.accent());
         }
-
-        if (Module.EFFECTS.enabled) {
-            int y = height / 3;
-            for (StatusEffectInstance effect : client.player.getStatusEffects()) {
-                if (!effect.shouldShowIcon()) continue;
-                String name = effect.getEffectType().value().getName().getString();
-                if (effect.getAmplifier() > 0) name += " " + (effect.getAmplifier() + 1);
-                int seconds = effect.getDuration() / 20;
-                String time = effect.isInfinite() ? "∞" : String.format("%d:%02d", seconds / 60, seconds % 60);
-                context.fill(width - 130, y, width - 6, y + 14, BACK);
-                context.drawTextWithShadow(client.textRenderer, name, width - 125, y + 3, WHITE);
-                context.drawTextWithShadow(client.textRenderer, time, width - 11 - client.textRenderer.getWidth(time), y + 3, accent);
-                y += 16;
-            }
+        int x = e.x + 25;
+        for (int i = 0; i < parts.size(); i++) {
+            if (i > 0) Ui.round(context, x - 7, e.y + 8.5f, 2, 2, 1, Ui.dim());
+            Ui.text(context, parts.get(i), x, e.y + 6, Ui.text());
+            x += Ui.width(parts.get(i)) + 11;
         }
+    }
+
+    private static void keystrokes(DrawContext context, MinecraftClient client) {
+        Element e = Element.KEYSTROKES;
+        place(e, context, 68, 68, 6, context.getScaledWindowHeight() - 82);
+        key(context, "W", client.options.forwardKey, e.x + 23, e.y, 22);
+        key(context, "A", client.options.leftKey, e.x, e.y + 23, 22);
+        key(context, "S", client.options.backKey, e.x + 23, e.y + 23, 22);
+        key(context, "D", client.options.rightKey, e.x + 46, e.y + 23, 22);
+        key(context, "LMB", client.options.attackKey, e.x, e.y + 46, 33);
+        key(context, "SPACE", client.options.jumpKey, e.x + 35, e.y + 46, 33);
+    }
+
+    private static void key(DrawContext context, String label, KeyBinding key, int x, int y, int w) {
+        float down = animate("key" + label, key.isPressed() ? 1 : 0, 0);
+        Ui.round(context, x, y, w, 21, 6, Ui.mix(back(), Ui.accent(), down));
+        Ui.centered(context, label, x + w / 2, y + 7, Ui.mix(Ui.text(), Ui.onAccent(), down));
+    }
+
+    private static void target(DrawContext context, MinecraftClient client, boolean editing) {
+        LivingEntity target = Effects.target(client);
+        if (target == null && editing) target = client.player;
+        if (target != null && target.isInvisible() && !editing) target = null;
+        float appear = animate("target", target != null ? 1 : 0, 0);
+        if (target != null) shownTarget = target;
+        if (appear <= 0 || shownTarget == null) {
+            shownTarget = null;
+            return;
+        }
+        String name = shownTarget.getName().getString();
+        String hp = String.format("%.0f HP", shownTarget.getHealth());
+        int w = Math.max(130, 46 + Ui.width(name) + 8 + Ui.width(hp));
+        Element e = Element.TARGET;
+        place(e, context, w, 36, context.getScaledWindowWidth() / 2 + 20, context.getScaledWindowHeight() / 2 + 20);
+
+        context.getMatrices().pushMatrix();
+        context.getMatrices().translate(e.x + w / 2f, e.y + 18f);
+        float size = 0.7f + 0.3f * appear;
+        context.getMatrices().scale(size, size);
+        context.getMatrices().translate(-(e.x + w / 2f), -(e.y + 18f));
+        Ui.round(context, e.x, e.y, w, 36, 9, back());
+        if (shownTarget instanceof AbstractClientPlayerEntity player) {
+            PlayerSkinDrawer.draw(context, player.getSkin(), e.x + 6, e.y + 6, 24);
+        } else {
+            // Mobs have no head picture: the first letter of the name instead.
+            Ui.round(context, e.x + 6, e.y + 6, 24, 24, 6, Ui.cardHover());
+            Ui.centered(context, name.isEmpty() ? "?" : name.substring(0, 1), e.x + 18, e.y + 14, Ui.accent());
+        }
+        Ui.text(context, name, e.x + 36, e.y + 8, Ui.text());
+        Ui.text(context, hp, e.x + w - 8 - Ui.width(hp), e.y + 8, Ui.accent());
+        float part = clamp(shownTarget.getHealth() / Math.max(1f, shownTarget.getMaxHealth()));
+        float health = animate("health" + shownTarget.getId(), part, part);
+        Ui.round(context, e.x + 36, e.y + 23, w - 44, 5, 3, Ui.off());
+        if (health > 0.02f) Ui.round(context, e.x + 36, e.y + 23, (w - 44) * health, 5, 3, Ui.accent());
+        context.getMatrices().popMatrix();
+    }
+
+    private static void effects(DrawContext context, MinecraftClient client, boolean editing) {
+        List<StatusEffectInstance> list = new ArrayList<>();
+        for (StatusEffectInstance effect : client.player.getStatusEffects()) {
+            if (effect.shouldShowIcon()) list.add(effect);
+        }
+        if (list.isEmpty() && !editing) return;
+        Element e = Element.EFFECTS;
+        int h = 22 + Math.max(1, list.size()) * 15;
+        place(e, context, 136, h, context.getScaledWindowWidth() - 142, context.getScaledWindowHeight() / 3);
+        panel(context, e, "Зелья");
+        if (list.isEmpty()) Ui.text(context, "Скорость II   1:30", e.x + 8, e.y + 22, Ui.dim());
+        int y = e.y + 19;
+        for (StatusEffectInstance effect : list) {
+            String name = effect.getEffectType().value().getName().getString();
+            if (effect.getAmplifier() > 0) name += " " + (effect.getAmplifier() + 1);
+            int seconds = effect.getDuration() / 20;
+            String time = effect.isInfinite() ? "∞" : String.format("%d:%02d", seconds / 60, seconds % 60);
+            while (name.length() > 3 && Ui.width(name) > 110 - Ui.width(time)) name = name.substring(0, name.length() - 1);
+            context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, InGameHud.getEffectTexture(effect.getEffectType()),
+                    e.x + 7, y + 1, 11, 11);
+            Ui.text(context, name, e.x + 21, y + 3, Ui.text());
+            Ui.text(context, time, e.x + 129 - Ui.width(time), y + 3, seconds < 10 && !effect.isInfinite() ? 0xFFFF5C66 : Ui.dim());
+            y += 15;
+        }
+    }
+
+    /** A card with a title and a small accent mark. */
+    private static void panel(DrawContext context, Element e, String title) {
+        Ui.round(context, e.x, e.y, e.w, e.h, 9, back());
+        Ui.round(context, e.x + 8, e.y + 6, 7, 7, 3, Ui.accent());
+        Ui.text(context, title, e.x + 20, e.y + 6, Ui.text());
     }
 
     public static String keyName(int code) {
         return InputUtil.Type.KEYSYM.createFromCode(code).getLocalizedText().getString();
     }
 
-    private static void binds(DrawContext context, MinecraftClient client, int width, int accent) {
-        int y = 60;
+    private static void binds(DrawContext context, boolean editing) {
+        List<Module> list = new ArrayList<>();
+        int w = 120;
         for (Module module : Module.values()) {
             if (module.key < 0) continue;
-            if (y == 60) {
-                context.fill(width - 130, y, width - 6, y + 14, BACK);
-                context.fill(width - 130, y + 13, width - 6, y + 14, accent);
-                context.drawTextWithShadow(client.textRenderer, "Бинды", width - 125, y + 3, WHITE);
-                y += 15;
-            }
+            list.add(module);
+            w = Math.max(w, Ui.width(module.title) + Ui.width(keyName(module.key)) + 28);
+        }
+        if (list.isEmpty() && !editing) return;
+        Element e = Element.BINDS;
+        int h = 22 + Math.max(1, list.size()) * 13;
+        place(e, context, w, h, context.getScaledWindowWidth() - w - 6, 60);
+        panel(context, e, "Бинды");
+        if (list.isEmpty()) Ui.text(context, "Пока пусто", e.x + 8, e.y + 21, Ui.dim());
+        int y = e.y + 21;
+        for (Module module : list) {
             String key = keyName(module.key);
-            context.fill(width - 130, y, width - 6, y + 14, BACK);
-            context.drawTextWithShadow(client.textRenderer, module.title, width - 125, y + 3, module.enabled ? accent : 0xFF8FA3BA);
-            context.drawTextWithShadow(client.textRenderer, key, width - 11 - client.textRenderer.getWidth(key), y + 3, WHITE);
-            y += 14;
+            float on = animate("bind" + module, module.enabled ? 1 : 0, module.enabled ? 1 : 0);
+            Ui.text(context, module.title, e.x + 8, y, Ui.mix(Ui.dim(), Ui.text(), on));
+            Ui.text(context, key, e.x + w - 8 - Ui.width(key), y, Ui.mix(Ui.dim(), Ui.accent(), on));
+            y += 13;
+        }
+    }
+
+    private static void armor(DrawContext context, MinecraftClient client, boolean editing) {
+        List<ItemStack> items = new ArrayList<>();
+        for (EquipmentSlot slot : new EquipmentSlot[]{EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET}) {
+            ItemStack stack = client.player.getEquippedStack(slot);
+            if (!stack.isEmpty()) items.add(stack);
+        }
+        if (items.isEmpty() && editing) {
+            items = List.of(new ItemStack(Items.DIAMOND_HELMET), new ItemStack(Items.DIAMOND_CHESTPLATE),
+                    new ItemStack(Items.DIAMOND_LEGGINGS), new ItemStack(Items.DIAMOND_BOOTS));
+        }
+        if (items.isEmpty()) return;
+        Element e = Element.ARMOR;
+        int w = items.size() * 18 + 6;
+        place(e, context, w, 22, context.getScaledWindowWidth() / 2 + 96, context.getScaledWindowHeight() - 23);
+        Ui.round(context, e.x, e.y, w, 22, 7, back());
+        int x = e.x + 4;
+        for (ItemStack stack : items) {
+            context.drawItem(stack, x, e.y + 3);
+            context.drawStackOverlay(client.textRenderer, stack, x, e.y + 3);
+            x += 18;
         }
     }
 
@@ -169,43 +375,5 @@ public final class Hud {
                 context.fill(cx, cy + 4, cx + 1, cy + size + 5, color);
             }
         }
-    }
-
-    private static void watermark(DrawContext context, MinecraftClient client, int accent) {
-        PlayerListEntry entry = client.getNetworkHandler() == null ? null
-                : client.getNetworkHandler().getPlayerListEntry(client.player.getUuid());
-        String[] all = {
-                "Furaito",
-                client.getCurrentFps() + " FPS",
-                (entry == null ? 0 : entry.getLatency()) + " ms",
-                client.player.getName().getString(),
-                LocalTime.now().format(DateTimeFormatter.ofPattern("HH:mm")),
-                client.player.getBlockX() + " " + client.player.getBlockY() + " " + client.player.getBlockZ(),
-                client.getCurrentServerEntry() == null ? "Одиночная игра" : client.getCurrentServerEntry().address
-        };
-        StringBuilder line = new StringBuilder();
-        for (int i = 0; i < all.length; i++) {
-            if (Module.WATERMARK.setting(i) == 0) continue;
-            if (line.length() > 0) line.append("  |  ");
-            line.append(all[i]);
-        }
-        if (line.length() == 0) return;
-        int w = client.textRenderer.getWidth(line.toString());
-        context.fill(6, 6, 6 + w + 16, 22, BACK);
-        context.fill(6, 6, 8, 22, accent);
-        context.drawTextWithShadow(client.textRenderer, line.toString(), 14, 10, WHITE);
-    }
-
-    private static int label(DrawContext context, MinecraftClient client, int y, String text) {
-        context.fill(6, y, 14 + client.textRenderer.getWidth(text), y + 14, BACK);
-        context.drawTextWithShadow(client.textRenderer, text, 10, y + 3, WHITE);
-        return y + 16;
-    }
-
-    private static void key(DrawContext context, MinecraftClient client, String label, KeyBinding key, int x, int y, int w) {
-        boolean down = key.isPressed();
-        context.fill(x, y, x + w, y + 20, down ? Config.accent() : BACK);
-        context.drawText(client.textRenderer, label, x + (w - client.textRenderer.getWidth(label)) / 2, y + 6,
-                down ? 0xFF06221B : WHITE, false);
     }
 }
