@@ -15,25 +15,55 @@ import java.util.Map;
 public final class Ui {
     private static final Style FONT = Style.EMPTY.withFont(new StyleSpriteSource.Font(Identifier.of("furaito", "ui")));
 
+    public static final String[] THEMES = {"Тёмная", "Светлая", "Чёрная", "Синяя"};
+    private static final int[] WINDOW = {0x101419, 0xF2F5F9, 0x050608, 0x101A2E};
+    private static final int[] CARD = {0x171D25, 0xE6EBF2, 0x0F1116, 0x182640};
+    private static final int[] HOVER = {0x202835, 0xDAE1EB, 0x1A1E26, 0x223456};
+    private static final int[] OFF = {0x2C3643, 0xC3CCD9, 0x262B34, 0x30436A};
+    private static final int[] DIM = {0x8494AA, 0x66758A, 0x7A828F, 0x8FA3C4};
+
+    /** A number from the look settings, kept in the config. */
+    public static int option(String name, int fallback, int size) {
+        try {
+            return Math.floorMod(Integer.parseInt(Config.extra.getProperty("opt." + name, String.valueOf(fallback))), size);
+        } catch (NumberFormatException e) {
+            return fallback;
+        }
+    }
+
+    public static void setOption(String name, int value) {
+        Config.extra.setProperty("opt." + name, String.valueOf(value));
+    }
+
+    public static int theme() {
+        // Versions before 1.1 only remembered whether the theme is light.
+        return option("theme", Boolean.parseBoolean(Config.extra.getProperty("opt.light", "false")) ? 1 : 0, THEMES.length);
+    }
+
     public static boolean light() {
-        return Boolean.parseBoolean(Config.extra.getProperty("opt.light", "false"));
+        return theme() == 1;
     }
 
-    public static void toggleTheme() {
-        Config.extra.setProperty("opt.light", String.valueOf(!light()));
+    public static int window() {
+        int alpha = new int[]{0xF5, 0xDC, 0xBE}[option("alpha", 0, 3)];
+        return alpha << 24 | WINDOW[theme()];
     }
 
-    public static int window() { return light() ? 0xF7F2F5F9 : 0xF5101419; }
+    public static int card() { return 0xFF000000 | CARD[theme()]; }
 
-    public static int card() { return light() ? 0xFFE6EBF2 : 0xFF171D25; }
-
-    public static int cardHover() { return light() ? 0xFFDAE1EB : 0xFF202835; }
+    public static int cardHover() { return 0xFF000000 | HOVER[theme()]; }
 
     public static int text() { return light() ? 0xFF18202B : 0xFFEEF4FB; }
 
-    public static int dim() { return light() ? 0xFF66758A : 0xFF8494AA; }
+    public static int dim() { return 0xFF000000 | DIM[theme()]; }
 
-    public static int off() { return light() ? 0xFFC3CCD9 : 0xFF2C3643; }
+    public static int off() { return 0xFF000000 | OFF[theme()]; }
+
+    /** A picture from our textures, painted in one color. */
+    public static void icon(DrawContext context, String name, int x, int y, int size, int color) {
+        context.drawTexture(RenderPipelines.GUI_TEXTURED, Identifier.of("furaito", "textures/gui/" + name + ".png"),
+                x, y, 0, 0, size, size, 64, 64, 64, 64, color);
+    }
 
     /** The client color; on the light theme it is darkened so that it stays readable. */
     public static int accent() {
@@ -86,6 +116,8 @@ public final class Ui {
         float k = (float) (context.getMatrices().m00 * MinecraftClient.getInstance().getWindow().getScaleFactor());
         int width = Math.round(w * k);
         int height = Math.round(h * k);
+        // The rounding setting changes cards and windows; pills and circles keep their shape.
+        if (radius * 2 < Math.min(w, h) - 1) radius *= new float[]{1f, 0.25f, 1.6f}[option("corners", 0, 3)];
         int r = Math.min(Math.round(radius * k), Math.min(width, height) / 2);
         context.getMatrices().pushMatrix();
         context.getMatrices().translate(x, y);
