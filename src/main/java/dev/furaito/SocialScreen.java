@@ -16,6 +16,11 @@ public class SocialScreen extends Page {
     private int age;
     private String confirm = "";
 
+    public SocialScreen(Screen parent, boolean configs) {
+        this(parent);
+        this.configs = configs;
+    }
+
     public SocialScreen(Screen parent) {
         super("Друзья и конфиги");
         this.parent = parent;
@@ -31,6 +36,11 @@ public class SocialScreen extends Page {
     @Override
     public void tick() {
         if (++age % 300 == 0 && !configs) Cloud.refreshFriends();
+    }
+
+    @Override
+    public void close() {
+        leave(parent);
     }
 
     @Override

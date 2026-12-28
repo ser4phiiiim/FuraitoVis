@@ -30,6 +30,8 @@ public abstract class Page extends Screen {
     protected float maxScroll;
     private final Map<String, Float> animations = new HashMap<>();
     private long openedAt;
+    private long leftAt;
+    private Screen next;
     private long lastFrame;
     private float step;
     /** Size of the drawing area of a full screen page. */
@@ -69,7 +71,26 @@ public abstract class Page extends Screen {
     protected float appear(int delay) {
         if (Ui.option("animations", 0, 2) == 1) return 1;
         float p = Math.max(0, Math.min(1, (System.currentTimeMillis() - openedAt - delay) / 320f));
-        return 1 - (1 - p) * (1 - p) * (1 - p);
+        return (1 - (1 - p) * (1 - p) * (1 - p)) * (1 - leaving());
+    }
+
+    private static final int LEAVE = 160;
+
+    /** 0 to 1 while the screen goes away. */
+    private float leaving() {
+        if (leftAt == 0) return 0;
+        float p = Math.min(1, (System.currentTimeMillis() - leftAt) / (float) LEAVE);
+        return p * p;
+    }
+
+    /** Plays the closing animation and then shows the next screen (null: back to the game). */
+    protected void leave(Screen screen) {
+        if (Ui.option("animations", 0, 2) == 1) {
+            client.setScreen(screen);
+        } else if (leftAt == 0) {
+            next = screen;
+            leftAt = System.currentTimeMillis();
+        }
     }
 
     /** A value that moves smoothly towards the target. */
@@ -97,12 +118,19 @@ public abstract class Page extends Screen {
         hits.clear();
         Backgrounds.behind = true;
         context.getMatrices().pushMatrix();
+        float shrink = fullScreen() ? 1 : 1 - 0.08f * leaving();
+        context.getMatrices().translate(width / 2f * (1 - shrink), height / 2f * (1 - shrink));
+        context.getMatrices().scale(shrink, shrink);
         context.getMatrices().translate(left(), top() + (fullScreen() ? 0 : (1 - appear(0)) * 16));
         context.getMatrices().scale(scale, scale);
         if (!fullScreen()) Ui.glass(context, 0, 0, W, H, 12, Ui.window());
         draw(context);
         context.getMatrices().popMatrix();
         Backgrounds.behind = false;
+        if (leftAt != 0) {
+            context.fill(0, 0, width, height, Ui.fade(0x90000000, leaving()));
+            if (System.currentTimeMillis() - leftAt >= LEAVE) client.setScreen(next);
+        }
     }
 
     protected boolean over(float x, float y, float w, float h) {
@@ -116,7 +144,7 @@ public abstract class Page extends Screen {
     protected void header(DrawContext context, String title, Screen back) {
         Ui.icon(context, "plane", 12, 11, 13, Ui.accent());
         Ui.text(context, title, 31, 14, Ui.text());
-        button(context, "Назад", W - 58, 7, 50, false, () -> client.setScreen(back));
+        button(context, "Назад", W - 58, 7, 50, false, () -> leave(back));
     }
 
     protected void button(DrawContext context, String label, float x, float y, float w, boolean accent, Runnable action) {
@@ -161,6 +189,7 @@ public abstract class Page extends Screen {
 
     @Override
     public boolean mouseClicked(Click click, boolean doubled) {
+        if (leftAt != 0) return true;
         float scale = fit();
         float x = (float) (click.x() - left()) / scale;
         float y = (float) (click.y() - top()) / scale;

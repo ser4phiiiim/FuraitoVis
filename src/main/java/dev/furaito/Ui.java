@@ -16,11 +16,11 @@ public final class Ui {
     private static final Style FONT = Style.EMPTY.withFont(new StyleSpriteSource.Font(Identifier.of("furaito", "ui")));
 
     public static final String[] THEMES = {"Тёмная", "Светлая", "Чёрная", "Синяя", "Стекло"};
-    private static final int[] WINDOW = {0x101419, 0xF2F5F9, 0x050608, 0x101A2E, 0x151A26};
+    private static final int[] WINDOW = {0x101419, 0xF2F5F9, 0x050608, 0x101A2E, 0x09090B};
     private static final int[] CARD = {0x171D25, 0xE6EBF2, 0x0F1116, 0x182640, 0xFFFFFF};
     private static final int[] HOVER = {0x202835, 0xDAE1EB, 0x1A1E26, 0x223456, 0xFFFFFF};
     private static final int[] OFF = {0x2C3643, 0xC3CCD9, 0x262B34, 0x30436A, 0xFFFFFF};
-    private static final int[] DIM = {0x8494AA, 0x66758A, 0x7A828F, 0x8FA3C4, 0xC3CCDD};
+    private static final int[] DIM = {0x8494AA, 0x66758A, 0x7A828F, 0x8FA3C4, 0x9A9AA2};
 
     /** A number from the look settings, kept in the config. */
     public static int option(String name, int fallback, int size) {
@@ -51,19 +51,19 @@ public final class Ui {
     }
 
     public static int window() {
-        int alpha = (glass() ? new int[]{0x8C, 0x6C, 0x50} : new int[]{0xF5, 0xDC, 0xBE})[option("alpha", 0, 3)];
+        int alpha = (glass() ? new int[]{0xD6, 0xAC, 0x84} : new int[]{0xF5, 0xDC, 0xBE})[option("alpha", 0, 3)];
         return alpha << 24 | WINDOW[theme()];
     }
 
-    public static int card() { return (glass() ? 0x22000000 : 0xFF000000) | CARD[theme()]; }
+    public static int card() { return (glass() ? 0x12000000 : 0xFF000000) | CARD[theme()]; }
 
-    public static int cardHover() { return (glass() ? 0x42000000 : 0xFF000000) | HOVER[theme()]; }
+    public static int cardHover() { return (glass() ? 0x24000000 : 0xFF000000) | HOVER[theme()]; }
 
     public static int text() { return light() ? 0xFF18202B : 0xFFEEF4FB; }
 
     public static int dim() { return 0xFF000000 | DIM[theme()]; }
 
-    public static int off() { return (glass() ? 0x50000000 : 0xFF000000) | OFF[theme()]; }
+    public static int off() { return (glass() ? 0x38000000 : 0xFF000000) | OFF[theme()]; }
 
     /** A picture from our textures, painted in one color. */
     public static void icon(DrawContext context, String name, int x, int y, int size, int color) {
@@ -158,6 +158,16 @@ public final class Ui {
      * a tint and a bright rim that is stronger at the top.
      */
     public static void glass(DrawContext context, float x, float y, float w, float h, float radius, int tint) {
+        pane(context, x, y, w, h, radius, tint, 0x50FFFFFF, 0x20FFFFFF);
+    }
+
+    /** A quiet card inside a window: the same pane with a barely visible rim. */
+    public static void card(DrawContext context, float x, float y, float w, float h, float radius, int tint) {
+        pane(context, x, y, w, h, radius, tint, 0x1CFFFFFF, 0x10FFFFFF);
+    }
+
+    private static void pane(DrawContext context, float x, float y, float w, float h, float radius, int tint,
+                             int top, int side) {
         float alpha = (tint >>> 24) > 0 ? 1 : 0;
         if (alpha == 0 || w < 2 || h < 2) return;
         round(context, x - 1.5f, y, w + 3, h + 3, radius + 2, 0x16000000);
@@ -170,8 +180,6 @@ public final class Ui {
         context.getMatrices().pushMatrix();
         context.getMatrices().translate(x, y);
         context.getMatrices().scale(1 / k, 1 / k);
-        int top = 0x70FFFFFF;
-        int side = 0x2CFFFFFF;
         context.fill(r, 0, width - r, 1, top);
         context.fill(r, height - 1, width - r, height, side);
         context.fill(0, r, 1, height - r, side);

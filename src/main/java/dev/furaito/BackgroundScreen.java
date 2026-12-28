@@ -76,7 +76,7 @@ public class BackgroundScreen extends Page {
         }
         button(context, "<", cx - 250, cy - 10, 22, false, () -> move(-1));
         button(context, ">", cx + 228, cy - 10, 22, false, () -> move(1));
-        button(context, "Назад", cx - 150, cy + 90, 80, false, () -> client.setScreen(parent));
+        button(context, "Назад", cx - 150, cy + 90, 80, false, () -> leave(parent));
         button(context, "Открыть папку", cx - 62, cy + 90, 124, false,
                 () -> Util.getOperatingSystem().open(Backgrounds.folder().toFile()));
         button(context, "Выбрать", cx + 70, cy + 90, 80, true, this::choose);
@@ -84,7 +84,7 @@ public class BackgroundScreen extends Page {
 
     private void choose() {
         Backgrounds.select(Backgrounds.list().get(index));
-        client.setScreen(parent);
+        leave(parent);
     }
 
     @Override
@@ -104,6 +104,6 @@ public class BackgroundScreen extends Page {
 
     @Override
     public void close() {
-        client.setScreen(parent);
+        leave(parent);
     }
 }

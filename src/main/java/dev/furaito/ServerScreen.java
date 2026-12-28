@@ -129,7 +129,7 @@ public class ServerScreen extends Page {
         }
         context.disableScissor();
 
-        button(context, "Назад", cx - 147, vh - 28, 80, false, () -> client.setScreen(parent));
+        button(context, "Назад", cx - 147, vh - 28, 80, false, () -> leave(parent));
         button(context, "Обновить", cx - 61, vh - 28, 80, true, this::reload);
         button(context, "Обычный список", cx + 25, vh - 28, 122, false, () -> client.setScreen(new MultiplayerScreen(parent)));
     }
@@ -234,6 +234,6 @@ public class ServerScreen extends Page {
 
     @Override
     public void close() {
-        client.setScreen(parent);
+        leave(parent);
     }
 }
