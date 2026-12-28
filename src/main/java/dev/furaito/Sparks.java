@@ -5,6 +5,8 @@ import net.minecraft.client.render.Camera;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.Heightmap;
+import net.minecraft.world.World;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -14,7 +16,7 @@ import java.util.Random;
  * Our own particles. They are drawn by the mod, so the game's particle settings can't hide them.
  */
 public final class Sparks {
-    public static final int DIAMOND = 0, PETAL = 1, STAR = 2, HEART = 3, BUBBLE = 4;
+    public static final int DIAMOND = 0, PETAL = 1, STAR = 2, HEART = 3, BUBBLE = 4, FLAKE = 5;
 
     private record Spark(Vec3d from, Vec3d speed, long start, long life, int color, float size, int shape) {
         /** Position after the given number of seconds, with a light sway. */
@@ -59,6 +61,28 @@ public final class Sparks {
                 case 6 -> add(at, drift, life, Config.COLORS[Config.color], 0.06f, DIAMOND);
                 default -> add(at, drift, life, 0xD8FF6A, 0.055f, DIAMOND);
             }
+        }
+    }
+
+    /** Snow falls only where the sky is open and disappears when it reaches the ground. */
+    public static void snow(World world, Vec3d center, int amount) {
+        for (int i = 0; i < new int[]{2, 5, 10}[amount]; i++) {
+            double x = center.x + spread(28);
+            double z = center.z + spread(28);
+            double y = center.y + 5 + RANDOM.nextDouble() * 6;
+            double floor = world.getTopY(Heightmap.Type.MOTION_BLOCKING, (int) Math.floor(x), (int) Math.floor(z));
+            double speed = 1.1 + RANDOM.nextDouble() * 0.6;
+            long life = (long) (Math.min(y - floor, 12) / speed * 1000);
+            if (life <= 0) continue;
+            add(new Vec3d(x, y, z), new Vec3d(spread(0.2), -speed, spread(0.2)), life, 0xF4F9FF,
+                    0.035f + RANDOM.nextFloat() * 0.035f, FLAKE);
+        }
+    }
+
+    public static void trail(Vec3d feet) {
+        for (int i = 0; i < 3; i++) {
+            add(feet.add(spread(0.4), 0.1 + RANDOM.nextDouble() * 0.9, spread(0.4)), new Vec3d(0, 0.15, 0),
+                    500 + RANDOM.nextInt(400), Config.COLORS[Config.color], 0.06f, STAR);
         }
     }
 
@@ -107,6 +131,7 @@ public final class Sparks {
         Vec3d right = new Vec3d(-Math.cos(yaw), 0, -Math.sin(yaw));
         Vec3d up = new Vec3d(-Math.sin(yaw) * Math.sin(pitch), Math.cos(pitch), Math.cos(yaw) * Math.sin(pitch));
 
+        Vec3d forward = new Vec3d(-Math.sin(yaw) * Math.cos(pitch), -Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch));
         long now = System.currentTimeMillis();
         LIST.removeIf(s -> now - s.start > s.life);
         for (Spark s : LIST) {
@@ -115,6 +140,8 @@ public final class Sparks {
             if (alpha <= 4) continue;
             int color = alpha << 24 | s.color;
             Vec3d c = s.at((now - s.start) / 1000.0).subtract(eye);
+            // Nothing behind the camera is worth drawing.
+            if (c.dotProduct(forward) < 0) continue;
             Vec3d r = right.multiply(s.size);
             Vec3d u = up.multiply(s.size);
             switch (s.shape) {
@@ -140,12 +167,22 @@ public final class Sparks {
                         quad(quads, entry, a, b, c.add(b.subtract(c).multiply(0.65)), c.add(a.subtract(c).multiply(0.65)), color);
                     }
                 }
+                case FLAKE -> {
+                    // Three thin crossed stripes make a six pointed flake.
+                    for (int arm = 0; arm < 3; arm++) {
+                        double a = Math.PI * arm / 3;
+                        Vec3d along = r.multiply(Math.cos(a)).add(u.multiply(Math.sin(a)));
+                        Vec3d across = r.multiply(-Math.sin(a) * 0.18).add(u.multiply(Math.cos(a) * 0.18));
+                        quad(quads, entry, c.add(along).add(across), c.subtract(along).add(across),
+                                c.subtract(along).subtract(across), c.add(along).subtract(across), color);
+                    }
+                }
                 default -> quad(quads, entry, c.add(r), c.add(u), c.subtract(r), c.subtract(u), color);
             }
         }
     }
 
-    private static void quad(VertexConsumer quads, MatrixStack.Entry entry, Vec3d a, Vec3d b, Vec3d c, Vec3d d, int color) {
+    static void quad(VertexConsumer quads, MatrixStack.Entry entry, Vec3d a, Vec3d b, Vec3d c, Vec3d d, int color) {
         for (Vec3d v : new Vec3d[]{a, b, c, d}) {
             quads.vertex(entry, (float) v.x, (float) v.y, (float) v.z).color(color);
         }

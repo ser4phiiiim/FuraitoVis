@@ -18,6 +18,8 @@ import java.util.Random;
 public final class Effects {
     private static final Random RANDOM = new Random();
     static final List<Ring> RINGS = new ArrayList<>();
+    /** Recent positions of the player, the oldest first. */
+    static final List<Ring> TRAIL = new ArrayList<>();
     private static boolean wasOnGround = true;
     private static boolean addedNightVision = false;
     public static long hitTime = 0;
@@ -48,6 +50,7 @@ public final class Effects {
             case 1 -> ParticleTypes.CRIT;
             case 2 -> ParticleTypes.HEART;
             case 3 -> ParticleTypes.FLAME;
+            case 4 -> ParticleTypes.TOTEM_OF_UNDYING;
             default -> dust();
         };
         int count = new int[]{10, 24, 60}[Module.PARTICLES.setting(1)];
@@ -60,11 +63,20 @@ public final class Effects {
         }
     }
 
+    /** The burst of a totem of undying, without the sound and the animation. */
+    private static void totem(MinecraftClient client, Vec3d feet) {
+        for (int i = 0; i < 90; i++) {
+            client.world.addParticleClient(ParticleTypes.TOTEM_OF_UNDYING, true, true, feet.x, feet.y + 1, feet.z,
+                    RANDOM.nextGaussian() * 0.25, RANDOM.nextGaussian() * 0.25 + 0.15, RANDOM.nextGaussian() * 0.25);
+        }
+    }
+
     public static void tick(MinecraftClient client) {
         ClientPlayerEntity player = client.player;
         if (player == null || client.world == null) {
             RINGS.clear();
             Sparks.clear();
+            TRAIL.clear();
             addedNightVision = false;
             lastTarget = null;
             lastPos = null;
@@ -78,19 +90,18 @@ public final class Effects {
         speed = moved > 10 ? 0 : moved * 20;
         lastPos = pos;
 
-        if (Module.TRAIL.enabled && moved > 0.05) {
-            client.world.addParticleClient(dust(), true, true, pos.x, pos.y + 0.15, pos.z, 0, 0, 0);
+        // A teleport must not stretch the trail across the map.
+        if (moved > 8) TRAIL.clear();
+        long length = new long[]{400, 800, 1600}[Module.TRAIL.setting(1)];
+        TRAIL.removeIf(point -> System.currentTimeMillis() - point.start() > length);
+        if (!Module.TRAIL.enabled) {
+            TRAIL.clear();
+        } else if (moved > 0.02) {
+            if (Module.TRAIL.setting(0) == 2) Sparks.trail(pos);
+            else TRAIL.add(new Ring(pos, System.currentTimeMillis()));
         }
 
-        if (Module.SNOW.enabled) {
-            for (int i = 0; i < 3; i++) {
-                client.world.addParticleClient(ParticleTypes.SNOWFLAKE, true, true,
-                        pos.x + (RANDOM.nextDouble() - 0.5) * 16,
-                        pos.y + 2 + RANDOM.nextDouble() * 5,
-                        pos.z + (RANDOM.nextDouble() - 0.5) * 16,
-                        0, -0.05, 0);
-            }
-        }
+        if (Module.SNOW.enabled) Sparks.snow(client.world, pos, Module.SNOW.setting(0));
 
         if (Module.ATMOSPHERE.enabled) {
             Sparks.atmosphere(pos, Module.ATMOSPHERE.setting(0), Module.ATMOSPHERE.setting(1));
@@ -102,7 +113,10 @@ public final class Effects {
                     && lastTarget.squaredDistanceTo(player) < 36;
             boolean dead = lastTarget.isDead() || lastTarget.deathTime > 0 || gone;
             if (dead) {
-                if (Module.KILL_EFFECT.enabled) Sparks.kill(lastTarget.getEntityPos(), Module.KILL_EFFECT.setting(0));
+                if (Module.KILL_EFFECT.enabled) {
+                    if (Module.KILL_EFFECT.setting(0) == 4) totem(client, lastTarget.getEntityPos());
+                    else Sparks.kill(lastTarget.getEntityPos(), Module.KILL_EFFECT.setting(0));
+                }
                 lastTarget = null;
             } else if (System.currentTimeMillis() - hitTime > 5000) {
                 lastTarget = null;

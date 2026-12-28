@@ -33,7 +33,10 @@ public final class Cosmetics {
         GLASSES("Очки", true, "Обычные", "Тёмные", "Монокль", "Визор", "3D", "Пиксельные"),
         BACK("Спина", false, "Рюкзак", "Крылья ангела", "Крылья демона", "Катана", "Джетпак", "Щит"),
         CAPE("Плащи", false, "Ровный", "С полосой", "Градиент", "Рваный", "Флаг"),
-        SHOULDER("На плече", false, "Птичка", "Дрон", "Котик", "Призрак", "Кубик");
+        SHOULDER("На плече", false, "Птичка", "Дрон", "Котик", "Призрак", "Кубик"),
+        /** Not a model on the body: replaces the look of every sword. */
+        SWORD("Мечи", false, "Катана", "Алая катана", "Сакура", "Неон", "Лёд", "Огонь", "Кристалл", "Коса",
+                "Тесак", "Кинжал");
 
         public final String title;
         /** True when the item moves with the head, false when with the body. */
@@ -114,7 +117,7 @@ public final class Cosmetics {
 
         for (Category category : Category.values()) {
             int item = category.selected();
-            if (item > 0) build(category, item - 1, category.onHead ? head : body, color(category.colorOption()));
+            if (item > 0 && category != Category.SWORD) build(category, item - 1, category.onHead ? head : body, color(category.colorOption()));
         }
     }
 
@@ -125,6 +128,8 @@ public final class Cosmetics {
             case BACK -> back(m, item, color);
             case CAPE -> cape(m, item, color);
             case SHOULDER -> shoulder(m, item, color);
+            case SWORD -> {
+            }
         }
     }
 

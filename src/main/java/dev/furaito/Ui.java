@@ -1,11 +1,15 @@
 package dev.furaito;
 
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.text.Style;
 import net.minecraft.text.StyleSpriteSource;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
+
+import java.util.HashMap;
+import java.util.Map;
 
 /** Colors of the two themes, our font and smooth rounded shapes. */
 public final class Ui {
@@ -52,8 +56,12 @@ public final class Ui {
         return result;
     }
 
+    /** Texts are reused: the HUD asks for the same ones many times every frame. */
+    private static final Map<String, Text> TEXTS = new HashMap<>();
+
     public static Text styled(String value) {
-        return Text.literal(value).setStyle(FONT);
+        if (TEXTS.size() > 600) TEXTS.clear();
+        return TEXTS.computeIfAbsent(value, v -> Text.literal(v).setStyle(FONT));
     }
 
     public static int width(String value) {
@@ -68,7 +76,12 @@ public final class Ui {
         text(context, value, x - width(value) / 2, y, color);
     }
 
-    /** A rectangle with round corners, drawn in real screen pixels so that the edge is smooth. */
+    private static final Identifier CIRCLE = Identifier.of("furaito", "textures/gui/circle.png");
+
+    /**
+     * A rectangle with round corners: four quarters of a smooth circle and three fills between them.
+     * It is drawn in real screen pixels so that the edge stays sharp.
+     */
     public static void round(DrawContext context, float x, float y, float w, float h, float radius, int color) {
         float k = (float) (context.getMatrices().m00 * MinecraftClient.getInstance().getWindow().getScaleFactor());
         int width = Math.round(w * k);
@@ -77,22 +90,21 @@ public final class Ui {
         context.getMatrices().pushMatrix();
         context.getMatrices().translate(x, y);
         context.getMatrices().scale(1 / k, 1 / k);
-        context.fill(0, r, width, height - r, color);
-        int alpha = color >>> 24;
-        for (int i = 0; i < r; i++) {
-            double dy = r - i - 0.5;
-            double inset = r - Math.sqrt(r * (double) r - dy * dy);
-            int full = (int) Math.ceil(inset);
-            // The half covered pixel at each end of the row.
-            int edge = color & 0xFFFFFF | (int) (alpha * (full - inset)) << 24;
-            for (int row : new int[]{i, height - 1 - i}) {
-                context.fill(full, row, width - full, row + 1, color);
-                if (full > 0 && edge >>> 24 > 0) {
-                    context.fill(full - 1, row, full, row + 1, edge);
-                    context.fill(width - full, row, width - full + 1, row + 1, edge);
-                }
-            }
+        if (r <= 0) {
+            context.fill(0, 0, width, height, color);
+        } else {
+            corner(context, 0, 0, 0, 0, r, color);
+            corner(context, width - r, 0, 32, 0, r, color);
+            corner(context, 0, height - r, 0, 32, r, color);
+            corner(context, width - r, height - r, 32, 32, r, color);
+            context.fill(r, 0, width - r, r, color);
+            context.fill(0, r, width, height - r, color);
+            context.fill(r, height - r, width - r, height, color);
         }
         context.getMatrices().popMatrix();
+    }
+
+    private static void corner(DrawContext context, int x, int y, int u, int v, int size, int color) {
+        context.drawTexture(RenderPipelines.GUI_TEXTURED, CIRCLE, x, y, u, v, size, size, 32, 32, 64, 64, color);
     }
 }

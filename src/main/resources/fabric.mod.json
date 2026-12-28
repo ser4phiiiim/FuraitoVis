@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "furaito",
-  "version": "0.10.0",
+  "version": "0.11.0",
   "name": "Furaito Visuals",
   "description": "Visual client: crosshair, effects and HUD.",
   "environment": "client",
