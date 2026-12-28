@@ -17,10 +17,10 @@ import java.util.Map;
 import java.util.function.IntConsumer;
 
 public class ClickGui extends Screen {
-    private static final int W = 500;
+    private static final int W = 516;
     private static final int H = 280;
     /** Width of the column with the sections. */
-    private static final int SIDE = 112;
+    private static final int SIDE = 128;
     /** Where the scrolling part of the window starts and ends. */
     private static final int TOP = 38;
     private static final int BOTTOM = H - 8;

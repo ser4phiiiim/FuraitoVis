@@ -60,35 +60,63 @@ header .btn{padding:9px 18px;font-size:14px}
 </div>
 
 <style>
-.gui{max-width:760px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;scroll-margin-top:20px;box-shadow:0 30px 80px #0008}
-.bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:12px}
-.bar svg{margin-right:8px}
-.tab{background:none;border:0;color:var(--dim);font:700 14px Manrope,sans-serif;padding:8px 12px;border-radius:9px;cursor:pointer}
-.tab[aria-pressed=true]{color:var(--text);background:#1d2a3b}
-#search{margin-left:auto;width:160px;background:#0a1018;border:1px solid var(--line);border-radius:9px;color:var(--text);padding:8px 12px;font:600 13px Manrope,sans-serif}
-#mods{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-content:start;min-height:200px}
-.mod{display:flex;justify-content:space-between;align-items:center;gap:10px;height:56px;padding:0 14px;border-radius:12px;border:1px solid var(--line);font-weight:600;font-size:14px;cursor:pointer}
-.mod:has(input:checked){background:#1a2636}
-.mod input{appearance:none;width:38px;height:22px;border-radius:20px;background:#2a3a4f;position:relative;cursor:pointer;flex:none}
-.mod input::after{content:"";position:absolute;width:16px;height:16px;border-radius:50%;background:#fff;top:3px;left:3px;transition:left .15s}
+.gui{--win:#101419;--g-card:#171d25;--hov:#202835;--off:#2c3643;--g-text:#eef4fb;--g-dim:#8494aa;max-width:860px;margin:0 auto;display:grid;grid-template-columns:200px minmax(0,1fr);gap:12px;background:var(--win);color:var(--g-text);border-radius:20px;padding:10px;scroll-margin-top:20px;box-shadow:0 30px 80px #0008}
+.gui[data-theme="1"]{--win:#f2f5f9;--g-card:#e6ebf2;--hov:#dae1eb;--off:#c3ccd9;--g-text:#18202b;--g-dim:#66758a}
+.gui[data-theme="2"]{--win:#050608;--g-card:#0f1116;--hov:#1a1e26;--off:#262b34;--g-dim:#7a828f}
+.gui[data-theme="3"]{--win:#101a2e;--g-card:#182640;--hov:#223456;--off:#30436a;--g-dim:#8fa3c4}
+.gui button{font:600 14px Manrope,sans-serif;color:inherit;background:none;border:0;cursor:pointer;text-align:left}
+.gui svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.side{display:flex;flex-direction:column;gap:4px;background:var(--g-card);border-radius:14px;padding:10px}
+.brand{display:flex;align-items:center;gap:8px;font-weight:700;padding:4px 8px 12px}
+.brand svg{color:var(--acc)}
+.side .tab{display:flex;align-items:center;gap:10px;width:100%;padding:9px 10px;border-radius:10px;color:var(--g-dim)}
+.side .tab:hover{background:var(--hov)}
+.side .tab[aria-pressed=true]{background:var(--acc);color:#0c1116}
+.gui[data-theme="1"] .side .tab[aria-pressed=true]{color:#fff}
+.foot{display:flex;gap:6px;margin-top:auto;padding-top:12px}
+.foot button{background:var(--win);border-radius:12px;padding:8px;display:flex;align-items:center;gap:8px}
+.foot button[aria-pressed=true]{background:var(--off)}
+#me{flex:1;min-width:0}
+#me b{display:block;width:30px;height:30px;border-radius:8px;background:var(--acc);color:#0c1116;text-align:center;line-height:30px;flex:none}
+#me small{display:block;color:var(--g-dim);font-size:12px;line-height:1.3}
+#me span{line-height:1.3}
+.main{min-width:0;display:flex;flex-direction:column;gap:8px;height:420px}
+.head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 2px}
+#title{font-weight:700}
+#search{width:180px;max-width:55%;background:var(--g-card);border:0;border-radius:10px;color:var(--g-text);padding:9px 12px;font:600 13px Manrope,sans-serif}
+#mods{overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding-right:4px}
+.mod{display:flex;justify-content:space-between;align-items:center;gap:10px;flex:none;min-height:52px;padding:6px 14px;border-radius:12px;background:var(--g-card);color:var(--g-dim);font-weight:600;font-size:14px;cursor:pointer;line-height:1.35}
+.mod:hover{background:var(--hov)}
+.mod small{display:block;font-weight:600;font-size:12px;color:var(--g-dim)}
+.mod:has(input:checked){color:var(--g-text);box-shadow:inset 3px 0 0 var(--acc)}
+.mod input{appearance:none;width:40px;height:22px;border-radius:20px;background:var(--off);position:relative;cursor:pointer;flex:none;transition:background .2s}
+.mod input::after{content:"";position:absolute;width:16px;height:16px;border-radius:50%;background:var(--g-dim);top:3px;left:3px;transition:left .2s}
 .mod input:checked{background:var(--acc)}
-.mod input:checked::after{left:19px}
-.empty{color:var(--dim);font-size:14px}
-.theme{display:flex;align-items:center;gap:10px;border-top:1px solid var(--line);margin-top:12px;padding-top:14px;color:var(--dim);font-size:13px;font-weight:600}
-.theme span{margin-right:auto}
-.theme button{width:24px;height:24px;border-radius:50%;border:2px solid transparent;cursor:pointer}
-.theme button[aria-pressed=true]{border-color:#fff}
-@media(max-width:600px){#mods{grid-template-columns:1fr}#search{width:100%}}
+.mod input:checked::after{left:21px;background:#0c1116}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.gui .chips button{background:var(--g-card);border-radius:20px;padding:6px 14px}
+.gui .chips button[aria-pressed=true]{background:var(--acc);color:#0c1116}
+.row{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;flex:none;background:var(--g-card);border-radius:12px;padding:12px 14px;color:var(--g-dim);font-weight:600;font-size:14px}
+.dots{display:flex;gap:6px}
+.gui .dots button{width:22px;height:22px;border-radius:50%;border:2px solid var(--off)}
+.gui .dots button[aria-pressed=true]{border-color:var(--g-text)}
+.empty{color:var(--g-dim);font-size:14px}
+@media(max-width:640px){.gui{grid-template-columns:1fr}.brand{display:none}.side{flex-direction:row;flex-wrap:wrap}.side .tab{width:auto}#tabs{display:flex;flex-wrap:wrap;gap:4px}.foot{width:100%;padding-top:4px}}
 </style>
 <div class="wrap">
   <div class="gui" id="preview">
-    <div class="bar">
-      <svg width="24" height="24" viewBox="0 0 32 32" aria-hidden="true"><path d="M2 15 30 3 22 29 15 20Z" fill="#6fe3c4"/><path d="M15 20 30 3 11 17 12 27Z" fill="#ffb08a"/></svg>
+    <div class="side">
+      <div class="brand"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg>Furaito</div>
       <div id="tabs"></div>
-      <input id="search" type="search" placeholder="Поиск" aria-label="Поиск модуля">
+      <div class="foot">
+        <button id="me" aria-pressed="false" aria-label="Профиль"><b>P</b><span>Player<small>в полёте</small></span></button>
+        <button id="look" aria-pressed="false" aria-label="Вид меню"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16M9 4v4M15 10v4M8 16v4"/></svg></button>
+      </div>
     </div>
-    <div id="mods"></div>
-    <div class="theme" id="colors"><span>Цвет клиента</span></div>
+    <div class="main">
+      <div class="head"><span id="title"></span><input id="search" type="search" placeholder="Поиск" aria-label="Поиск модуля"></div>
+      <div id="mods"></div>
+    </div>
   </div>
 </div>
 
@@ -148,31 +176,71 @@ function toast(t){const e=$("toast");e.textContent=t;e.classList.add("on");clear
 function go(url,msg){url?location.href=url:toast(msg)}
 document.querySelectorAll("[data-download]").forEach(b=>b.onclick=()=>go(CONFIG.download,"Скачивание скоро откроется"));
 
-const TABS={"Визуалы":["Прицел","Маркер удара","Частицы","TargetESP","Хитбоксы","NoRender","Swing Animations","Hands","Эффект убийства"],"Мир":["Круги прыжка","Яркость","Шлейф","Снежинки","Своё время","Pets","Atmosphere","Цвет неба","Туман","Блюр вдали"],"HUD":["FPS и пинг","Клавиши","Инфо о цели","Эффекты","Координаты","Скорость","Часы","CPS","Броня","Список биндов"],"Утилиты":["Зум (клавиша C)","Авто-спринт","Client Sound","Optimizer","Плавный F5","Плавный Tab"],"Косметика":["Головные уборы","Очки","За спиной","Плащи","На плече"]};
-const on=new Set(["Прицел","Частицы","FPS и пинг","Клавиши"]);
-let tab="Визуалы";
+const TABS={
+"Визуалы":{icon:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/>',mods:[["Прицел","Свой прицел вместо обычного"],["Маркер удара","Крестик у прицела, когда попал"],["Частицы","Частицы при ударе по цели"],["TargetESP","Подсвечивает твою цель"],["Хитбоксы","Цветные рамки вокруг существ"],["NoRender","Убирает лишнее с экрана"],["Эффект убийства","Эффект, когда цель умирает"],["Swing Animations","Другие анимации удара"],["Hands","Положение и размер рук"]]},
+"Мир":{icon:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',mods:[["Круги прыжка","Кольца под ногами при прыжке"],["Яркость","Видно в темноте"],["Шлейф","След за тобой"],["Снежинки","Падающий снег вокруг"],["Своё время","Время суток только у тебя"],["Pets","Питомец, который бегает за тобой"],["Atmosphere","Светлячки и лепестки в воздухе"],["Цвет неба","Перекрашивает небо"],["Туман","Цвет и густота тумана"],["Блюр вдали","Размывает всё, что далеко"]]},
+"HUD":{icon:'<path d="M3 3h7v7H3zM14 3h7v5h-7zM14 12h7v9h-7zM3 14h7v7H3z"/>',mods:[["Надпись Furaito","FPS, пинг и другое в углу"],["Клавиши","Нажатые клавиши"],["Инфо о цели","Имя и здоровье цели"],["Эффекты","Зелья и их время"],["Координаты","Где ты стоишь"],["Скорость","Блоков в секунду"],["Часы","Настоящее время"],["CPS","Кликов в секунду"],["Броня","Броня и прочность"],["Список биндов","Твои бинды"]]},
+"Утилиты":{icon:'<circle cx="12" cy="12" r="3.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>',mods:[["Зум (клавиша C)","Приближение, пока зажата C"],["Авто-спринт","Бег без зажатой клавиши"],["Client Sound","Звуки меню"],["Optimizer","Выключает лишнее ради FPS"],["Плавный F5","Камера плавно отъезжает"],["Плавный Tab","Список игроков плавно выезжает"]]},
+"Косметика":{icon:'<path d="M7 16V5h10v11M2 17h20v3H2z"/>',mods:[]}};
+const COSMETICS={"Шляпы":["Цилиндр","Корона","Нимб","Ушки","Колпак","Кепка","Ковбойская","Рога","Санта","Наушники","Китайская"],"Очки":["Обычные","Тёмные","Монокль","Визор","3D","Пиксельные"],"Спина":["Рюкзак","Крылья ангела","Крылья демона","Катана","Джетпак","Щит"],"Плащи":["Ровный","С полосой","Градиент","Рваный","Флаг"],"На плече":["Птичка","Дрон","Котик","Призрак","Кубик"],"Мечи":["Катана","Алая катана","Сакура","Неон","Лёд","Огонь","Кристалл","Коса","Тесак","Кинжал"]};
+const COLORS=["#6fe3c4","#ffb08a","#8ab4ff","#ff7fb0","#ffe36e","#ff5c66","#a77bff","#f4f7fb"];
+const THEMES=["Тёмная","Светлая","Чёрная","Синяя"];
+const on=new Set(["Прицел","Частицы","Надпись Furaito","Клавиши"]);
+const worn={};
+let tab="Визуалы",page="",group="Шляпы",theme=0,color=0;
+function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e}
+function chips(names,chosen,pick){
+  const box=el("div","chips");
+  names.forEach(n=>{const b=el("button","",n);b.type="button";b.setAttribute("aria-pressed",chosen===n);b.onclick=()=>{pick(n);draw()};box.append(b)});
+  return box;
+}
+function card([name,info]){
+  const l=el("label","mod"),t=el("span","",name),i=el("input");
+  t.append(el("small","",info));i.type="checkbox";i.checked=on.has(name);
+  i.onchange=()=>i.checked?on.add(name):on.delete(name);
+  l.append(t,i);return l;
+}
+function lookPage(){
+  const themes=el("div","row","Тема");
+  themes.append(chips(THEMES,THEMES[theme],n=>theme=THEMES.indexOf(n)));
+  const colors=el("div","row","Цвет клиента"),dots=el("div","dots");
+  COLORS.forEach((c,n)=>{const b=el("button");b.type="button";b.style.background=c;b.setAttribute("aria-label","Цвет "+(n+1));b.setAttribute("aria-pressed",n===color);
+    b.onclick=()=>{color=n;draw()};dots.append(b)});
+  colors.append(dots);
+  return [themes,colors];
+}
 function draw(){
   const q=$("search").value.trim().toLowerCase();
-  const list=q?Object.values(TABS).flat().filter(n=>n.toLowerCase().includes(q)):TABS[tab];
-  $("mods").replaceChildren(...list.map(n=>{
-    const l=document.createElement("label");l.className="mod";l.textContent=n;
-    const i=document.createElement("input");i.type="checkbox";i.checked=on.has(n);i.onchange=()=>i.checked?on.add(n):on.delete(n);
-    l.append(i);return l;
-  }));
-  if(!list.length){const p=document.createElement("p");p.className="empty";p.textContent="Ничего не найдено";$("mods").append(p)}
-  [...$("tabs").children].forEach(b=>b.setAttribute("aria-pressed",!q&&b.textContent===tab));
+  let parts;
+  if(q){parts=Object.values(TABS).flatMap(t=>t.mods).filter(m=>m[0].toLowerCase().includes(q)).map(card);if(!parts.length)parts=[el("p","empty","Ничего не найдено")]}
+  else if(page==="me")parts=[el("div","row","Имя и статус настраиваются в самом клиенте"),el("div","row","Аватар: голова скина, буква или самолётик")];
+  else if(page==="look")parts=lookPage();
+  else if(tab==="Косметика")parts=[chips(Object.keys(COSMETICS),group,n=>group=n),chips(COSMETICS[group],worn[group],n=>worn[group]=worn[group]===n?"":n)];
+  else parts=TABS[tab].mods.map(card);
+  $("mods").replaceChildren(...parts);
+  $("title").textContent=q?"Поиск":page==="me"?"Профиль":page==="look"?"Вид меню":tab;
+  [...$("tabs").children].forEach(b=>b.setAttribute("aria-pressed",!q&&!page&&b.dataset.tab===tab));
+  $("me").setAttribute("aria-pressed",page==="me");$("look").setAttribute("aria-pressed",page==="look");
+  $("preview").dataset.theme=theme;
+  document.documentElement.style.setProperty("--acc",COLORS[color]);
 }
-for(const n of Object.keys(TABS)){
-  const b=document.createElement("button");b.className="tab";b.textContent=n;
-  b.onclick=()=>{tab=n;$("search").value="";draw()};$("tabs").append(b);
+for(const [n,t] of Object.entries(TABS)){
+  const b=el("button","tab");b.type="button";b.dataset.tab=n;
+  b.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true">${t.icon}</svg>${n}`;
+  b.onclick=()=>{tab=n;page="";$("search").value="";draw()};$("tabs").append(b);
 }
+for(const id of ["me","look"])$(id).onclick=()=>{page=id;$("search").value="";draw()};
 $("search").oninput=draw;
 draw();
-["#6fe3c4","#ffb08a","#8ab4ff","#ff7fb0","#ffe36e"].forEach((c,n)=>{
-  const b=document.createElement("button");b.style.background=c;b.setAttribute("aria-label","Цвет "+(n+1));b.setAttribute("aria-pressed",n===0);
-  b.onclick=()=>{document.documentElement.style.setProperty("--acc",c);$("colors").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b))};
-  $("colors").append(b);
-});
+
+// Счётчик скачиваний: GitHub сам считает загрузки файлов каждого релиза.
+fetch("https://api.github.com/repos/ser4phiiiim/FuraitoVis/releases?per_page=100")
+  .then(r=>r.ok?r.json():Promise.reject())
+  .then(list=>{
+    const total=list.flatMap(r=>r.assets).reduce((sum,a)=>sum+a.download_count,0);
+    if(total)$("versions").textContent=`${line} · скачиваний: ${total}`;
+  })
+  .catch(()=>{});
 </script>
 </body>
 </html>
