@@ -19,14 +19,15 @@ public final class Preview {
         double middle;
         float scale;
         if (category.onHead) {
-            middle = 0.42;
-            scale = size / 0.95f;
+            boolean glasses = category == Cosmetics.Category.GLASSES;
+            middle = glasses ? 0.26 : 0.42;
+            scale = size / (glasses ? 0.68f : 0.95f);
         } else if (category == Cosmetics.Category.SHOULDER) {
             middle = 1.6;
             scale = size / 1.0f;
         } else {
-            middle = 1.12;
-            scale = size / 1.0f;
+            middle = 1.09;
+            scale = size / 1.08f;
         }
         Cosmetics.Boxes boxes = (x1, y1, z1, x2, y2, z2, c) ->
                 add(faces, x1, y1 - middle, z1, x2, y2 - middle, z2, c, turn, cx, cy, scale);
@@ -42,9 +43,17 @@ public final class Preview {
             boxes.box(-0.25, 0.72, -0.125, 0.25, 1.42, 0.125, 0x56657A);
             boxes.box(-0.22, 1.43, -0.22, 0.22, 1.62, 0.22, 0x46546A);
         }
+        int mannequin = faces.size();
         Cosmetics.build(category, item, boxes, color);
 
-        faces.sort(Comparator.comparingDouble(Face::depth));
+        // Seen from behind, capes and back items are always in front of the body. Sorting all the
+        // faces together would let the big torso faces cover parts of them.
+        if (category == Cosmetics.Category.BACK || category == Cosmetics.Category.CAPE) {
+            faces.subList(0, mannequin).sort(Comparator.comparingDouble(Face::depth));
+            faces.subList(mannequin, faces.size()).sort(Comparator.comparingDouble(Face::depth));
+        } else {
+            faces.sort(Comparator.comparingDouble(Face::depth));
+        }
         for (Face face : faces) quad(context, face.p, face.color);
     }
 
