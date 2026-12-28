@@ -12,6 +12,7 @@ import net.minecraft.client.util.InputUtil;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.effect.StatusEffectInstance;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 
@@ -20,6 +21,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -30,7 +32,7 @@ public final class Hud {
     public enum Element {
         WATERMARK(Module.WATERMARK), COORDS(Module.COORDS), SPEED(Module.SPEED), CLOCK(Module.CLOCK), CPS(Module.CPS),
         KEYSTROKES(Module.KEYSTROKES), TARGET(Module.TARGET), EFFECTS(Module.EFFECTS), BINDS(Module.BIND_LIST),
-        ARMOR(Module.ARMOR);
+        ARMOR(Module.ARMOR), COOLDOWNS(Module.COOLDOWNS), NOTIFICATIONS(Module.NOTIFICATIONS);
 
         public final Module module;
         /** Where it was drawn last time; the editor uses this to pick it up. */
@@ -75,12 +77,12 @@ public final class Hud {
         return value;
     }
 
-    private static int back() {
-        return Ui.window() & 0xFFFFFF | 0xD0000000;
+    static int back() {
+        return Ui.window() & 0xFFFFFF | (Ui.glass() ? 0xA0000000 : 0xD0000000);
     }
 
     /** Remembers the size of the element and finds its place: the chosen one or the usual one. */
-    private static void place(Element e, DrawContext context, int w, int h, int defaultX, int defaultY) {
+    static void place(Element e, DrawContext context, int w, int h, int defaultX, int defaultY) {
         int freeX = context.getScaledWindowWidth() - w;
         int freeY = context.getScaledWindowHeight() - h;
         e.w = w;
@@ -147,12 +149,11 @@ public final class Hud {
 
         if (Module.WATERMARK.enabled) watermark(context, client);
         if (Module.COORDS.enabled) {
-            info(context, Element.COORDS, "XYZ", client.player.getBlockX() + " " + client.player.getBlockY() + " "
-                    + client.player.getBlockZ() + "  " + client.player.getHorizontalFacing().asString());
+            coords(context, client);
         }
-        if (Module.SPEED.enabled) info(context, Element.SPEED, "Скорость", String.format("%.1f бл/с", Effects.speed));
+        if (Module.SPEED.enabled) info(context, Element.SPEED, "Speed", String.format("%.1f b/s", Effects.speed));
         if (Module.CLOCK.enabled) {
-            info(context, Element.CLOCK, "Время", LocalTime.now().format(DateTimeFormatter.ofPattern("HH:mm")));
+            info(context, Element.CLOCK, "Time", LocalTime.now().format(DateTimeFormatter.ofPattern("HH:mm")));
         }
         if (Module.CPS.enabled) info(context, Element.CPS, "CPS", String.valueOf(CLICKS.size()));
         if (Module.KEYSTROKES.enabled) keystrokes(context, client);
@@ -160,13 +161,15 @@ public final class Hud {
         if (Module.EFFECTS.enabled) effects(context, client, editing);
         if (Module.BIND_LIST.enabled) binds(context, editing);
         if (Module.ARMOR.enabled) armor(context, client, editing);
+        if (Module.COOLDOWNS.enabled) cooldowns(context, client, editing);
+        if (Module.NOTIFICATIONS.enabled) Notify.draw(context, editing);
     }
 
     private static void info(DrawContext context, Element e, String name, String value) {
         int w = Ui.width(name) + Ui.width(value) + 21;
         place(e, context, w, 16, 6, row);
         if (!Config.extra.containsKey("opt.hud." + e.name())) row += 19;
-        Ui.round(context, e.x, e.y, w, 16, 6, back());
+        Ui.glass(context, e.x, e.y, w, 16, 6, back());
         Ui.text(context, name, e.x + 7, e.y + 4, Ui.accent());
         Ui.text(context, value, e.x + 14 + Ui.width(name), e.y + 4, Ui.text());
     }
@@ -174,35 +177,61 @@ public final class Hud {
     private static void watermark(DrawContext context, MinecraftClient client) {
         PlayerListEntry entry = client.getNetworkHandler() == null ? null
                 : client.getNetworkHandler().getPlayerListEntry(client.player.getUuid());
+        String ping = (entry == null ? 0 : entry.getLatency()) + " ms";
         String[] all = {
                 "Furaito",
-                client.getCurrentFps() + " FPS",
-                (entry == null ? 0 : entry.getLatency()) + " ms",
+                client.getCurrentFps() + " fps",
+                ping,
                 client.player.getName().getString(),
                 LocalTime.now().format(DateTimeFormatter.ofPattern("HH:mm")),
                 client.player.getBlockX() + " " + client.player.getBlockY() + " " + client.player.getBlockZ(),
-                client.getCurrentServerEntry() == null ? "Одиночная игра" : client.getCurrentServerEntry().address
+                client.getCurrentServerEntry() == null ? "Singleplayer" : client.getCurrentServerEntry().address
         };
         List<String> parts = new ArrayList<>();
-        int w = 23;
         for (int i = 0; i < all.length; i++) {
-            if (Module.WATERMARK.setting(i) == 0) continue;
-            parts.add(all[i]);
-            w += Ui.width(all[i]) + 11;
+            if (Module.WATERMARK.setting(i) != 0) parts.add(all[i]);
         }
-        if (parts.isEmpty()) return;
-        Element e = Element.WATERMARK;
-        place(e, context, w, 19, 6, 6);
-        Ui.round(context, e.x, e.y, w, 19, 7, back());
-        // The same paper plane as in the menu.
-        for (int i = 0; i < 10; i++) {
-            context.fill(e.x + 8 + i, e.y + 6 + i / 3, e.x + 9 + i, e.y + 13 - i / 2, Ui.accent());
+        Island.draw(context, parts, ping, Module.WATERMARK.setting(7) == 1);
+    }
+
+    private static void coords(DrawContext context, MinecraftClient client) {
+        String value = "x" + client.player.getBlockX() + " y" + client.player.getBlockY() + " z" + client.player.getBlockZ()
+                + "  " + client.player.getHorizontalFacing().asString();
+        int w = Ui.width(value) + 32;
+        Element e = Element.COORDS;
+        place(e, context, w, 18, 6, context.getScaledWindowHeight() - 24);
+        Ui.glass(context, e.x, e.y, w, 18, 7, back());
+        Ui.icon(context, "pin", e.x + 7, e.y + 4, 10, Ui.accent());
+        context.fill(e.x + 21, e.y + 5, e.x + 22, e.y + 13, 0x50FFFFFF);
+        Ui.text(context, value, e.x + 26, e.y + 5, Ui.text());
+    }
+
+    private static void cooldowns(DrawContext context, MinecraftClient client, boolean editing) {
+        Map<Item, Float> cooling = new LinkedHashMap<>();
+        for (int i = 0; i < client.player.getInventory().size(); i++) {
+            ItemStack stack = client.player.getInventory().getStack(i);
+            if (stack.isEmpty() || cooling.containsKey(stack.getItem())) continue;
+            float left = client.player.getItemCooldownManager().getCooldownProgress(stack, 0);
+            if (left > 0) cooling.put(stack.getItem(), left);
         }
-        int x = e.x + 25;
-        for (int i = 0; i < parts.size(); i++) {
-            if (i > 0) Ui.round(context, x - 7, e.y + 8.5f, 2, 2, 1, Ui.dim());
-            Ui.text(context, parts.get(i), x, e.y + 6, Ui.text());
-            x += Ui.width(parts.get(i)) + 11;
+        if (cooling.isEmpty() && !editing) return;
+        Element e = Element.COOLDOWNS;
+        int h = 27 + Math.max(1, cooling.size()) * 15;
+        place(e, context, 136, h, context.getScaledWindowWidth() - 142, context.getScaledWindowHeight() / 2 + 20);
+        panel(context, e, "hourglass", "Cooldowns");
+        int y = e.y + 24;
+        if (cooling.isEmpty()) Ui.text(context, "Ender Pearl   60%", e.x + 8, y + 3, Ui.dim());
+        for (Map.Entry<Item, Float> entry : cooling.entrySet()) {
+            ItemStack stack = new ItemStack(entry.getKey());
+            context.getMatrices().pushMatrix();
+            context.getMatrices().translate(e.x + 7, y + 1);
+            context.getMatrices().scale(0.75f, 0.75f);
+            context.drawItem(stack, 0, 0);
+            context.getMatrices().popMatrix();
+            String time = Math.round(entry.getValue() * 100) + "%";
+            Ui.text(context, Page.cut(stack.getName().getString(), 106 - Ui.width(time)), e.x + 22, y + 3, Ui.text());
+            Ui.text(context, time, e.x + 129 - Ui.width(time), y + 3, Ui.accent());
+            y += 15;
         }
     }
 
@@ -219,7 +248,7 @@ public final class Hud {
 
     private static void key(DrawContext context, String label, KeyBinding key, int x, int y, int w) {
         float down = animate("key" + label, key.isPressed() ? 1 : 0, 0);
-        Ui.round(context, x, y, w, 21, 6, Ui.mix(back(), Ui.accent(), down));
+        Ui.glass(context, x, y, w, 21, 6, Ui.mix(back(), Ui.accent(), down));
         Ui.centered(context, label, x + w / 2, y + 7, Ui.mix(Ui.text(), Ui.onAccent(), down));
     }
 
@@ -244,7 +273,20 @@ public final class Hud {
         float size = 0.7f + 0.3f * appear;
         context.getMatrices().scale(size, size);
         context.getMatrices().translate(-(e.x + w / 2f), -(e.y + 18f));
-        Ui.round(context, e.x, e.y, w, 36, 9, back());
+        Ui.glass(context, e.x, e.y, w, 36, 9, back());
+        int slot = 0;
+        for (EquipmentSlot part : new EquipmentSlot[]{EquipmentSlot.MAINHAND, EquipmentSlot.OFFHAND, EquipmentSlot.HEAD,
+                EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET}) {
+            ItemStack stack = shownTarget.getEquippedStack(part);
+            if (stack.isEmpty()) continue;
+            if (slot == 0) Ui.glass(context, e.x + 18, e.y + 39, 104, 18, 6, back());
+            context.getMatrices().pushMatrix();
+            context.getMatrices().translate(e.x + 22 + slot * 16, e.y + 42);
+            context.getMatrices().scale(0.75f, 0.75f);
+            context.drawItem(stack, 0, 0);
+            context.getMatrices().popMatrix();
+            slot++;
+        }
         if (shownTarget instanceof AbstractClientPlayerEntity player) {
             PlayerSkinDrawer.draw(context, player.getSkin(), e.x + 6, e.y + 6, 24);
         } else {
@@ -268,11 +310,11 @@ public final class Hud {
         }
         if (list.isEmpty() && !editing) return;
         Element e = Element.EFFECTS;
-        int h = 22 + Math.max(1, list.size()) * 15;
+        int h = 27 + Math.max(1, list.size()) * 15;
         place(e, context, 136, h, context.getScaledWindowWidth() - 142, context.getScaledWindowHeight() / 3);
-        panel(context, e, "Зелья");
-        if (list.isEmpty()) Ui.text(context, "Скорость II   1:30", e.x + 8, e.y + 22, Ui.dim());
-        int y = e.y + 19;
+        panel(context, e, "potion", "Potions");
+        if (list.isEmpty()) Ui.text(context, "Speed II   1:30", e.x + 8, e.y + 27, Ui.dim());
+        int y = e.y + 24;
         for (StatusEffectInstance effect : list) {
             String name = effect.getEffectType().value().getName().getString();
             if (effect.getAmplifier() > 0) name += " " + (effect.getAmplifier() + 1);
@@ -287,11 +329,13 @@ public final class Hud {
         }
     }
 
-    /** A card with a title and a small accent mark. */
-    private static void panel(DrawContext context, Element e, String title) {
-        Ui.round(context, e.x, e.y, e.w, e.h, 9, back());
-        Ui.round(context, e.x + 8, e.y + 6, 7, 7, 3, Ui.accent());
-        Ui.text(context, title, e.x + 20, e.y + 6, Ui.text());
+    /** A card with an icon, a title, three dots and a line under them. */
+    private static void panel(DrawContext context, Element e, String icon, String title) {
+        Ui.glass(context, e.x, e.y, e.w, e.h, 8, back());
+        Ui.icon(context, icon, e.x + 8, e.y + 6, 10, Ui.text());
+        Ui.text(context, title, e.x + 23, e.y + 7, Ui.text());
+        for (int i = 0; i < 3; i++) Ui.round(context, e.x + e.w - 17 + i * 4, e.y + 10, 2, 2, 1, Ui.dim());
+        context.fill(e.x + 1, e.y + 21, e.x + e.w - 1, e.y + 22, 0x24FFFFFF);
     }
 
     public static String keyName(int code) {
@@ -308,11 +352,11 @@ public final class Hud {
         }
         if (list.isEmpty() && !editing) return;
         Element e = Element.BINDS;
-        int h = 22 + Math.max(1, list.size()) * 13;
+        int h = 27 + Math.max(1, list.size()) * 13;
         place(e, context, w, h, context.getScaledWindowWidth() - w - 6, 60);
-        panel(context, e, "Бинды");
-        if (list.isEmpty()) Ui.text(context, "Пока пусто", e.x + 8, e.y + 21, Ui.dim());
-        int y = e.y + 21;
+        panel(context, e, "keys", "Keybinds");
+        if (list.isEmpty()) Ui.text(context, "Example Module   E", e.x + 8, e.y + 27, Ui.dim());
+        int y = e.y + 26;
         for (Module module : list) {
             String key = keyName(module.key);
             float on = animate("bind" + module, module.enabled ? 1 : 0, module.enabled ? 1 : 0);
@@ -336,7 +380,7 @@ public final class Hud {
         Element e = Element.ARMOR;
         int w = items.size() * 18 + 6;
         place(e, context, w, 22, context.getScaledWindowWidth() / 2 + 96, context.getScaledWindowHeight() - 23);
-        Ui.round(context, e.x, e.y, w, 22, 7, back());
+        Ui.glass(context, e.x, e.y, w, 22, 7, back());
         int x = e.x + 4;
         for (ItemStack stack : items) {
             context.drawItem(stack, x, e.y + 3);

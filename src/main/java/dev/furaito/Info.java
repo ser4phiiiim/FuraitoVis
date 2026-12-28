@@ -23,7 +23,9 @@ public final class Info {
             case BLUR_FOG -> "Размывает всё, что далеко";
             case SKY -> "Перекрашивает небо";
             case FOG -> "Цвет и густота тумана";
-            case WATERMARK -> "Надпись в углу, состав настраивается";
+            case WATERMARK -> "Плашка сверху: инфо и музыка по очереди";
+            case COOLDOWNS -> "Перезарядка предметов";
+            case NOTIFICATIONS -> "Сообщения о включении модулей";
             case KEYSTROKES -> "Показывает нажатые клавиши";
             case TARGET -> "Имя и здоровье цели";
             case EFFECTS -> "Список эффектов и их время";

@@ -2,6 +2,6 @@
   "required": true,
   "package": "dev.furaito.mixin",
   "compatibilityLevel": "JAVA_21",
-  "client": ["GameRendererMixin", "InGameOverlayMixin", "HeldItemMixin", "SkyMixin", "FogMixin", "CameraMixin", "PlayerListMixin", "ItemModelMixin", "WorldBlurMixin"],
+  "client": ["GameRendererMixin", "InGameOverlayMixin", "HeldItemMixin", "SkyMixin", "FogMixin", "CameraMixin", "PlayerListMixin", "ItemModelMixin", "WorldBlurMixin", "PanoramaMixin"],
   "injectors": { "defaultRequire": 0 }
 }

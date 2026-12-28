@@ -15,12 +15,12 @@ import java.util.Map;
 public final class Ui {
     private static final Style FONT = Style.EMPTY.withFont(new StyleSpriteSource.Font(Identifier.of("furaito", "ui")));
 
-    public static final String[] THEMES = {"Тёмная", "Светлая", "Чёрная", "Синяя"};
-    private static final int[] WINDOW = {0x101419, 0xF2F5F9, 0x050608, 0x101A2E};
-    private static final int[] CARD = {0x171D25, 0xE6EBF2, 0x0F1116, 0x182640};
-    private static final int[] HOVER = {0x202835, 0xDAE1EB, 0x1A1E26, 0x223456};
-    private static final int[] OFF = {0x2C3643, 0xC3CCD9, 0x262B34, 0x30436A};
-    private static final int[] DIM = {0x8494AA, 0x66758A, 0x7A828F, 0x8FA3C4};
+    public static final String[] THEMES = {"Тёмная", "Светлая", "Чёрная", "Синяя", "Стекло"};
+    private static final int[] WINDOW = {0x101419, 0xF2F5F9, 0x050608, 0x101A2E, 0x151A26};
+    private static final int[] CARD = {0x171D25, 0xE6EBF2, 0x0F1116, 0x182640, 0xFFFFFF};
+    private static final int[] HOVER = {0x202835, 0xDAE1EB, 0x1A1E26, 0x223456, 0xFFFFFF};
+    private static final int[] OFF = {0x2C3643, 0xC3CCD9, 0x262B34, 0x30436A, 0xFFFFFF};
+    private static final int[] DIM = {0x8494AA, 0x66758A, 0x7A828F, 0x8FA3C4, 0xC3CCDD};
 
     /** A number from the look settings, kept in the config. */
     public static int option(String name, int fallback, int size) {
@@ -37,7 +37,13 @@ public final class Ui {
 
     public static int theme() {
         // Versions before 1.1 only remembered whether the theme is light.
-        return option("theme", Boolean.parseBoolean(Config.extra.getProperty("opt.light", "false")) ? 1 : 0, THEMES.length);
+        return option("theme", Boolean.parseBoolean(Config.extra.getProperty("opt.light", "false")) ? 1 : GLASS, THEMES.length);
+    }
+
+    private static final int GLASS = 4;
+
+    public static boolean glass() {
+        return theme() == GLASS;
     }
 
     public static boolean light() {
@@ -45,19 +51,19 @@ public final class Ui {
     }
 
     public static int window() {
-        int alpha = new int[]{0xF5, 0xDC, 0xBE}[option("alpha", 0, 3)];
+        int alpha = (glass() ? new int[]{0x8C, 0x6C, 0x50} : new int[]{0xF5, 0xDC, 0xBE})[option("alpha", 0, 3)];
         return alpha << 24 | WINDOW[theme()];
     }
 
-    public static int card() { return 0xFF000000 | CARD[theme()]; }
+    public static int card() { return (glass() ? 0x22000000 : 0xFF000000) | CARD[theme()]; }
 
-    public static int cardHover() { return 0xFF000000 | HOVER[theme()]; }
+    public static int cardHover() { return (glass() ? 0x42000000 : 0xFF000000) | HOVER[theme()]; }
 
     public static int text() { return light() ? 0xFF18202B : 0xFFEEF4FB; }
 
     public static int dim() { return 0xFF000000 | DIM[theme()]; }
 
-    public static int off() { return 0xFF000000 | OFF[theme()]; }
+    public static int off() { return (glass() ? 0x50000000 : 0xFF000000) | OFF[theme()]; }
 
     /** A picture from our textures, painted in one color. */
     public static void icon(DrawContext context, String name, int x, int y, int size, int color) {
@@ -116,8 +122,7 @@ public final class Ui {
         float k = (float) (context.getMatrices().m00 * MinecraftClient.getInstance().getWindow().getScaleFactor());
         int width = Math.round(w * k);
         int height = Math.round(h * k);
-        // The rounding setting changes cards and windows; pills and circles keep their shape.
-        if (radius * 2 < Math.min(w, h) - 1) radius *= new float[]{1f, 0.25f, 1.6f}[option("corners", 0, 3)];
+        radius = radius(w, h, radius);
         int r = Math.min(Math.round(radius * k), Math.min(width, height) / 2);
         context.getMatrices().pushMatrix();
         context.getMatrices().translate(x, y);
@@ -134,6 +139,59 @@ public final class Ui {
             context.fill(r, height - r, width - r, height, color);
         }
         context.getMatrices().popMatrix();
+    }
+
+    /** The rounding setting changes cards and windows; pills and circles keep their shape. */
+    private static float radius(float w, float h, float radius) {
+        if (radius * 2 >= Math.min(w, h) - 1) return radius;
+        return radius * new float[]{1f, 0.25f, 1.6f}[option("corners", 0, 3)];
+    }
+
+    /** The color with its transparency multiplied, for things that fade in and out. */
+    public static int fade(int color, float alpha) {
+        int a = Math.round((color >>> 24) * Math.max(0, Math.min(1, alpha)));
+        return a << 24 | color & 0xFFFFFF;
+    }
+
+    /**
+     * A pane of glass: soft shadow, the blurred picture behind it (on screens that have one),
+     * a tint and a bright rim that is stronger at the top.
+     */
+    public static void glass(DrawContext context, float x, float y, float w, float h, float radius, int tint) {
+        float alpha = (tint >>> 24) > 0 ? 1 : 0;
+        if (alpha == 0 || w < 2 || h < 2) return;
+        round(context, x - 1.5f, y, w + 3, h + 3, radius + 2, 0x16000000);
+        float k = (float) (context.getMatrices().m00 * MinecraftClient.getInstance().getWindow().getScaleFactor());
+        int width = Math.round(w * k);
+        int height = Math.round(h * k);
+        int r = Math.max(0, Math.min(Math.round(radius(w, h, radius) * k), Math.min(width, height) / 2));
+        Backgrounds.frost(context, x, y, width, height, r, k);
+        round(context, x, y, w, h, radius, tint);
+        context.getMatrices().pushMatrix();
+        context.getMatrices().translate(x, y);
+        context.getMatrices().scale(1 / k, 1 / k);
+        int top = 0x70FFFFFF;
+        int side = 0x2CFFFFFF;
+        context.fill(r, 0, width - r, 1, top);
+        context.fill(r, height - 1, width - r, height, side);
+        context.fill(0, r, 1, height - r, side);
+        context.fill(width - 1, r, width, height - r, side);
+        for (int row = 0; row < r; row++) {
+            int inset = inset(r, row);
+            int next = row == 0 ? r : inset(r, row - 1);
+            int length = Math.max(1, next - inset);
+            context.fill(inset, row, inset + length, row + 1, top);
+            context.fill(width - inset - length, row, width - inset, row + 1, top);
+            context.fill(inset, height - row - 1, inset + length, height - row, side);
+            context.fill(width - inset - length, height - row - 1, width - inset, height - row, side);
+        }
+        context.getMatrices().popMatrix();
+    }
+
+    /** How far the round corner of radius r is from the side in the given pixel row. */
+    static int inset(int r, int row) {
+        double dy = r - row - 0.5;
+        return (int) Math.round(r - Math.sqrt(Math.max(0, r * r - dy * dy)));
     }
 
     private static void corner(DrawContext context, int x, int y, int u, int v, int size, int color) {

@@ -28,6 +28,7 @@ public class Furaito implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         Config.load();
+        Screens.register();
 
         KeyBinding menu = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "Открыть меню Furaito", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_SHIFT,
@@ -59,6 +60,7 @@ public class Furaito implements ClientModInitializer {
                 else if (heldBinds.add(module) && client.currentScreen == null) {
                     module.enabled = !module.enabled;
                     Extras.toggled(module.enabled);
+                    Notify.push(module);
                     Config.save();
                 }
             }

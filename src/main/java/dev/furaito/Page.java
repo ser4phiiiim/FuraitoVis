@@ -28,6 +28,12 @@ public abstract class Page extends Screen {
     private int mouseY;
     protected float scroll;
     protected float maxScroll;
+    private final Map<String, Float> animations = new HashMap<>();
+    private long openedAt;
+    private long lastFrame;
+    private float step;
+    /** Size of the drawing area of a full screen page. */
+    protected float vw, vh;
 
     protected Page(String title) {
         super(Text.literal(title));
@@ -36,34 +42,67 @@ public abstract class Page extends Screen {
     /** Draws the content; the window starts at (0, 0). */
     protected abstract void draw(DrawContext context);
 
+    /** A full screen page has no window and draws on the whole screen, 360 units high. */
+    protected boolean fullScreen() {
+        return false;
+    }
+
     private float fit() {
+        if (fullScreen()) return Math.min(height / 360f, width / 560f);
         return Math.min(1.15f, Math.min((width - 8f) / W, (height - 8f) / H));
+    }
+
+    private float left() {
+        return fullScreen() ? 0 : (width - W * fit()) / 2;
+    }
+
+    private float top() {
+        return fullScreen() ? 0 : (height - H * fit()) / 2;
+    }
+
+    @Override
+    public void renderBackground(DrawContext context, int mouseX, int mouseY, float delta) {
+        Backgrounds.draw(context, width, height);
+    }
+
+    /** 0 to 1 after the screen is opened, with a delay, slowing down at the end. */
+    protected float appear(int delay) {
+        if (Ui.option("animations", 0, 2) == 1) return 1;
+        float p = Math.max(0, Math.min(1, (System.currentTimeMillis() - openedAt - delay) / 320f));
+        return 1 - (1 - p) * (1 - p) * (1 - p);
+    }
+
+    /** A value that moves smoothly towards the target. */
+    protected float animate(String key, float target) {
+        float value = animations.getOrDefault(key, target);
+        value += (target - value) * Math.min(1f, step * 14);
+        if (Math.abs(target - value) < 0.002f || Ui.option("animations", 0, 2) == 1) value = target;
+        animations.put(key, value);
+        return value;
     }
 
     @Override
     public void render(DrawContext context, int rawX, int rawY, float delta) {
-        // Our own background: a plain color with two soft spots of the client color.
-        context.fill(0, 0, width, height, 0xFF000000 | Ui.window());
-        int glow = Config.accent() & 0xFFFFFF;
-        for (int i = 0; i < 6; i++) {
-            int r = 160 - i * 22;
-            Ui.round(context, width * 0.12f - r, height * 0.15f - r, r * 2, r * 2, r, 0x07000000 | glow);
-            Ui.round(context, width * 0.9f - r, height * 0.9f - r, r * 2, r * 2, r, 0x07000000 | glow);
-        }
+        long now = System.currentTimeMillis();
+        if (openedAt == 0) openedAt = now;
+        step = lastFrame == 0 ? 0.016f : Math.min(0.05f, (now - lastFrame) / 1000f);
+        lastFrame = now;
         super.render(context, rawX, rawY, delta);
         float scale = fit();
-        float left = (width - W * scale) / 2;
-        float top = (height - H * scale) / 2;
-        mouseX = (int) ((rawX - left) / scale);
-        mouseY = (int) ((rawY - top) / scale);
+        vw = width / scale;
+        vh = height / scale;
+        mouseX = (int) ((rawX - left()) / scale);
+        mouseY = (int) ((rawY - top()) / scale);
         scroll = Math.max(0, Math.min(scroll, maxScroll));
         hits.clear();
+        Backgrounds.behind = true;
         context.getMatrices().pushMatrix();
-        context.getMatrices().translate(left, top);
+        context.getMatrices().translate(left(), top() + (fullScreen() ? 0 : (1 - appear(0)) * 16));
         context.getMatrices().scale(scale, scale);
-        Ui.round(context, 0, 0, W, H, 12, 0xFF000000 | Ui.window());
+        if (!fullScreen()) Ui.glass(context, 0, 0, W, H, 12, Ui.window());
         draw(context);
         context.getMatrices().popMatrix();
+        Backgrounds.behind = false;
     }
 
     protected boolean over(float x, float y, float w, float h) {
@@ -82,6 +121,13 @@ public abstract class Page extends Screen {
 
     protected void button(DrawContext context, String label, float x, float y, float w, boolean accent, Runnable action) {
         boolean hover = over(x, y, w, 20);
+        if (fullScreen() && !accent) {
+            // Buttons that lie right on the picture need a darker pane to stay readable.
+            Ui.glass(context, x, y, w, 20, 7, hover ? 0x60FFFFFF : 0x70101420);
+            Ui.centered(context, label, (int) (x + w / 2), (int) y + 6, 0xFFFFFFFF);
+            hit(x, y, w, 20, action);
+            return;
+        }
         int color = accent ? hover ? Ui.mix(Ui.accent(), Ui.text(), 0.2f) : Ui.accent() : hover ? Ui.cardHover() : Ui.card();
         Ui.round(context, x, y, w, 20, 7, color);
         Ui.centered(context, label, (int) (x + w / 2), (int) y + 6, accent ? Ui.onAccent() : Ui.text());
@@ -116,8 +162,8 @@ public abstract class Page extends Screen {
     @Override
     public boolean mouseClicked(Click click, boolean doubled) {
         float scale = fit();
-        float x = (float) (click.x() - (width - W * scale) / 2) / scale;
-        float y = (float) (click.y() - (height - H * scale) / 2) / scale;
+        float x = (float) (click.x() - left()) / scale;
+        float y = (float) (click.y() - top()) / scale;
         focus = null;
         for (int i = hits.size() - 1; i >= 0; i--) {
             Hit hit = hits.get(i);

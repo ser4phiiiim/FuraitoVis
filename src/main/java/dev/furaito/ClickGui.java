@@ -145,9 +145,7 @@ public class ClickGui extends Screen {
         context.getMatrices().scale(scale, scale);
         context.getMatrices().translate(-width / 2f, -height / 2f);
 
-        Ui.round(context, x - 3, y - 1, W + 6, H + 7, 15, 0x28000000);
-        Ui.round(context, x - 1, y, W + 2, H + 2, 13, 0x30000000);
-        Ui.round(context, x, y, W, H, 12, Ui.window());
+        Ui.glass(context, x, y, W, H, 12, Ui.window());
         header(context, x, y);
         footer(context, x, y);
 
@@ -180,7 +178,8 @@ public class ClickGui extends Screen {
     }
 
     private void header(DrawContext context, int x, int y) {
-        Ui.round(context, x + 5, y + 5, SIDE - 10, H - 10, 9, Ui.card());
+        Ui.glass(context, x + 5, y + 5, SIDE - 10, H - 10, 9, Ui.card());
+        context.fill(x + SIDE + 8, y + 34, x + W - 8, y + 35, 0x28FFFFFF);
         Ui.icon(context, "plane", x + 15, y + 13, 14, Ui.accent());
         Ui.text(context, "Furaito", x + 34, y + 16, Ui.text());
 
@@ -356,7 +355,9 @@ public class ClickGui extends Screen {
         cycle(context, x, y + 156, "Размытие за меню", "blur", "Да", "Нет");
         cycle(context, x, y + 182, "Анимации", "animations", "Да", "Нет");
         cycle(context, x, y + 208, "Своё главное меню", "mainmenu", "Да", "Нет");
-        return 234;
+        option(context, x, y + 234, "Фон меню", Backgrounds.selected().title,
+                button -> client.setScreen(new BackgroundScreen(this)));
+        return 260;
     }
 
     private List<Module> visible() {
@@ -418,6 +419,7 @@ public class ClickGui extends Screen {
                 if (button == 0) {
                     m.enabled = !m.enabled;
                     Extras.toggled(m.enabled);
+                    Notify.push(m);
                 } else if (button == 1) {
                     editing = m;
                     switchView();
