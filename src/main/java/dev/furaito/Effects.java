@@ -24,7 +24,6 @@ public final class Effects {
     public static double speed = 0;
     private static LivingEntity lastTarget;
     private static Vec3d lastPos;
-    private static int ticks = 0;
 
     /** A jump circle: where the player jumped from and when. */
     record Ring(Vec3d center, long start) {}
@@ -53,7 +52,7 @@ public final class Effects {
         };
         int count = new int[]{10, 24, 60}[Module.PARTICLES.setting(1)];
         for (int i = 0; i < count; i++) {
-            client.world.addParticleClient(effect, true, true, true, true,
+            client.world.addParticleClient(effect, true, true,
                     target.getX() + RANDOM.nextGaussian() * 0.35,
                     target.getBodyY(0.6) + RANDOM.nextGaussian() * 0.35,
                     target.getZ() + RANDOM.nextGaussian() * 0.35,
@@ -73,7 +72,6 @@ public final class Effects {
         }
         if (client.isPaused()) return;
 
-        ticks++;
         Vec3d pos = player.getEntityPos();
         double moved = lastPos == null ? 0 : Math.hypot(pos.x - lastPos.x, pos.z - lastPos.z);
         // Blocks per second; a jump of more than 10 blocks in one tick is a teleport.
@@ -81,25 +79,12 @@ public final class Effects {
         lastPos = pos;
 
         if (Module.TRAIL.enabled && moved > 0.05) {
-            client.world.addParticleClient(dust(), true, true, true, true, pos.x, pos.y + 0.15, pos.z, 0, 0, 0);
-        }
-
-        if (Module.CHINA_HAT.enabled && ticks % 3 == 0 && !client.options.getPerspective().isFirstPerson()) {
-            double top = pos.y + player.getHeight() + 0.35;
-            DustParticleEffect small = new DustParticleEffect(Config.COLORS[Config.color], 0.5f);
-            for (int ring = 1; ring <= 3; ring++) {
-                for (int i = 0; i < ring * 7; i++) {
-                    double a = Math.PI * 2 * i / (ring * 7);
-                    client.world.addParticleClient(small, true, true, true, true,
-                            pos.x + Math.cos(a) * ring * 0.18, top - ring * 0.09, pos.z + Math.sin(a) * ring * 0.18,
-                            0, 0, 0);
-                }
-            }
+            client.world.addParticleClient(dust(), true, true, pos.x, pos.y + 0.15, pos.z, 0, 0, 0);
         }
 
         if (Module.SNOW.enabled) {
             for (int i = 0; i < 3; i++) {
-                client.world.addParticleClient(ParticleTypes.SNOWFLAKE, true, true, true, true,
+                client.world.addParticleClient(ParticleTypes.SNOWFLAKE, true, true,
                         pos.x + (RANDOM.nextDouble() - 0.5) * 16,
                         pos.y + 2 + RANDOM.nextDouble() * 5,
                         pos.z + (RANDOM.nextDouble() - 0.5) * 16,
@@ -112,7 +97,10 @@ public final class Effects {
         }
 
         if (lastTarget != null) {
-            boolean dead = lastTarget.isDead() || lastTarget.deathTime > 0;
+            // Some servers remove the victim at once, without a death animation.
+            boolean gone = lastTarget.isRemoved() && System.currentTimeMillis() - hitTime < 1000
+                    && lastTarget.squaredDistanceTo(player) < 36;
+            boolean dead = lastTarget.isDead() || lastTarget.deathTime > 0 || gone;
             if (dead) {
                 if (Module.KILL_EFFECT.enabled) Sparks.kill(lastTarget.getEntityPos(), Module.KILL_EFFECT.setting(0));
                 lastTarget = null;

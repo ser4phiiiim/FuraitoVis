@@ -40,7 +40,6 @@ public enum Module {
             new Setting("Колец", 1, "1", "3", "5")),
     FULL_BRIGHT("Яркость", Tab.WORLD, false),
     TRAIL("Шлейф", Tab.WORLD, false),
-    CHINA_HAT("Китайская шляпа", Tab.WORLD, false),
     SNOW("Снежинки", Tab.WORLD, false),
     CUSTOM_TIME("Своё время", Tab.WORLD, false,
             new Setting("Время", 1, "Утро", "День", "Закат", "Ночь")),
@@ -55,7 +54,6 @@ public enum Module {
     FOG("Туман", Tab.WORLD, false,
             new Setting("Цвет", 2, "Клиента", "Розовый", "Фиолетовый", "Закат", "Ночной", "Мятный"),
             new Setting("Густота", 0, "Обычная", "Дымка", "Густой", "Очень густой")),
-            new Setting("Густота", 0, "Обычная", "Дымка", "Плотный", "Очень плотный")),
 
     WATERMARK("Надпись Furaito", Tab.HUD, true,
             new Setting("Название", 1, "Нет", "Да"),

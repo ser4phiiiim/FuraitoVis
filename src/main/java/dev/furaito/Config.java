@@ -38,10 +38,27 @@ public final class Config {
                     s.index = Math.floorMod(Integer.parseInt(p.getProperty(m.name() + "." + i, String.valueOf(s.index))), s.values.length);
                 }
             }
+            migrate(p);
             color = Math.floorMod(Integer.parseInt(p.getProperty("color", "0")), COLORS.length);
         } catch (IOException | NumberFormatException e) {
             System.err.println("[Furaito] config not loaded: " + e.getMessage());
         }
+    }
+
+    private static void migrate(Properties p) {
+        // Old module, its type option (-1: it had none), its color option, the new category.
+        String[][] old = {{"HAT", "0", "1", "HAT"}, {"GLASSES", "1", "0", "GLASSES"}, {"BACKPACK", "0", "1", "BACK"},
+                {"CAPE", "-1", "0", "CAPE"}, {"SHOULDER", "0", "1", "SHOULDER"}};
+        for (String[] o : old) {
+            String key = "cos." + o[3];
+            if (extra.containsKey(key) || !Boolean.parseBoolean(p.getProperty(o[0]))) continue;
+            int type = o[1].equals("-1") ? 0 : Integer.parseInt(p.getProperty(o[0] + "." + o[1], "0"));
+            extra.setProperty(key, String.valueOf(type + 1));
+            extra.setProperty(key + ".color", p.getProperty(o[0] + "." + o[2], o[0].equals("GLASSES") ? "1" : "0"));
+        }
+        String height = p.getProperty("GLASSES.2");
+        if (height != null && !extra.containsKey("cos.height")) extra.setProperty("cos.height", height);
+        if (!extra.containsKey("cos.HAT") && Boolean.parseBoolean(p.getProperty("CHINA_HAT"))) extra.setProperty("cos.HAT", "11");
     }
 
     public static void save() {
