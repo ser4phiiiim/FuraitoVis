@@ -10,7 +10,7 @@ import java.nio.file.Path;
 import java.util.Properties;
 
 public final class Config {
-    public static final int[] COLORS = {0x6FE3C4, 0xFFB08A, 0x8AB4FF, 0xFF7FB0, 0xFFE36E};
+    public static final int[] COLORS = {0x6FE3C4, 0xFFB08A, 0x8AB4FF, 0xFF7FB0, 0xFFE36E, 0xFF5C66, 0xA77BFF, 0xF4F7FB};
     public static int color = 0;
     /** Values that are not modules, kept in the same file. */
     public static final Properties extra = new Properties();
