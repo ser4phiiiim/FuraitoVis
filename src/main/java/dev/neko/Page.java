@@ -143,7 +143,7 @@ public abstract class Page extends Screen {
 
     protected void header(DrawContext context, String title, Screen back) {
         Ui.icon(context, "cat", 12, 11, 13, Ui.accent());
-        Ui.text(context, title, 31, 14, Ui.text());
+        Ui.title(context, title, 31, 14, Ui.text());
         button(context, "Назад", W - 58, 7, 50, false, () -> leave(back));
     }
 

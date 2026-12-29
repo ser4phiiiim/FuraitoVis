@@ -43,9 +43,10 @@ public final class Info {
             case ARMOR -> "Броня и её прочность";
             case BIND_LIST -> "Список твоих биндов";
             case ZOOM -> "Приближение, пока зажата C";
-            case AUTO_SPRINT -> "Бег без зажатой клавиши спринта";
+            case INVENTORY_HUD -> "Инвентарь и тотемы на экране";
+            case SESSION -> "Время игры, убийства и смерти";
             case SOUNDS -> "Звуки меню и переключения модулей";
-            case OPTIMIZER -> "Выключает облака и тени ради FPS";
+            case OPTIMIZER -> "Облака, тени и частицы вниз ради FPS";
             case SMOOTH_F5 -> "Камера плавно отъезжает при F5";
             case SMOOTH_TAB -> "Список игроков плавно выезжает";
         };

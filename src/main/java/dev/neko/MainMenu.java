@@ -35,7 +35,7 @@ public class MainMenu extends Page {
         float base = vh / 2 - 180;
         context.drawTexture(RenderPipelines.GUI_TEXTURED, net.minecraft.util.Identifier.of("neko", "icon.png"),
                 (int) cx - 22, (int) (base + 24 - (1 - p) * 8), 0, 0, 44, 44, 256, 256, 256, 256, Ui.fade(0xFFFFFFFF, p));
-        Ui.centered(context, "Neko Visuals", (int) cx, (int) base + 74, Ui.fade(0xFFFFFFFF, p));
+        Ui.title(context, "Neko Visuals", (int) cx - Ui.titleWidth("Neko Visuals") / 2, (int) base + 74, Ui.fade(0xFFFFFFFF, p));
         Ui.centered(context, date, (int) cx, (int) (base + 92 - (1 - p) * 10), Ui.fade(0xE6FFFFFF, p));
         context.getMatrices().pushMatrix();
         context.getMatrices().translate(cx, base + 108 - (1 - p) * 16);

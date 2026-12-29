@@ -119,16 +119,11 @@ public final class Effects {
                     else if (kind == 4) totem(client, lastTarget.getEntityPos());
                     else Sparks.kill(lastTarget.getEntityPos(), kind);
                 }
+                Session.kills++;
                 lastTarget = null;
             } else if (System.currentTimeMillis() - hitTime > 5000) {
                 lastTarget = null;
             }
-        }
-
-        if (Module.AUTO_SPRINT.enabled && client.options.forwardKey.isPressed() && !player.isSneaking()
-                && !player.isUsingItem() && !player.horizontalCollision
-                && player.getHungerManager().getFoodLevel() > 6) {
-            player.setSprinting(true);
         }
 
         if (Module.hidden(1)) {

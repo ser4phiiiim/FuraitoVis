@@ -15,6 +15,18 @@ import java.util.Map;
 public final class Ui {
     private static final Style FONT = Style.EMPTY.withFont(new StyleSpriteSource.Font(Identifier.of("neko", "ui")));
 
+    public static final StyleSpriteSource.Font TITLE_FONT = new StyleSpriteSource.Font(Identifier.of("neko", "title"));
+    private static final Style TITLE = Style.EMPTY.withFont(TITLE_FONT);
+    private static final Map<String, Integer> WIDTHS = new HashMap<>();
+
+    public static void title(DrawContext context, String value, int x, int y, int color) {
+        context.drawText(MinecraftClient.getInstance().textRenderer, Text.literal(value).setStyle(TITLE), x, y, color, false);
+    }
+
+    public static int titleWidth(String value) {
+        return MinecraftClient.getInstance().textRenderer.getWidth(Text.literal(value).setStyle(TITLE));
+    }
+
     public static final String[] THEMES = {"Тёмная", "Светлая", "Чёрная", "Синяя", "Стекло"};
     private static final int[] WINDOW = {0x0A0A0B, 0xF4F5F7, 0x000000, 0x0C1424, 0x09090B};
     private static final int[] CARD = {0x111113, 0xEAEBEE, 0x070708, 0x121D33, 0xFFFFFF};
@@ -114,7 +126,16 @@ public final class Ui {
     }
 
     public static int width(String value) {
-        return MinecraftClient.getInstance().textRenderer.getWidth(styled(value));
+        // The HUD measures the same texts many times every frame.
+        Integer known = WIDTHS.get(value);
+        if (known != null) return known;
+        int width = MinecraftClient.getInstance().textRenderer.getWidth(styled(value));
+        // Until the font is loaded the answer would be wrong for good.
+        if (MinecraftClient.getInstance().getOverlay() == null) {
+            if (WIDTHS.size() > 800) WIDTHS.clear();
+            WIDTHS.put(value, width);
+        }
+        return width;
     }
 
     public static void text(DrawContext context, String value, int x, int y, int color) {

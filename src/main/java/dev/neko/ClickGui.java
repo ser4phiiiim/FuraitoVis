@@ -245,7 +245,7 @@ public class ClickGui extends Screen {
     private void header(DrawContext context, int x, int y) {
         Ui.panel(context, x + 5, y + 5, SIDE - 10, H - 10, 10, Ui.window());
         Ui.icon(context, "cat", x + 15, y + 13, 14, Ui.accent());
-        Ui.text(context, "Neko", x + 34, y + 16, Ui.text());
+        Ui.title(context, "Neko", x + 34, y + 16, Ui.text());
 
         Ui.text(context, "Разделы", x + 14, y + 30, Ui.dim());
         int total = 0;
@@ -273,7 +273,7 @@ public class ClickGui extends Screen {
                 : page == ALL ? "grid" : TAB_ICONS[tab.ordinal()];
         Ui.panel(context, x + SIDE + 8, y + 10, 21, 21, 7, Ui.window());
         Ui.icon(context, icon, x + SIDE + 13, y + 15, 11, Ui.text());
-        Ui.text(context, title, x + SIDE + 36, y + 16, Ui.text());
+        Ui.title(context, title, x + SIDE + 36, y + 16, Ui.text());
         int sx = x + W - 118;
         Ui.panel(context, sx, y + 10, 108, 21, 7, Ui.card());
         boolean caret = System.currentTimeMillis() / 500 % 2 == 0;

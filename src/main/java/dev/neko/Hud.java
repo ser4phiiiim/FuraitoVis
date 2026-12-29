@@ -33,7 +33,7 @@ public final class Hud {
         WATERMARK(Module.WATERMARK), COORDS(Module.COORDS), SPEED(Module.SPEED), CLOCK(Module.CLOCK), CPS(Module.CPS),
         KEYSTROKES(Module.KEYSTROKES), TARGET(Module.TARGET), EFFECTS(Module.EFFECTS), BINDS(Module.BIND_LIST),
         ARMOR(Module.ARMOR), COOLDOWNS(Module.COOLDOWNS), NOTIFICATIONS(Module.NOTIFICATIONS),
-        MINIMAP(Module.MINIMAP);
+        MINIMAP(Module.MINIMAP), INVENTORY(Module.INVENTORY_HUD), SESSION(Module.SESSION);
 
         public final Module module;
         /** Where it was drawn last time; the editor uses this to pick it up. */
@@ -165,6 +165,8 @@ public final class Hud {
         if (Module.COOLDOWNS.enabled) cooldowns(context, editing);
         if (Module.NOTIFICATIONS.enabled) Notify.draw(context, editing);
         if (Module.MINIMAP.enabled) minimap(context, client);
+        if (Module.INVENTORY_HUD.enabled) inventory(context, client);
+        if (Module.SESSION.enabled) session(context);
     }
 
     private static void info(DrawContext context, Element e, String name, String value) {
@@ -229,6 +231,36 @@ public final class Hud {
             Ui.text(context, Page.cut(c.name(), w - 34 - Ui.width(time)), e.x + 22, y + 3, Ui.text());
             Ui.text(context, time, e.x + w - 7 - Ui.width(time), y + 3, Ui.accent());
             y += 15;
+        }
+    }
+
+    private static void inventory(DrawContext context, MinecraftClient client) {
+        Element e = Element.INVENTORY;
+        place(e, context, 170, 79, 6, context.getScaledWindowHeight() - 130);
+        int totems = 0;
+        var items = client.player.getInventory();
+        for (int i = 0; i < items.size(); i++) {
+            if (items.getStack(i).isOf(Items.TOTEM_OF_UNDYING)) totems += items.getStack(i).getCount();
+        }
+        panel(context, e, "grid", totems > 0 ? "Inventory, тотемов: " + totems : "Inventory");
+        for (int i = 0; i < 27; i++) {
+            var stack = items.getStack(9 + i);
+            int x = e.x + 5 + (i % 9) * 18;
+            int y = e.y + 24 + (i / 9) * 18;
+            context.drawItem(stack, x, y);
+            context.drawStackOverlay(client.textRenderer, stack, x, y);
+        }
+    }
+
+    private static void session(DrawContext context) {
+        Element e = Element.SESSION;
+        String[][] rows = {{"В игре", Session.time()}, {"Убийств", "" + Session.kills}, {"Смертей", "" + Session.deaths}};
+        place(e, context, 112, 70, 6, context.getScaledWindowHeight() / 2 - 80);
+        panel(context, e, "hourglass", "Session");
+        for (int i = 0; i < rows.length; i++) {
+            int y = e.y + 27 + i * 13;
+            Ui.text(context, rows[i][0], e.x + 8, y, Ui.dim());
+            Ui.text(context, rows[i][1], e.x + e.w - 8 - Ui.width(rows[i][1]), y, Ui.text());
         }
     }
 

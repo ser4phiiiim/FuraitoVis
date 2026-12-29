@@ -118,6 +118,7 @@ public class Neko implements ClientModInitializer {
             DeathPoint.tick(client);
             Binds.tick(client);
             Discord.tick(client);
+            Session.tick(client);
         });
 
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) ->

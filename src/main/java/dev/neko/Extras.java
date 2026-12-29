@@ -3,6 +3,7 @@ package dev.neko;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.option.CloudRenderMode;
 import net.minecraft.client.option.GameOptions;
+import net.minecraft.particle.ParticlesMode;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 
@@ -36,7 +37,8 @@ public final class Extras {
         if (Module.OPTIMIZER.enabled && saved == null) {
             Config.extra.setProperty("opt.saved", options.getCloudRenderMode().getValue().name() + ";"
                     + options.getEntityShadows().getValue() + ";" + options.getBiomeBlendRadius().getValue() + ";"
-                    + options.getEntityDistanceScaling().getValue());
+                    + options.getEntityDistanceScaling().getValue() + ";" + options.getParticles().getValue().name());
+            options.getParticles().setValue(ParticlesMode.MINIMAL);
             options.getCloudRenderMode().setValue(CloudRenderMode.OFF);
             options.getEntityShadows().setValue(false);
             options.getBiomeBlendRadius().setValue(0);
@@ -48,6 +50,7 @@ public final class Extras {
             options.getEntityShadows().setValue(Boolean.parseBoolean(v[1]));
             options.getBiomeBlendRadius().setValue(Integer.parseInt(v[2]));
             options.getEntityDistanceScaling().setValue(Double.parseDouble(v[3]));
+            if (v.length > 4) options.getParticles().setValue(ParticlesMode.valueOf(v[4]));
             Config.extra.remove("opt.saved");
             Config.save();
         }
