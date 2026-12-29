@@ -26,24 +26,68 @@ public final class Extras {
     public static void tick(MinecraftClient client) {
         optimize(client.options);
         background(client);
+        graphics(client.options);
+        distance(client.options);
         if (Module.CUSTOM_TIME.enabled && client.world != null) {
             long time = new long[]{1000, 6000, 12500, 18000}[Module.CUSTOM_TIME.setting(0)];
             client.world.setTime(client.world.getTime(), time, false);
         }
     }
 
-    /** Optimizer: fewer frames while the window of the game is not the active one. */
+    /**
+     * Older versions wrote the background limit into the FPS option itself and it could stay there.
+     * Put the saved value back once; the limit now lives in FpsLimiterMixin.
+     */
     private static void background(MinecraftClient client) {
-        int choice = Module.OPTIMIZER.enabled ? Module.OPTIMIZER.setting(1) : 0;
         String before = Config.extra.getProperty("opt.fps");
-        if (choice > 0 && !client.isWindowFocused()) {
-            if (before == null) {
-                Config.extra.setProperty("opt.fps", String.valueOf(client.options.getMaxFps().getValue()));
-                client.options.getMaxFps().setValue(choice == 1 ? 30 : 10);
+        if (before == null) return;
+        client.options.getMaxFps().setValue(Integer.parseInt(before));
+        Config.extra.remove("opt.fps");
+        Config.save();
+    }
+
+    /** "Light graphics": smooth lighting, leaves, vignette and blur off while the setting is on. */
+    private static void graphics(GameOptions options) {
+        boolean wanted = Module.OPTIMIZER.enabled && Module.OPTIMIZER.setting(4) == 1;
+        String saved = Config.extra.getProperty("opt.gfx");
+        if (wanted && saved == null) {
+            Config.extra.setProperty("opt.gfx", options.getAo().getValue() + ";" + options.getVignette().getValue() + ";"
+                    + options.getImprovedTransparency().getValue() + ";" + options.getCutoutLeaves().getValue() + ";"
+                    + options.getMenuBackgroundBlurriness().getValue());
+            options.getAo().setValue(false);
+            options.getVignette().setValue(false);
+            options.getImprovedTransparency().setValue(false);
+            options.getCutoutLeaves().setValue(false);
+            options.getMenuBackgroundBlurriness().setValue(0);
+            Config.save();
+        } else if (!wanted && saved != null) {
+            String[] v = saved.split(";");
+            options.getAo().setValue(Boolean.parseBoolean(v[0]));
+            options.getVignette().setValue(Boolean.parseBoolean(v[1]));
+            options.getImprovedTransparency().setValue(Boolean.parseBoolean(v[2]));
+            options.getCutoutLeaves().setValue(Boolean.parseBoolean(v[3]));
+            options.getMenuBackgroundBlurriness().setValue(Integer.parseInt(v[4]));
+            Config.extra.remove("opt.gfx");
+            Config.save();
+        }
+    }
+
+    /** Caps the render distance, and gives the player's own value back afterwards. */
+    private static void distance(GameOptions options) {
+        int choice = Module.OPTIMIZER.enabled ? Module.OPTIMIZER.setting(5) : 0;
+        String saved = Config.extra.getProperty("opt.view");
+        if (choice > 0) {
+            int own = saved == null ? options.getViewDistance().getValue() : Integer.parseInt(saved);
+            int wanted = Math.min(own, choice == 1 ? 8 : 6);
+            if (saved == null) {
+                Config.extra.setProperty("opt.view", String.valueOf(own));
+                Config.save();
             }
-        } else if (before != null) {
-            client.options.getMaxFps().setValue(Integer.parseInt(before));
-            Config.extra.remove("opt.fps");
+            if (options.getViewDistance().getValue() != wanted) options.getViewDistance().setValue(wanted);
+        } else if (saved != null) {
+            options.getViewDistance().setValue(Integer.parseInt(saved));
+            Config.extra.remove("opt.view");
+            Config.save();
         }
     }
 

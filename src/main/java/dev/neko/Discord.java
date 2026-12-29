@@ -18,7 +18,7 @@ import java.util.concurrent.Executors;
 /** Rich Presence over the local pipe of the Discord app: shows the server the player is on. */
 public final class Discord {
     /** Application ID from discord.com/developers; "opt.discord" in the config overrides it. */
-    private static final String APP_ID = "";
+    private static final String APP_ID = "1587562673912942757";
     /** Discord fetches the picture itself, so it is taken from the public repository. */
     private static final String LOGO = "https://raw.githubusercontent.com/ser4phiiiim/FuraitoVis/main/logo.png";
     private static final long START = System.currentTimeMillis() / 1000;
