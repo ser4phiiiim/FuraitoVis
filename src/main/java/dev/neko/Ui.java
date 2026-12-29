@@ -18,6 +18,8 @@ public final class Ui {
     public static final StyleSpriteSource.Font TITLE_FONT = new StyleSpriteSource.Font(Identifier.of("neko", "title"));
     private static final Style TITLE = Style.EMPTY.withFont(TITLE_FONT);
     private static final Map<String, Integer> WIDTHS = new HashMap<>();
+    /** The font the cached widths were measured with. */
+    private static int measured = -1;
 
     public static void title(DrawContext context, String value, int x, int y, int color) {
         context.drawText(MinecraftClient.getInstance().textRenderer, Text.literal(value).setStyle(TITLE), x, y, color, false);
@@ -127,6 +129,10 @@ public final class Ui {
 
     public static int width(String value) {
         // The HUD measures the same texts many times every frame.
+        if (measured != Fonts.current()) {
+            measured = Fonts.current();
+            WIDTHS.clear();
+        }
         Integer known = WIDTHS.get(value);
         if (known != null) return known;
         int width = MinecraftClient.getInstance().textRenderer.getWidth(styled(value));

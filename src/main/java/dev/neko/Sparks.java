@@ -66,9 +66,10 @@ public final class Sparks {
 
     /** Snow falls only where the sky is open and disappears when it reaches the ground. */
     public static void snow(World world, Vec3d center, int amount) {
-        for (int i = 0; i < new int[]{2, 5, 10}[amount]; i++) {
-            double x = center.x + spread(28);
-            double z = center.z + spread(28);
+        for (int i = 0; i < new int[]{5, 12, 24}[amount]; i++) {
+            double x = center.x + spread(56);
+            double z = center.z + spread(56);
+            if (Weather.blocked(world, (int) Math.floor(x), (int) Math.floor(z))) continue;
             double y = center.y + 5 + RANDOM.nextDouble() * 6;
             double floor = world.getTopY(Heightmap.Type.MOTION_BLOCKING, (int) Math.floor(x), (int) Math.floor(z));
             double speed = 1.1 + RANDOM.nextDouble() * 0.6;

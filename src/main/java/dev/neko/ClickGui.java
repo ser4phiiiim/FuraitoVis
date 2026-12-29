@@ -580,7 +580,7 @@ public class ClickGui extends Screen {
                     context.getMatrices().popMatrix();
                 } else {
                     context.enableScissor(cx, cy, cx + 89, cy + 41);
-                    Preview.draw(context, category, i - 1, Cosmetics.color(category.colorOption()), cx + 44, cy + 23 - 2 * glow, 36);
+                    Preview.draw(context, category, i - 1, Cosmetics.color(category.colorOption()), cx + 44, cy + 23, 36);
                     context.disableScissor();
                 }
                 Ui.centered(context, category.items[i - 1], cx + 44, cy + 43, chosen ? Ui.text() : Ui.dim());

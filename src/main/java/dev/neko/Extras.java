@@ -25,9 +25,25 @@ public final class Extras {
 
     public static void tick(MinecraftClient client) {
         optimize(client.options);
+        background(client);
         if (Module.CUSTOM_TIME.enabled && client.world != null) {
             long time = new long[]{1000, 6000, 12500, 18000}[Module.CUSTOM_TIME.setting(0)];
             client.world.setTime(client.world.getTime(), time, false);
+        }
+    }
+
+    /** Optimizer: fewer frames while the window of the game is not the active one. */
+    private static void background(MinecraftClient client) {
+        int choice = Module.OPTIMIZER.enabled ? Module.OPTIMIZER.setting(1) : 0;
+        String before = Config.extra.getProperty("opt.fps");
+        if (choice > 0 && !client.isWindowFocused()) {
+            if (before == null) {
+                Config.extra.setProperty("opt.fps", String.valueOf(client.options.getMaxFps().getValue()));
+                client.options.getMaxFps().setValue(choice == 1 ? 30 : 10);
+            }
+        } else if (before != null) {
+            client.options.getMaxFps().setValue(Integer.parseInt(before));
+            Config.extra.remove("opt.fps");
         }
     }
 

@@ -1,7 +1,7 @@
 package dev.neko;
 
+import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
-import org.joml.Matrix3x2f;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -89,20 +89,30 @@ public final class Preview {
         }
     }
 
+    /**
+     * Fills the face row by row in screen pixels. Plain upright fills only: some clients lose
+     * shapes drawn through a slanted matrix.
+     */
     private static void quad(DrawContext context, float[] p, int color) {
-        float ux = p[2] - p[0], uy = p[3] - p[1];
-        float vx = p[6] - p[0], vy = p[7] - p[1];
-        // Mirrored shapes are not drawn, so the two edges are swapped when needed.
-        if (ux * vy - uy * vx < 0) {
-            float x = ux, y = uy;
-            ux = vx;
-            uy = vy;
-            vx = x;
-            vy = y;
-        }
+        float k = (float) MinecraftClient.getInstance().getWindow().getScaleFactor();
+        float top = Math.min(Math.min(p[1], p[3]), Math.min(p[5], p[7])) * k;
+        float bottom = Math.max(Math.max(p[1], p[3]), Math.max(p[5], p[7])) * k;
         context.getMatrices().pushMatrix();
-        context.getMatrices().mul(new Matrix3x2f(ux / 100, uy / 100, vx / 100, vy / 100, p[0], p[1]));
-        context.fill(0, 0, 100, 100, color);
+        context.getMatrices().scale(1 / k, 1 / k);
+        for (int row = Math.round(top); row < Math.round(bottom); row++) {
+            float at = row + 0.5f;
+            float left = Float.MAX_VALUE;
+            float right = -Float.MAX_VALUE;
+            for (int i = 0; i < 8; i += 2) {
+                float x1 = p[i] * k, y1 = p[i + 1] * k;
+                float x2 = p[(i + 2) % 8] * k, y2 = p[(i + 3) % 8] * k;
+                if (y1 <= at == y2 <= at) continue;
+                float x = x1 + (at - y1) / (y2 - y1) * (x2 - x1);
+                left = Math.min(left, x);
+                right = Math.max(right, x);
+            }
+            if (right > left) context.fill(Math.round(left), row, Math.max(Math.round(left) + 1, Math.round(right)), row + 1, color);
+        }
         context.getMatrices().popMatrix();
     }
 }

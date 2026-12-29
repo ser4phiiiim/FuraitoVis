@@ -46,6 +46,8 @@ public final class Info {
             case INVENTORY_HUD -> "Инвентарь и тотемы на экране";
             case SESSION -> "Время игры, убийства и смерти";
             case SOUNDS -> "Звуки меню и переключения модулей";
+            case CUSTOM_FONT -> "Свой шрифт во всей игре";
+            case CUSTOM_MENUS -> "Меню игры в стиле клиента";
             case OPTIMIZER -> "Облака, тени и частицы вниз ради FPS";
             case SMOOTH_F5 -> "Камера плавно отъезжает при F5";
             case SMOOTH_TAB -> "Список игроков плавно выезжает";

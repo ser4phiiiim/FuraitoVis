@@ -17,7 +17,7 @@ public final class Menus {
 
     /** Only the menus of the game itself; inventories, chat and other mods stay as they are. */
     public static boolean restyles(Screen screen) {
-        return screen.getClass().getName().startsWith("net.minecraft.") && !(screen instanceof HandledScreen<?>)
+        return Module.CUSTOM_MENUS.enabled && screen.getClass().getName().startsWith("net.minecraft.") && !(screen instanceof HandledScreen<?>)
                 && !(screen instanceof ChatScreen) && !(screen instanceof DeathScreen);
     }
 
