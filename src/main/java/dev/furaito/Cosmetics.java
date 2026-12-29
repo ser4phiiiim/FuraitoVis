@@ -134,11 +134,10 @@ public final class Cosmetics {
                 float walk = player.limbAnimator.getAnimationProgress(tick);
                 double amount = Math.min(1, player.limbAnimator.getAmplitude(tick));
                 double swing = Math.cos(walk * 0.6662) * 55 * amount;
-                double hit = Math.sin(player.getHandSwingProgress(tick) * Math.PI) * 70;
                 for (int side = -1; side <= 1; side += 2) {
                     // Positive x of the model is the right side of the character.
                     AnimeModel.arm(new Model(buffer, entry, feet.add(0, 1.36 * SCALE - sneak, 0), bodyYaw,
-                            (float) (side * swing * 0.8 - (side > 0 ? hit : 0))), side);
+                            AnimeModel.armPitch(player, tick, side > 0)), side);
                     AnimeModel.leg(new Model(buffer, entry, feet.add(0, 0.75 * SCALE - sneak * 0.7, 0), bodyYaw,
                             (float) (-side * swing)), side);
                 }

@@ -40,7 +40,8 @@ public enum Module {
     GLINT("Enchant Glint", Tab.VISUALS, true,
             new Setting("Стиль", 0, "Аврора", "Цвет клиента", "Радуга", "Огонь", "Лёд", "Звёзды")),
     ANIME_MODEL("Anime Model", Tab.VISUALS, false,
-            new Setting("Персонаж", 0, "Сакура", "Юки", "Неко")),
+            new Setting("Персонаж", 0, "Сакура", "Юки", "Неко", "Горничная", "Кицунэ", "Ведьма", "Демонесса",
+                    "Ангел", "Ниндзя", "Робот", "Панда")),
     DEATH_POINT("Death Point", Tab.WORLD, true),
 
     JUMP_CIRCLES("Jump Circles", Tab.WORLD, true,

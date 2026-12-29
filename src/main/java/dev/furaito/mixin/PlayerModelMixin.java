@@ -18,6 +18,9 @@ public class PlayerModelMixin {
             at = @At("HEAD"), cancellable = true, require = 0)
     private void furaito$anime(LivingEntityRenderState state, MatrixStack matrices, OrderedRenderCommandQueue queue,
                                CameraRenderState camera, CallbackInfo info) {
-        if (state instanceof PlayerEntityRenderState player && AnimeModel.replaces(player.id)) info.cancel();
+        if (state instanceof PlayerEntityRenderState player && AnimeModel.replaces(player.id)) {
+            AnimeModel.items(player, matrices, queue);
+            info.cancel();
+        }
     }
 }

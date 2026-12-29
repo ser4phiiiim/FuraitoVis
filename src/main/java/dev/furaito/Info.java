@@ -14,7 +14,7 @@ public final class Info {
             case SWING -> "Другие анимации удара";
             case GLASS_HANDS -> "Стеклянные руки и предмет в них";
             case GLINT -> "Свой блеск зачарованных вещей";
-            case ANIME_MODEL -> "Аниме-персонаж вместо твоей модели (F5)";
+            case ANIME_MODEL -> "Персонаж вместо твоей модели (F5)";
             case DEATH_POINT -> "Луч на месте последней смерти";
             case HANDS -> "Положение и размер рук";
             case JUMP_CIRCLES -> "Кольца под ногами при прыжке";
