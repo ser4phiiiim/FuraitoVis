@@ -19,6 +19,8 @@ import java.util.concurrent.Executors;
 public final class Discord {
     /** Application ID from discord.com/developers; "opt.discord" in the config overrides it. */
     private static final String APP_ID = "";
+    /** Discord fetches the picture itself, so it is taken from the public repository. */
+    private static final String LOGO = "https://raw.githubusercontent.com/ser4phiiiim/FuraitoVis/main/logo.png";
     private static final long START = System.currentTimeMillis() / 1000;
     private static final ExecutorService WORKER = Executors.newSingleThreadExecutor(r -> {
         Thread thread = new Thread(r, "Neko discord");
@@ -40,6 +42,7 @@ public final class Discord {
         if (!app.matches("[0-9]{15,22}") || ticks++ % 200 != 0) return;
         String where = !Module.DISCORD.enabled ? null : client.world == null ? "В главном меню"
                 : client.getCurrentServerEntry() == null ? "Одиночная игра" : "Сервер: " + client.getCurrentServerEntry().address;
+        if (where != null) where += " | " + client.getSession().getUsername();
         WORKER.execute(() -> update(app, where));
     }
 
@@ -58,7 +61,8 @@ public final class Discord {
             String state = where.replaceAll("[\"\\\\\\p{Cntrl}]", "");
             send(1, "{\"cmd\":\"SET_ACTIVITY\",\"nonce\":\"" + System.nanoTime() + "\",\"args\":{\"pid\":"
                     + ProcessHandle.current().pid() + ",\"activity\":{\"details\":\"Neko Visuals\",\"state\":\"" + state
-                    + "\",\"timestamps\":{\"start\":" + START + "}}}}");
+                    + "\",\"assets\":{\"large_image\":\"" + LOGO + "\",\"large_text\":\"Neko Visuals\"}"
+                    + ",\"timestamps\":{\"start\":" + START + "}}}}");
             sent = where;
         } catch (IOException e) {
             close();

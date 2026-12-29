@@ -5,6 +5,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.network.AbstractClientPlayerEntity;
+import net.minecraft.client.network.PlayerListEntry;
 
 import net.fabricmc.loader.api.FabricLoader;
 
@@ -17,9 +18,11 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -35,7 +38,7 @@ public final class Cloud {
     private static final long ONLINE = 3 * 60_000;
 
     /** What another player with the client is wearing. */
-    public record Look(int[] items, int[] colors, int glasses, int model, long fetched, long seen) {}
+    public record Look(int[] items, int[] colors, int[] heights, int model, long fetched, long seen) {}
     public record Friend(String uid, String nick, String status, String server, boolean online) {}
     public record Request(String uid, String nick) {}
     public record Shared(String id, String name, String author, String data, boolean mine) {}
@@ -48,6 +51,8 @@ public final class Cloud {
     private static final HttpClient HTTP = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(8)).build();
     private static final Path TOKEN = FabricLoader.getInstance().getConfigDir().resolve("neko.cloud");
     private static final Map<String, Look> LOOKS = new ConcurrentHashMap<>();
+    /** When each nick was last asked about, also the ones without the client. */
+    private static final Map<String, Long> ASKED = new ConcurrentHashMap<>();
 
     public static volatile List<Friend> friends = List.of();
     public static volatile List<Request> requests = List.of();
@@ -64,7 +69,7 @@ public final class Cloud {
     private static String published;
 
     public static boolean enabled() {
-        return Ui.option("cloud", 0, 2) == 1;
+        return Ui.option("cloud", 1, 2) == 1;
     }
 
     public static boolean sharesServer() {
@@ -78,6 +83,7 @@ public final class Cloud {
             ticks = 0;
         } else {
             LOOKS.clear();
+            ASKED.clear();
             friends = List.of();
             requests = List.of();
             run(() -> {
@@ -195,18 +201,32 @@ public final class Cloud {
         if (!enabled()) return;
         int now = ticks++;
         if (now % (20 * 45) == 0) publish(client);
-        if (now % 100 == 20 && client.world != null) {
-            int asked = 0;
+        if (now % 100 == 20 && client.world != null && client.getNetworkHandler() != null) {
+            // Players around go first, then the rest of the tab list, a few at a time.
+            Set<String> nicks = new LinkedHashSet<>();
             for (AbstractClientPlayerEntity player : client.world.getPlayers()) {
-                if (player == client.player || asked >= 8) continue;
-                String nick = player.getName().getString();
+                if (player != client.player) nicks.add(player.getName().getString());
+            }
+            for (PlayerListEntry entry : client.getNetworkHandler().getPlayerList()) {
+                nicks.add(entry.getProfile().name());
+            }
+            nicks.remove(client.getSession().getUsername());
+            int asked = 0;
+            for (String nick : nicks) {
+                if (asked >= 10) break;
                 if (!validNick(nick)) continue;
-                Look known = LOOKS.get(key(nick));
-                if (known != null && System.currentTimeMillis() - known.fetched < 45_000) continue;
+                Long last = ASKED.get(key(nick));
+                if (last != null && System.currentTimeMillis() - last < 60_000) continue;
+                ASKED.put(key(nick), System.currentTimeMillis());
                 asked++;
                 run(() -> fetchLook(key(nick)));
             }
         }
+    }
+
+    /** True for this player and for everyone seen online with the client. */
+    public static boolean uses(String nick) {
+        return enabled() && (nick.equals(MinecraftClient.getInstance().getSession().getUsername()) || look(nick) != null);
     }
 
     private static void publish(MinecraftClient client) {
@@ -247,7 +267,10 @@ public final class Cloud {
             out.append(c.selected()).append(':').append(Cosmetics.color(color) & 0xFFFFFF).append(',');
         }
         if (Module.ANIME_MODEL.enabled) out.append('m').append(Module.ANIME_MODEL.setting(0)).append(',');
-        return out.append(Cosmetics.glassesHeight()).toString();
+        out.append('h');
+        for (Cosmetics.Category c : Cosmetics.Category.values()) out.append(Cosmetics.height(c)).append(';');
+        // Older versions read the last number as the height of the glasses.
+        return out.append(',').append(Cosmetics.height(Cosmetics.Category.GLASSES)).toString();
     }
 
     private static void fetchLook(String nick) throws Exception {
@@ -256,7 +279,7 @@ public final class Cloud {
         int[] items = new int[all.length];
         int[] colors = new int[all.length];
         String[] parts = string(o, "cos", 200).split(",");
-        int glasses = 0;
+        int[] heights = new int[all.length];
         try {
             for (int i = 0; i < all.length && i + 1 < parts.length; i++) {
                 String[] pair = parts[i].split(":");
@@ -264,7 +287,13 @@ public final class Cloud {
                 items[i] = item > 0 && item <= all[i].items.length ? item : 0;
                 colors[i] = 0xFF000000 | Integer.parseInt(pair[1]);
             }
-            glasses = Math.max(-4, Math.min(4, Integer.parseInt(parts[parts.length - 1])));
+            for (String part : parts) {
+                if (!part.startsWith("h")) continue;
+                String[] values = part.substring(1).split(";");
+                for (int i = 0; i < all.length && i < values.length; i++) {
+                    heights[i] = Cosmetics.limit(all[i], Integer.parseInt(values[i]));
+                }
+            }
         } catch (NumberFormatException | ArrayIndexOutOfBoundsException e) {
             items = new int[all.length];
         }
@@ -272,7 +301,7 @@ public final class Cloud {
         for (String part : parts) {
             if (part.matches("m[0-9]{1,2}")) model = Integer.parseInt(part.substring(1));
         }
-        LOOKS.put(nick, new Look(items, colors, glasses, model, System.currentTimeMillis(), number(o, "seen")));
+        LOOKS.put(nick, new Look(items, colors, heights, model, System.currentTimeMillis(), number(o, "seen")));
     }
 
     /** Cosmetics of another player, or null when there are none to show. */

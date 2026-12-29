@@ -52,7 +52,7 @@ final class Island {
         if (main > 0.03f) {
             int x = e.x + 9;
             int y = e.y + (h - 20) / 2;
-            Ui.icon(context, "plane", x, y + 5, 10, Ui.fade(Ui.accent(), main));
+            Ui.icon(context, "cat", x, y + 5, 10, Ui.fade(Ui.accent(), main));
             x += 19;
             for (int i = 0; i < parts.size(); i++) {
                 if (i > 0) context.fill(x - 7, y + 6, x - 6, y + 14, Ui.fade(0x50FFFFFF, main));

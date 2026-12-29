@@ -244,7 +244,7 @@ public class ClickGui extends Screen {
 
     private void header(DrawContext context, int x, int y) {
         Ui.panel(context, x + 5, y + 5, SIDE - 10, H - 10, 10, Ui.window());
-        Ui.icon(context, "plane", x + 15, y + 13, 14, Ui.accent());
+        Ui.icon(context, "cat", x + 15, y + 13, 14, Ui.accent());
         Ui.text(context, "Neko", x + 34, y + 16, Ui.text());
 
         Ui.text(context, "Разделы", x + 14, y + 30, Ui.dim());
@@ -269,7 +269,7 @@ public class ClickGui extends Screen {
         row(context, x, y + 251, "Поиск", "search", !search.isEmpty(), "", button -> open(ALL));
 
         String title = !search.isEmpty() ? "Поиск" : page == PROFILE ? "Профиль" : page == LOOK ? "Вид меню" : page == ALL ? "Все" : tab.title;
-        String icon = !search.isEmpty() ? "search" : page == PROFILE ? "plane" : page == LOOK ? "sliders"
+        String icon = !search.isEmpty() ? "search" : page == PROFILE ? "cat" : page == LOOK ? "sliders"
                 : page == ALL ? "grid" : TAB_ICONS[tab.ordinal()];
         Ui.panel(context, x + SIDE + 8, y + 10, 21, 21, 7, Ui.window());
         Ui.icon(context, icon, x + SIDE + 13, y + 15, 11, Ui.text());
@@ -313,7 +313,7 @@ public class ClickGui extends Screen {
         }
         Ui.round(context, x, y, size, size, size / 4f, Ui.accent());
         if (kind == 2) {
-            Ui.icon(context, "plane", x + size / 6, y + size / 6, size - size / 3, Ui.onAccent());
+            Ui.icon(context, "cat", x + size / 6, y + size / 6, size - size / 3, Ui.onAccent());
         } else {
             String letter = profileName().substring(0, 1).toUpperCase(Locale.ROOT);
             Ui.centered(context, letter, x + size / 2, y + size / 2 - 4, Ui.onAccent());
