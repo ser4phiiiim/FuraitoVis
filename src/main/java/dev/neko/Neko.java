@@ -53,6 +53,7 @@ public class Neko implements ClientModInitializer {
         migrate();
         Config.load();
         ScreenFx.register();
+        ChatEdit.register();
         Binds.register();
 
         KeyBinding menu = KeyBindingHelper.registerKeyBinding(new KeyBinding(

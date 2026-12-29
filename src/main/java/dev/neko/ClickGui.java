@@ -593,15 +593,15 @@ public class ClickGui extends Screen {
         }
         int bottom = 25 + (category.items.length / 5 + 1) * 58;
 
-        if (category == Cosmetics.Category.GLASSES) {
+        if (!swords) {
             int hy = y + bottom + 2;
-            Ui.text(context, "Высота очков: " + Cosmetics.glassesHeight(), x + 12, hy + 5, Ui.text());
+            Ui.text(context, "Высота: " + Cosmetics.height(category), x + 12, hy + 5, Ui.text());
             for (int i = 0; i < 2; i++) {
                 int direction = i == 0 ? -1 : 1;
                 int bx = x + 128 + i * 24;
                 Ui.round(context, bx, hy, 20, 19, 7, hover(bx, hy, 20, 19) ? Ui.cardHover() : Ui.card());
                 Ui.centered(context, i == 0 ? "-" : "+", bx + 10, hy + 5, Ui.text());
-                contentHit(bx, hy, 20, 19, button -> Cosmetics.moveGlasses(direction));
+                contentHit(bx, hy, 20, 19, button -> Cosmetics.move(category, direction));
             }
             bottom += 23;
         }

@@ -2,7 +2,7 @@ plugins {
     id 'fabric-loom' version '1.14-SNAPSHOT'
 }
 
-version = '2.2.3'
+version = '2.2.1-hotfix'
 group = 'dev.neko'
 
 dependencies {

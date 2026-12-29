@@ -80,14 +80,25 @@ public final class Cosmetics {
         }
     }
 
-    /** Height of the glasses in steps, from -4 to 4. */
-    public static int glassesHeight() {
-        return number("cos.height", 4, 9) - 4;
+    /** Height of a cosmetic in steps; the glasses go from the chin to the top of the head. */
+    public static int height(Category c) {
+        String saved = Config.extra.getProperty("cos." + c.name() + ".y");
+        // Versions before 2.2.1 had a height for the glasses only.
+        if (saved == null) return c == Category.GLASSES ? number("cos.height", 4, 9) - 4 : 0;
+        try {
+            return limit(c, Integer.parseInt(saved));
+        } catch (NumberFormatException e) {
+            return 0;
+        }
     }
 
-    public static void moveGlasses(int direction) {
-        int height = Math.max(-4, Math.min(4, glassesHeight() + direction));
-        Config.extra.setProperty("cos.height", String.valueOf(height + 4));
+    public static int limit(Category c, int height) {
+        int most = c == Category.GLASSES ? 12 : 10;
+        return Math.max(-most, Math.min(most, height));
+    }
+
+    public static void move(Category c, int direction) {
+        Config.extra.setProperty("cos." + c.name() + ".y", String.valueOf(limit(c, height(c) + direction)));
     }
 
     public static int color(int option) {
@@ -100,8 +111,8 @@ public final class Cosmetics {
         };
     }
 
-    /** Set while another player's glasses are built; null means our own height. */
-    private static Integer otherGlasses;
+    /** Set while another player's cosmetics are built; null means our own heights. */
+    private static int[] otherHeights;
 
     public static void render(WorldRenderContext context) {
         MinecraftClient client = MinecraftClient.getInstance();
@@ -146,7 +157,7 @@ public final class Cosmetics {
                             (float) (-side * swing)), side);
                 }
             }
-            otherGlasses = own ? null : look.glasses();
+            otherHeights = own ? null : look.heights();
             for (Category category : Category.values()) {
                 int item = own ? category.selected() : look.items()[category.ordinal()];
                 if (item > 0 && category != Category.SWORD) {
@@ -154,11 +165,14 @@ public final class Cosmetics {
                             own ? color(category.colorOption()) : look.colors()[category.ordinal()]);
                 }
             }
-            otherGlasses = null;
+            otherHeights = null;
         }
     }
 
-    public static void build(Category category, int item, Boxes m, int color) {
+    public static void build(Category category, int item, Boxes boxes, int color) {
+        int steps = otherHeights != null ? otherHeights[category.ordinal()] : height(category);
+        double up = steps * (category == Category.GLASSES ? 0.025 : 0.03);
+        Boxes m = (x1, y1, z1, x2, y2, z2, c) -> boxes.box(x1, y1 + up, z1, x2, y2 + up, z2, c);
         switch (category) {
             case HAT -> hat(m, item, color);
             case GLASSES -> glasses(m, item, color);
@@ -280,8 +294,8 @@ public final class Cosmetics {
     }
 
     private static void glasses(Boxes m, int item, int color) {
-        // Middle of the eyes, moved by the height buttons.
-        double y = 0.225 + (otherGlasses != null ? otherGlasses : glassesHeight()) * 0.02;
+        // Middle of the eyes; build() moves it by the chosen height.
+        double y = 0.225;
         if (item == 3) {
             m.box(-0.27, y - 0.045, 0.285, 0.27, y + 0.055, 0.3, color);
             m.box(-0.25, y - 0.005, 0.3, 0.25, y + 0.015, 0.305, WHITE);
@@ -314,6 +328,7 @@ public final class Cosmetics {
             double x = side * 0.12;
             if (item == 1) {
                 m.box(x - 0.09, y - 0.055, 0.285, x + 0.09, y + 0.055, 0.3, color);
+                m.box(x - 0.065, y + 0.015, 0.3, x - 0.02, y + 0.035, 0.302, WHITE);
             } else {
                 m.box(x - 0.09, y + 0.04, 0.285, x + 0.09, y + 0.06, 0.3, color);
                 m.box(x - 0.09, y - 0.06, 0.285, x + 0.09, y - 0.04, 0.3, color);
@@ -521,7 +536,13 @@ public final class Cosmetics {
 
         private void face(double[][] p, int a, int b, int c, int d, int color, double shade) {
             int argb = 0xFF000000 | fade(color, shade);
-            for (int i : new int[]{a, b, c, d}) vertex(p[i], argb);
+            double low = Math.min(p[a][1], Math.min(p[b][1], p[c][1]));
+            double high = Math.max(p[a][1], Math.max(p[b][1], p[c][1]));
+            for (int i : new int[]{a, b, c, d}) {
+                // The sides get darker towards the bottom, which gives the shape some volume.
+                boolean bottom = high > low && p[i][1] == low;
+                vertex(p[i], bottom ? 0xFF000000 | fade(argb, 0.82) : argb);
+            }
         }
 
         private void vertex(double[] local, int color) {

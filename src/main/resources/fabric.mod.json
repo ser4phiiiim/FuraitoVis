@@ -4,7 +4,7 @@
   "breaks": {
     "furaito": "*"
   },
-  "version": "2.2.3",
+  "version": "2.2.1-hotfix",
   "name": "Neko Visuals",
   "description": "Visual client: crosshair, effects and HUD.",
   "environment": "client",

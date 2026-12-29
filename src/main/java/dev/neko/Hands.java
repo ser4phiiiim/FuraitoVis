@@ -11,9 +11,28 @@ import net.minecraft.util.math.RotationAxis;
 
 /** Position of the first person hands and the custom swing animations. */
 public final class Hands {
+    /** Where the player dragged this hand to, in blocks. */
+    static double[] offset(boolean right) {
+        String[] parts = Config.extra.getProperty("opt.hand." + (right ? "right" : "left"), "0;0").split(";");
+        try {
+            return new double[]{Double.parseDouble(parts[0]), Double.parseDouble(parts[1])};
+        } catch (NumberFormatException | ArrayIndexOutOfBoundsException e) {
+            return new double[2];
+        }
+    }
+
+    static void setOffset(boolean right, double x, double y) {
+        x = Math.max(-0.7, Math.min(0.7, x));
+        y = Math.max(-0.5, Math.min(0.5, y));
+        Config.extra.setProperty("opt.hand." + (right ? "right" : "left"), x + ";" + y);
+    }
+
     /** Moves the matrices and returns the swing progress that the vanilla renderer should use. */
     public static float apply(MatrixStack matrices, AbstractClientPlayerEntity player, Hand hand, float swing, ItemStack item) {
         float side = (hand == Hand.MAIN_HAND) == (player.getMainArm() == Arm.RIGHT) ? 1 : -1;
+
+        double[] moved = offset(side > 0);
+        matrices.translate(moved[0], moved[1], 0);
 
         float scale = 1;
         int which = Module.HANDS.setting(0);
