@@ -31,7 +31,7 @@ public final class Effects {
     record Ring(Vec3d center, long start) {}
 
     private static DustParticleEffect dust() {
-        return new DustParticleEffect(Config.COLORS[Config.color], 1.0f);
+        return new DustParticleEffect(Config.rgb(), 1.0f);
     }
 
     /** The entity under the crosshair, or the one hit during the last 3 seconds. */

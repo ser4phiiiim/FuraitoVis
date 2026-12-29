@@ -32,7 +32,8 @@ public final class Hud {
     public enum Element {
         WATERMARK(Module.WATERMARK), COORDS(Module.COORDS), SPEED(Module.SPEED), CLOCK(Module.CLOCK), CPS(Module.CPS),
         KEYSTROKES(Module.KEYSTROKES), TARGET(Module.TARGET), EFFECTS(Module.EFFECTS), BINDS(Module.BIND_LIST),
-        ARMOR(Module.ARMOR), COOLDOWNS(Module.COOLDOWNS), NOTIFICATIONS(Module.NOTIFICATIONS);
+        ARMOR(Module.ARMOR), COOLDOWNS(Module.COOLDOWNS), NOTIFICATIONS(Module.NOTIFICATIONS),
+        MINIMAP(Module.MINIMAP);
 
         public final Module module;
         /** Where it was drawn last time; the editor uses this to pick it up. */
@@ -161,8 +162,9 @@ public final class Hud {
         if (Module.EFFECTS.enabled) effects(context, client, editing);
         if (Module.BIND_LIST.enabled) binds(context, editing);
         if (Module.ARMOR.enabled) armor(context, client, editing);
-        if (Module.COOLDOWNS.enabled) cooldowns(context, client, editing);
+        if (Module.COOLDOWNS.enabled) cooldowns(context, editing);
         if (Module.NOTIFICATIONS.enabled) Notify.draw(context, editing);
+        if (Module.MINIMAP.enabled) minimap(context, client);
     }
 
     private static void info(DrawContext context, Element e, String name, String value) {
@@ -206,33 +208,36 @@ public final class Hud {
         Ui.text(context, value, e.x + 26, e.y + 5, Ui.text());
     }
 
-    private static void cooldowns(DrawContext context, MinecraftClient client, boolean editing) {
-        Map<Item, Float> cooling = new LinkedHashMap<>();
-        for (int i = 0; i < client.player.getInventory().size(); i++) {
-            ItemStack stack = client.player.getInventory().getStack(i);
-            if (stack.isEmpty() || cooling.containsKey(stack.getItem())) continue;
-            float left = client.player.getItemCooldownManager().getCooldownProgress(stack, 0);
-            if (left > 0) cooling.put(stack.getItem(), left);
-        }
-        if (cooling.isEmpty() && !editing) return;
+    private static void cooldowns(DrawContext context, boolean editing) {
+        List<Cooldowns.Entry> list = Cooldowns.list();
+        if (list.isEmpty() && !editing) return;
+        int w = 136;
+        for (Cooldowns.Entry c : list) w = Math.max(w, Math.min(200, Ui.width(c.name()) + 64));
         Element e = Element.COOLDOWNS;
-        int h = 27 + Math.max(1, cooling.size()) * 15;
-        place(e, context, 136, h, context.getScaledWindowWidth() - 142, context.getScaledWindowHeight() / 2 + 20);
+        place(e, context, w, 27 + Math.max(1, list.size()) * 15, context.getScaledWindowWidth() - w - 6,
+                context.getScaledWindowHeight() / 2 + 20);
         panel(context, e, "hourglass", "Cooldowns");
+        if (list.isEmpty()) Ui.text(context, "Пока пусто", e.x + 8, e.y + 27, Ui.dim());
         int y = e.y + 24;
-        if (cooling.isEmpty()) Ui.text(context, "Ender Pearl   60%", e.x + 8, y + 3, Ui.dim());
-        for (Map.Entry<Item, Float> entry : cooling.entrySet()) {
-            ItemStack stack = new ItemStack(entry.getKey());
+        for (Cooldowns.Entry c : list) {
             context.getMatrices().pushMatrix();
             context.getMatrices().translate(e.x + 7, y + 1);
             context.getMatrices().scale(0.75f, 0.75f);
-            context.drawItem(stack, 0, 0);
+            context.drawItem(c.stack(), 0, 0);
             context.getMatrices().popMatrix();
-            String time = Math.round(entry.getValue() * 100) + "%";
-            Ui.text(context, Page.cut(stack.getName().getString(), 106 - Ui.width(time)), e.x + 22, y + 3, Ui.text());
-            Ui.text(context, time, e.x + 129 - Ui.width(time), y + 3, Ui.accent());
+            String time = c.time();
+            Ui.text(context, Page.cut(c.name(), w - 34 - Ui.width(time)), e.x + 22, y + 3, Ui.text());
+            Ui.text(context, time, e.x + w - 7 - Ui.width(time), y + 3, Ui.accent());
             y += 15;
         }
+    }
+
+    private static void minimap(DrawContext context, MinecraftClient client) {
+        int size = 72 + Module.MINIMAP.setting(1) * 18;
+        Element e = Element.MINIMAP;
+        place(e, context, size, size, context.getScaledWindowWidth() - size - 6, 6);
+        Ui.glass(context, e.x, e.y, size, size, 8, back());
+        Minimap.draw(context, client, e.x + 3, e.y + 3, size - 6);
     }
 
     private static void keystrokes(DrawContext context, MinecraftClient client) {

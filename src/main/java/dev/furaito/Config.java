@@ -10,15 +10,34 @@ import java.nio.file.Path;
 import java.util.Properties;
 
 public final class Config {
-    public static final int[] COLORS = {0x6FE3C4, 0xFFB08A, 0x8AB4FF, 0xFF7FB0, 0xFFE36E, 0xFF5C66, 0xA77BFF, 0xF4F7FB};
+    public static final int[] COLORS = {0xF4F7FB, 0x6FE3C4, 0xFFB08A, 0x8AB4FF, 0xFF7FB0, 0xFFE36E, 0xFF5C66, 0xA77BFF};
     public static int color = 0;
     /** Values that are not modules, kept in the same file. */
     public static final Properties extra = new Properties();
 
     private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("furaito.properties");
 
+    /** The number after the ready colors means the player's own one. */
+    public static final int OWN = COLORS.length;
+
+    public static int rgb() {
+        if (color != OWN) return COLORS[color];
+        try {
+            return Integer.parseInt(extra.getProperty("opt.hex", "FFFFFF"), 16) & 0xFFFFFF;
+        } catch (NumberFormatException e) {
+            return 0xFFFFFF;
+        }
+    }
+
     public static int accent() {
-        return 0xFF000000 | COLORS[color];
+        return 0xFF000000 | rgb();
+    }
+
+    /** Versions before 2.0 had mint first; an untouched mint becomes the new white. */
+    private static int saved(Properties p) {
+        if (p.getProperty("accent") != null) return Math.floorMod(Integer.parseInt(p.getProperty("accent")), OWN + 1);
+        int old = Math.floorMod(Integer.parseInt(p.getProperty("color", "0")), OWN);
+        return old == 0 || old == 7 ? 0 : old + 1;
     }
 
     public static void load() {
@@ -39,7 +58,7 @@ public final class Config {
                 }
             }
             migrate(p);
-            color = Math.floorMod(Integer.parseInt(p.getProperty("color", "0")), COLORS.length);
+            color = saved(p);
         } catch (IOException | NumberFormatException e) {
             System.err.println("[Furaito] config not loaded: " + e.getMessage());
         }
@@ -63,7 +82,7 @@ public final class Config {
 
     /** Module settings, color and cosmetics as text, for sharing. Names, keys and binds stay at home. */
     public static String export() {
-        StringBuilder out = new StringBuilder("color=" + color + "\n");
+        StringBuilder out = new StringBuilder("color=" + Math.min(color, OWN - 1) + "\n");
         for (Module m : Module.values()) {
             out.append(m.name()).append('=').append(m.enabled).append('\n');
             for (int i = 0; i < m.settings.length; i++) out.append(m.name()).append('.').append(i).append('=').append(m.settings[i].index).append('\n');
@@ -86,7 +105,7 @@ public final class Config {
                 continue;
             }
             try {
-                if (name.equals("color")) color = Math.floorMod(Integer.parseInt(value), COLORS.length);
+                if (name.equals("color")) color = Math.floorMod(Integer.parseInt(value), OWN);
                 for (Module m : Module.values()) {
                     if (name.equals(m.name())) m.enabled = Boolean.parseBoolean(value);
                     for (int i = 0; i < m.settings.length; i++) {
@@ -109,7 +128,7 @@ public final class Config {
             p.setProperty(m.name() + ".key", String.valueOf(m.key));
             for (int i = 0; i < m.settings.length; i++) p.setProperty(m.name() + "." + i, String.valueOf(m.settings[i].index));
         }
-        p.setProperty("color", String.valueOf(color));
+        p.setProperty("accent", String.valueOf(color));
         try (Writer w = Files.newBufferedWriter(FILE)) {
             p.store(w, "Furaito Visuals");
         } catch (IOException e) {

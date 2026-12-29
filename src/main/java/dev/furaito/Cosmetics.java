@@ -93,7 +93,7 @@ public final class Cosmetics {
             case 2 -> WHITE;
             case 3 -> RED;
             case 4 -> GOLD;
-            default -> Config.COLORS[Config.color];
+            default -> Config.rgb();
         };
     }
 

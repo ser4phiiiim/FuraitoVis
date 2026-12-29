@@ -16,11 +16,12 @@ public final class Ui {
     private static final Style FONT = Style.EMPTY.withFont(new StyleSpriteSource.Font(Identifier.of("furaito", "ui")));
 
     public static final String[] THEMES = {"Тёмная", "Светлая", "Чёрная", "Синяя", "Стекло"};
-    private static final int[] WINDOW = {0x101419, 0xF2F5F9, 0x050608, 0x101A2E, 0x09090B};
-    private static final int[] CARD = {0x171D25, 0xE6EBF2, 0x0F1116, 0x182640, 0xFFFFFF};
-    private static final int[] HOVER = {0x202835, 0xDAE1EB, 0x1A1E26, 0x223456, 0xFFFFFF};
-    private static final int[] OFF = {0x2C3643, 0xC3CCD9, 0x262B34, 0x30436A, 0xFFFFFF};
-    private static final int[] DIM = {0x8494AA, 0x66758A, 0x7A828F, 0x8FA3C4, 0x9A9AA2};
+    private static final int[] WINDOW = {0x0A0A0B, 0xF4F5F7, 0x000000, 0x0C1424, 0x09090B};
+    private static final int[] CARD = {0x111113, 0xEAEBEE, 0x070708, 0x121D33, 0xFFFFFF};
+    private static final int[] HOVER = {0x1B1B1E, 0xDEE0E5, 0x111113, 0x1B2A48, 0xFFFFFF};
+    private static final int[] OFF = {0x2A2A2E, 0xC5C8CF, 0x222226, 0x30436A, 0xFFFFFF};
+    private static final int[] DIM = {0x8B8B93, 0x696C75, 0x8B8B93, 0x8FA3C4, 0x9A9AA2};
+    private static final int[] LINE = {0x222225, 0xD9DBE0, 0x1C1C1F, 0x22304D, 0xFFFFFF};
 
     /** A number from the look settings, kept in the config. */
     public static int option(String name, int fallback, int size) {
@@ -37,7 +38,7 @@ public final class Ui {
 
     public static int theme() {
         // Versions before 1.1 only remembered whether the theme is light.
-        return option("theme", Boolean.parseBoolean(Config.extra.getProperty("opt.light", "false")) ? 1 : GLASS, THEMES.length);
+        return option("theme", Boolean.parseBoolean(Config.extra.getProperty("opt.light", "false")) ? 1 : 0, THEMES.length);
     }
 
     private static final int GLASS = 4;
@@ -64,6 +65,18 @@ public final class Ui {
     public static int dim() { return 0xFF000000 | DIM[theme()]; }
 
     public static int off() { return (glass() ? 0x38000000 : 0xFF000000) | OFF[theme()]; }
+
+    public static int line() { return (glass() ? 0x30000000 : 0xFF000000) | LINE[theme()]; }
+
+    /** The card of the menu and the HUD: a hairline border, or glass on the glass theme. */
+    public static void panel(DrawContext context, float x, float y, float w, float h, float radius, int fill) {
+        if (glass()) {
+            glass(context, x, y, w, h, radius, fill);
+            return;
+        }
+        round(context, x, y, w, h, radius, fade(line(), (fill >>> 24) / 255f));
+        round(context, x + 0.75f, y + 0.75f, w - 1.5f, h - 1.5f, radius - 0.75f, fill);
+    }
 
     /** A picture from our textures, painted in one color. */
     public static void icon(DrawContext context, String name, int x, int y, int size, int color) {

@@ -58,7 +58,7 @@ public final class Sparks {
                 case 3 -> add(at, drift, life, 0xFFFFFF, 0.09f, STAR);
                 case 4 -> add(at, drift.add(0, 0.25, 0), life, 0xFF5C85, 0.09f, HEART);
                 case 5 -> add(at, new Vec3d(spread(0.2), 0.5, spread(0.2)), life, 0x9FD8FF, 0.07f, BUBBLE);
-                case 6 -> add(at, drift, life, Config.COLORS[Config.color], 0.06f, DIAMOND);
+                case 6 -> add(at, drift, life, Config.rgb(), 0.06f, DIAMOND);
                 default -> add(at, drift, life, 0xD8FF6A, 0.055f, DIAMOND);
             }
         }
@@ -82,13 +82,13 @@ public final class Sparks {
     public static void trail(Vec3d feet) {
         for (int i = 0; i < 3; i++) {
             add(feet.add(spread(0.4), 0.1 + RANDOM.nextDouble() * 0.9, spread(0.4)), new Vec3d(0, 0.15, 0),
-                    500 + RANDOM.nextInt(400), Config.COLORS[Config.color], 0.06f, STAR);
+                    500 + RANDOM.nextInt(400), Config.rgb(), 0.06f, STAR);
         }
     }
 
     /** Effect at the place where a target has died. */
     public static void kill(Vec3d feet, int kind) {
-        int color = Config.COLORS[Config.color];
+        int color = Config.rgb();
         switch (kind) {
             case 1 -> {
                 // Lightning: a jagged column of bright points.

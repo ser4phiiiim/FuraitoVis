@@ -52,6 +52,7 @@ public enum Module {
     ATMOSPHERE("Atmosphere", Tab.WORLD, false,
             new Setting("Вид", 0, "Светлячки", "Лепестки", "Пепел", "Звёзды", "Сердца", "Пузыри", "Цвет клиента"),
             new Setting("Количество", 1, "Мало", "Средне", "Много")),
+            new Setting("Погода", 0, "Нет", "Дождь", "Снег"),
     SKY("Sky Color", Tab.WORLD, false,
             new Setting("Цвет", 2, "Клиента", "Розовый", "Фиолетовый", "Закат", "Ночной", "Мятный")),
     FOG("Fog", Tab.WORLD, false,
@@ -80,7 +81,13 @@ public enum Module {
     ARMOR("Armor", Tab.HUD, true),
     BIND_LIST("Keybinds", Tab.HUD, true),
     COOLDOWNS("Cooldowns", Tab.HUD, true),
-    NOTIFICATIONS("Notifications", Tab.HUD, true),
+    NOTIFICATIONS("Notifications", Tab.HUD, true,
+            new Setting("Эффекты", 1, "Нет", "Да"),
+            new Setting("Откаты", 1, "Нет", "Да"),
+            new Setting("Броня", 1, "Нет", "Да")),
+    MINIMAP("Minimap", Tab.HUD, true,
+            new Setting("Местность", 1, "Нет", "Да"),
+            new Setting("Размер", 1, "Мелкая", "Средняя", "Крупная")),
 
     ZOOM("Zoom (key C)", Tab.UTILS, true),
     AUTO_SPRINT("Auto Sprint", Tab.UTILS, false),
@@ -122,7 +129,7 @@ public enum Module {
             case 3 -> 0xF28B50;
             case 4 -> 0x0B1030;
             case 5 -> 0x8FE8CF;
-            default -> Config.COLORS[Config.color];
+            default -> Config.rgb();
         };
     }
 
