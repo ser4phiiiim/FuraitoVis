@@ -1,4 +1,4 @@
-# Furaito Visuals: client interface
+# Neko Visuals: client interface
 
 Source of the look: the owner's reference screenshots (a graphite click GUI in columns, dark HUD cards
 with an icon header). The owner's words come before any default.

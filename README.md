@@ -1,6 +1,6 @@
-# Furaito Visuals (Fabric, Minecraft 1.21.11)
+# Neko Visuals (Fabric, Minecraft 1.21.11)
 
-Меню открывается правым Shift или командой `/furaito` в чате.
+Меню открывается правым Shift или командой `/neko` в чате.
 
 ## Сборка на компьютере
 Нужны JDK 21 и Gradle 9.2.1: `gradle build`. Jar появится в `build/libs`.

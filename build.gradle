@@ -2,8 +2,8 @@ plugins {
     id 'fabric-loom' version '1.14-SNAPSHOT'
 }
 
-version = '2.2.1'
-group = 'dev.furaito'
+version = '2.2.2'
+group = 'dev.neko'
 
 dependencies {
     minecraft 'com.mojang:minecraft:1.21.11'

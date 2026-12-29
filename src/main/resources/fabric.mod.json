@@ -1,16 +1,19 @@
 {
   "schemaVersion": 1,
-  "id": "furaito",
-  "version": "2.2.1",
+  "id": "neko",
+  "breaks": {
+    "furaito": "*"
+  },
+  "version": "2.2.2",
   "name": "Neko Visuals",
   "description": "Visual client: crosshair, effects and HUD.",
   "environment": "client",
   "mixins": [
-    "furaito.mixins.json"
+    "neko.mixins.json"
   ],
   "entrypoints": {
     "client": [
-      "dev.furaito.Neko"
+      "dev.neko.Neko"
     ]
   },
   "depends": {
@@ -19,5 +22,5 @@
     "java": ">=21",
     "fabric-api": "*"
   },
-  "icon": "assets/furaito/icon.png"
+  "icon": "assets/neko/icon.png"
 }
