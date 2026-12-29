@@ -31,7 +31,7 @@ public final class Info {
             case FOG -> "Цвет и густота тумана";
             case WATERMARK -> "Плашка сверху: инфо и музыка по очереди";
             case COOLDOWNS -> "Секунды до отката предметов";
-            case MINIMAP -> "Местность и существа в 16 блоках";
+            case MINIMAP -> "Местность и существа вокруг, имена по Tab";
             case NOTIFICATIONS -> "Сообщения о включении модулей";
             case KEYSTROKES -> "Показывает нажатые клавиши";
             case TARGET -> "Имя и здоровье цели";
