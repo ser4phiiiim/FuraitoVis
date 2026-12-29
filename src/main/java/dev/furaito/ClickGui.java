@@ -424,6 +424,9 @@ public class ClickGui extends Screen {
                     Config.color = Config.OWN;
                 });
 
+        option(context, x, y + 260, "Фон главного меню", Backgrounds.selected().title,
+                button -> client.setScreen(new BackgroundScreen(this)));
+
         cycle(context, x, y + 52, "Прозрачность окна", "alpha", "Почти нет", "Средняя", "Сильная");
         cycle(context, x, y + 78, "Углы", "corners", "Скруглённые", "Острые", "Круглые");
         cycle(context, x, y + 104, "Размер меню", "size", "Обычный", "Маленький", "Большой");
@@ -431,7 +434,7 @@ public class ClickGui extends Screen {
         cycle(context, x, y + 156, "Размытие за меню", "blur", "Да", "Нет");
         cycle(context, x, y + 182, "Анимации", "animations", "Да", "Нет");
         cycle(context, x, y + 208, "Своё главное меню", "mainmenu", "Да", "Нет");
-        return 260;
+        return 286;
     }
 
     private List<Module> visible() {
