@@ -165,9 +165,4 @@ public class SocialScreen extends Page {
         context.disableScissor();
         maxScroll = Math.max(0, y + scroll - (H - 17));
     }
-
-    @Override
-    public void close() {
-        client.setScreen(parent);
-    }
 }
