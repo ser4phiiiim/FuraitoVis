@@ -3,27 +3,14 @@ package dev.furaito;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.ChatScreen;
-import net.minecraft.client.gui.screen.TitleScreen;
-import net.minecraft.client.gui.widget.ButtonWidget;
-import net.minecraft.text.Text;
 import net.minecraft.client.gui.screen.multiplayer.ConnectScreen;
 import net.minecraft.client.gui.screen.world.LevelLoadingScreen;
 import net.minecraft.client.gui.screen.ingame.HandledScreen;
 
 /** Animations on top of the game's own menus: a fade when they open and a spinner while connecting. */
-public final class Screens {
+public final class ScreenFx {
     public static void register() {
         ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> {
-            // The way back from the ordinary menu.
-            if (screen instanceof TitleScreen) {
-                net.fabricmc.fabric.api.client.screen.v1.Screens.getButtons(screen).add(ButtonWidget.builder(
-                        Text.literal("Меню Furaito"), button -> {
-                            MainMenu.vanilla = false;
-                            Ui.setOption("mainmenu", 0);
-                            Config.save();
-                            client.setScreen(new MainMenu());
-                        }).dimensions(6, 6, 100, 20).build());
-            }
             if (screen instanceof Page || screen instanceof ClickGui || screen instanceof HudEditor
                     || screen instanceof ChatScreen || screen instanceof HandledScreen<?>) return;
             long opened = System.currentTimeMillis();
