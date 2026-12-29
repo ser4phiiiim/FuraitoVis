@@ -3,8 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Furaito Visuals</title>
-<meta name="claude:search" content="Лендинг визуального клиента Furaito Visuals для Minecraft. Живое превью с тумблерами: прицел, частицы, круги прыжка, HUD. Тёмный стиль с бумажным самолётиком.">
+<link rel="icon" href="logo.svg">
+<title>Neko Visuals</title>
+<meta name="claude:search" content="Лендинг визуального клиента Neko Visuals для Minecraft. Живое превью с тумблерами: прицел, частицы, круги прыжка, HUD. Тёмный стиль с бумажным самолётиком.">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Manrope:wght@400;600;700&family=Pinyon+Script&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#000;--card:#0b0b0c;--line:#1c1c1f;--text:#f2f2f4;--dim:#7d7d83;--acc:#f4f7fb}
@@ -44,7 +45,7 @@ body{background:none}html{background:#000}
 </style>
 </head>
 <body>
-<div id="intro" aria-hidden="true"><span>Furaito</span></div>
+<div id="intro" aria-hidden="true"><span>Neko</span></div>
 
 <style>
 header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-top:20px}
@@ -55,8 +56,8 @@ header .btn{padding:9px 18px;font-size:14px}
 @media(max-width:720px){nav{display:none}}
 </style>
 <header class="wrap reveal">
-  <a class="logo" href="#top"><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><path d="M2 15 30 3 22 29 15 20Z" fill="#f2f2f4"/><path d="M15 20 30 3 11 17 12 27Z" style="fill:var(--acc)"/></svg>Furaito</a>
-  <nav><a href="#preview">Превью</a><a href="#features">Функции</a><a href="#faq">Вопросы</a></nav>
+  <a class="logo" href="#top"><img src="logo.svg" alt="" width="30" height="30">Neko</a>
+  <nav><a href="#preview">Превью</a><a href="#features">Функции</a><a href="#plus">Plus</a><a href="#faq">Вопросы</a></nav>
   <button class="btn" data-download>Скачать</button>
 </header>
 
@@ -73,8 +74,9 @@ header .btn{padding:9px 18px;font-size:14px}
 <div class="wrap hero" id="top">
   <h1 id="h1">Твоя игра.<br>Твой полёт.</h1>
   <div class="reveal">
-    <p>Furaito Visuals — визуальный клиент для Minecraft: прицел, эффекты и HUD, которые настраиваются под тебя.</p>
-    <div class="actions"><button class="btn main" data-download>Скачать клиент</button><a class="btn" href="#preview">Попробовать тут</a></div>
+    <p>Neko Visuals — визуальный клиент для Minecraft: прицел, эффекты и HUD, которые настраиваются под тебя.</p>
+    <div class="actions"><button class="btn main" data-download>Скачать клиент</button><a class="btn" href="#preview">Попробовать тут</a><button class="btn" id="beta">Скачать Beta</button></div>
+    <small id="online"></small>
     <small id="versions"></small>
   </div>
 </div>
@@ -136,7 +138,7 @@ header .btn{padding:9px 18px;font-size:14px}
       <button type="button" class="tab" data-page="friends"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M16 4a4 4 0 0 1 0 8M18 14a7 7 0 0 1 4 7"/></svg>Друзья</button>
       <button type="button" class="tab" data-page="look"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16M9 4v4M15 10v4M8 16v4"/></svg>Вид меню</button>
       <button type="button" class="tab" id="find"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-5-5"/></svg>Поиск</button>
-      <button type="button" id="me" data-page="me"><b>P</b><span>Player<small>Furaito Visuals</small></span></button>
+      <button type="button" id="me" data-page="me"><b>P</b><span>Player<small>Neko Visuals</small></span></button>
     </div>
     <div class="gmain">
       <div class="head"><span class="ico" id="ticon"></span><span id="title"></span><input id="search" type="search" placeholder="Поиск" aria-label="Поиск модуля"><button id="x" class="ico" type="button" aria-label="Закрыть меню">✕</button></div>
@@ -170,9 +172,15 @@ details{border-bottom:1px solid var(--line);padding:16px 0;max-width:760px}
 summary{font-weight:700;cursor:pointer}
 details p{color:var(--dim);padding-top:8px}
 </style>
+<section class="wrap" id="plus">
+  <h2 class="reveal">Neko Plus — 100 ₽</h2>
+  <div class="card reveal"><p>Открывает стиль «Галактика» в Hand Shader и Sky Shader и Kill Effect «Чёрная дыра». Всё остальное бесплатно.</p>
+  <p style="margin-top:14px"><button class="btn main" id="buy">Оформить Plus</button></p></div>
+</section>
+
 <section class="wrap" id="faq">
   <h2 class="reveal">Вопросы</h2>
-  <details class="reveal"><summary>Это чит?</summary><p>Furaito меняет то, как игра выглядит. Правила у серверов разные, поэтому перед игрой проверь, разрешены ли там клиентские модификации.</p></details>
+  <details class="reveal"><summary>Это чит?</summary><p>Neko меняет то, как игра выглядит. Правила у серверов разные, поэтому перед игрой проверь, разрешены ли там клиентские модификации.</p></details>
   <details class="reveal"><summary>На чём работает?</summary><p id="req"></p></details>
   <details class="reveal"><summary>Просядет ли FPS?</summary><p>Зависит от компьютера и включённых эффектов. Каждый модуль можно выключить отдельно.</p></details>
 </section>
@@ -183,7 +191,7 @@ footer{border-top:1px solid var(--line);padding:28px 20px 40px;color:var(--dim);
 #toast:not(.on){transform:translate(-50%,12px)}
 #toast.on{opacity:1}
 </style>
-<footer>© 2026 Furaito Visuals · Не связано с Mojang или Microsoft</footer>
+<footer>© 2026 Neko Visuals · Не связано с Mojang или Microsoft</footer>
 <div id="toast" role="status"></div>
 
 <script>
@@ -191,7 +199,9 @@ footer{border-top:1px solid var(--line);padding:28px 20px 40px;color:var(--dim);
 const CONFIG = {
   download: "https://github.com/ser4phiiiim/FuraitoVis/releases/latest/download/furaito-visuals.jar",
   versions: "1.21.11",
-  system: "Windows 10/11"
+  system: "Windows 10/11",
+  database: "https://furaitovisuals-default-rtdb.firebaseio.com",
+  buy: "" // ссылка на оплату Plus
 };
 // ========================================
 const $ = id => document.getElementById(id);
@@ -204,7 +214,7 @@ function go(url,msg){url?location.href=url:toast(msg)}
 document.querySelectorAll("[data-download]").forEach(b=>b.onclick=()=>go(CONFIG.download,"Скачивание скоро откроется"));
 
 const TABS={
-"Визуалы":{icon:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/>',mods:[["Прицел","Свой прицел вместо обычного"],["Маркер удара","Крестик у прицела, когда попал"],["Частицы","Частицы при ударе по цели"],["TargetESP","Подсвечивает твою цель"],["Хитбоксы","Цветные рамки вокруг существ"],["NoRender","Убирает лишнее с экрана"],["Эффект убийства","Эффект, когда цель умирает"],["Swing Animations","Другие анимации удара"],["Hands","Положение и размер рук"]]},
+"Визуалы":{icon:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/>',mods:[["Hand Shader","Шейдер на руках"],["Sky Shader","Живое небо"],["Kill Effects","Эффекты убийства"],["Модели","11 персонажей"],["Minimap","Карта с именами по Tab"],["Прицел","Свой прицел вместо обычного"],["Маркер удара","Крестик у прицела, когда попал"],["Частицы","Частицы при ударе по цели"],["TargetESP","Подсвечивает твою цель"],["Хитбоксы","Цветные рамки вокруг существ"],["NoRender","Убирает лишнее с экрана"],["Эффект убийства","Эффект, когда цель умирает"],["Swing Animations","Другие анимации удара"],["Hands","Положение и размер рук"]]},
 "Мир":{icon:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',mods:[["Круги прыжка","Кольца под ногами при прыжке"],["Яркость","Видно в темноте"],["Шлейф","След за тобой"],["Снежинки","Падающий снег вокруг"],["Своё время","Время суток только у тебя"],["Pets","Питомец, который бегает за тобой"],["Atmosphere","Светлячки и лепестки в воздухе"],["Цвет неба","Перекрашивает небо"],["Туман","Цвет и густота тумана"],["Блюр вдали","Размывает всё, что далеко"]]},
 "HUD":{icon:'<path d="M3 3h7v7H3zM14 3h7v5h-7zM14 12h7v9h-7zM3 14h7v7H3z"/>',mods:[["Надпись Furaito","FPS, пинг и другое в углу"],["Клавиши","Нажатые клавиши"],["Инфо о цели","Имя и здоровье цели"],["Эффекты","Зелья и их время"],["Координаты","Где ты стоишь"],["Скорость","Блоков в секунду"],["Часы","Настоящее время"],["CPS","Кликов в секунду"],["Броня","Броня и прочность"],["Список биндов","Твои бинды"]]},
 "Утилиты":{icon:'<circle cx="12" cy="12" r="3.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>',mods:[["Зум (клавиша C)","Приближение, пока зажата C"],["Авто-спринт","Бег без зажатой клавиши"],["Client Sound","Звуки меню"],["Optimizer","Выключает лишнее ради FPS"],["Плавный F5","Камера плавно отъезжает"],["Плавный Tab","Список игроков плавно выезжает"]]},
@@ -372,6 +382,20 @@ fetch("https://api.github.com/repos/ser4phiiiim/FuraitoVis/releases?per_page=100
     if(total)$("versions").textContent=`${line} · скачиваний: ${total}`;
   })
   .catch(()=>{});
+
+// Beta: the newest prerelease on GitHub.
+$("beta").onclick=()=>fetch("https://api.github.com/repos/ser4phiiiim/FuraitoVis/releases?per_page=30")
+  .then(r=>r.ok?r.json():Promise.reject())
+  .then(list=>{const file=list.find(r=>r.prerelease)?.assets[0];
+    if(file)location.href=file.browser_download_url;else alert("Бета-версий пока нет")})
+  .catch(()=>alert("Не получилось связаться с GitHub, попробуй позже"));
+$("buy").onclick=()=>CONFIG.buy?location.href=CONFIG.buy:alert("Оплата ещё не подключена. Напиши автору, чтобы оформить Plus.");
+// Players who were seen in the last three minutes.
+const online=()=>fetch(CONFIG.database+"/online.json")
+  .then(r=>r.ok?r.json():Promise.reject())
+  .then(all=>{const n=Object.values(all||{}).filter(t=>Date.now()-t<180000).length;$("online").textContent="● Сейчас в сети: "+n})
+  .catch(()=>$("online").textContent="");
+online();setInterval(online,60000);
 </script>
 </body>
 </html>
