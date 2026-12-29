@@ -37,6 +37,7 @@ public class Furaito implements ClientModInitializer {
     public void onInitializeClient() {
         Config.load();
         ScreenFx.register();
+        Binds.register();
 
         KeyBinding menu = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "Открыть меню Furaito", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_SHIFT,
@@ -74,7 +75,7 @@ public class Furaito implements ClientModInitializer {
                 Extras.menu(true);
             }
             for (Module module : Module.values()) {
-                boolean down = module.key >= 0 && InputUtil.isKeyPressed(client.getWindow(), module.key);
+                boolean down = module.key >= 0 && Binds.down(client, module.key);
                 if (!down) heldBinds.remove(module);
                 else if (heldBinds.add(module) && client.currentScreen == null) {
                     module.enabled = !module.enabled;
@@ -96,6 +97,9 @@ public class Furaito implements ClientModInitializer {
             Effects.tick(client);
             Extras.tick(client);
             Pets.tick(client);
+            Glint.tick(client);
+            DeathPoint.tick(client);
+            Binds.tick(client);
         });
 
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) ->
@@ -113,6 +117,7 @@ public class Furaito implements ClientModInitializer {
 
         WorldRenderEvents.BEFORE_TRANSLUCENT.register(WorldVisuals::render);
         WorldRenderEvents.BEFORE_TRANSLUCENT.register(Cosmetics::render);
+        WorldRenderEvents.BEFORE_TRANSLUCENT.register(DeathPoint::render);
         WorldRenderEvents.BEFORE_TRANSLUCENT.register(Weather::render);
 
         // NoRender: the numbers are the positions of the module's options.

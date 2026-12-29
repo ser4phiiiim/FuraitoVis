@@ -9,7 +9,8 @@ import net.minecraft.util.Identifier;
 /** Other looks for swords. Only the picture changes: the item itself stays what it was. */
 public final class Swords {
     private static final String[] MODELS = {"katana", "crimson_katana", "sakura", "neon", "frost", "flame", "crystal",
-            "scythe", "cleaver", "dagger"};
+            "scythe", "cleaver", "dagger",
+            "abyss", "emerald", "lightning", "candy", "moon", "jade"};
 
     /** The stack that should be drawn instead of this one. */
     public static ItemStack look(ItemStack stack) {

@@ -35,6 +35,14 @@ public enum Module {
             new Setting("Ближе или дальше", 3, "-3", "-2", "-1", "0", "+1", "+2", "+3"),
             new Setting("Размер", 2, "70%", "85%", "100%", "115%", "130%")),
 
+    GLASS_HANDS("Glass Hands", Tab.VISUALS, false,
+            new Setting("Прозрачность", 1, "Слабая", "Средняя", "Сильная")),
+    GLINT("Enchant Glint", Tab.VISUALS, true,
+            new Setting("Стиль", 0, "Аврора", "Цвет клиента", "Радуга", "Огонь", "Лёд", "Звёзды")),
+    ANIME_MODEL("Anime Model", Tab.VISUALS, false,
+            new Setting("Персонаж", 0, "Сакура", "Юки", "Неко")),
+    DEATH_POINT("Death Point", Tab.WORLD, true),
+
     JUMP_CIRCLES("Jump Circles", Tab.WORLD, true,
             new Setting("Радиус", 1, "Малый", "Средний", "Большой"),
             new Setting("Колец", 1, "1", "3", "5")),

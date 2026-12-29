@@ -29,14 +29,15 @@ public final class Cosmetics {
     }
 
     public enum Category {
-        HAT("Шляпы", true, "Цилиндр", "Корона", "Нимб", "Ушки", "Колпак", "Кепка", "Ковбойская", "Рога", "Санта", "Наушники", "Китайская"),
-        GLASSES("Очки", true, "Обычные", "Тёмные", "Монокль", "Визор", "3D", "Пиксельные"),
-        BACK("Спина", false, "Рюкзак", "Крылья ангела", "Крылья демона", "Катана", "Джетпак", "Щит"),
+        HAT("Шляпы", true, "Цилиндр", "Корона", "Нимб", "Ушки", "Колпак", "Кепка", "Ковбойская", "Рога", "Санта", "Наушники", "Китайская", "Венок", "Лягушка"),
+        GLASSES("Очки", true, "Обычные", "Тёмные", "Монокль", "Визор", "3D", "Пиксельные", "Сердечки"),
+        BACK("Спина", false, "Рюкзак", "Крылья ангела", "Крылья демона", "Катана", "Джетпак", "Щит", "Бабочка", "Хвост лисы"),
         CAPE("Плащи", false, "Ровный", "С полосой", "Градиент", "Рваный", "Флаг"),
-        SHOULDER("На плече", false, "Птичка", "Дрон", "Котик", "Призрак", "Кубик"),
+        SHOULDER("На плече", false, "Птичка", "Дрон", "Котик", "Призрак", "Кубик", "Аксолотль"),
         /** Not a model on the body: replaces the look of every sword. */
         SWORD("Мечи", false, "Катана", "Алая катана", "Сакура", "Неон", "Лёд", "Огонь", "Кристалл", "Коса",
-                "Тесак", "Кинжал");
+                "Тесак", "Кинжал",
+                "Клинок бездны", "Изумрудный", "Молния", "Леденец", "Лунный", "Нефрит");
 
         public final String title;
         /** True when the item moves with the head, false when with the body. */
@@ -127,6 +128,21 @@ public final class Cosmetics {
             Model head = new Model(buffer, entry, feet.add(0, 1.5 * SCALE - sneak, 0), headYaw, player.getPitch(tick));
             Model body = new Model(buffer, entry, feet.add(0, -sneak * 0.7, 0), bodyYaw, 0);
 
+            if (own && AnimeModel.draws(player)) {
+                AnimeModel.head(head);
+                AnimeModel.body(body);
+                float walk = player.limbAnimator.getAnimationProgress(tick);
+                double amount = Math.min(1, player.limbAnimator.getAmplitude(tick));
+                double swing = Math.cos(walk * 0.6662) * 55 * amount;
+                double hit = Math.sin(player.getHandSwingProgress(tick) * Math.PI) * 70;
+                for (int side = -1; side <= 1; side += 2) {
+                    // Positive x of the model is the right side of the character.
+                    AnimeModel.arm(new Model(buffer, entry, feet.add(0, 1.36 * SCALE - sneak, 0), bodyYaw,
+                            (float) (side * swing * 0.8 - (side > 0 ? hit : 0))), side);
+                    AnimeModel.leg(new Model(buffer, entry, feet.add(0, 0.75 * SCALE - sneak * 0.7, 0), bodyYaw,
+                            (float) (-side * swing)), side);
+                }
+            }
             otherGlasses = own ? null : look.glasses();
             for (Category category : Category.values()) {
                 int item = own ? category.selected() : look.items()[category.ordinal()];
@@ -230,6 +246,26 @@ public final class Cosmetics {
                     m.box(-r, 0.53 + i * 0.04, -r, r, 0.57 + i * 0.04, r, i % 2 == 0 ? color : fade(color, 0.8));
                 }
             }
+            case 11 -> {
+                for (int i = 0; i < 16; i++) {
+                    double a = Math.PI * 2 * i / 16;
+                    double x = Math.cos(a) * 0.29;
+                    double z = Math.sin(a) * 0.29;
+                    m.box(x - 0.055, 0.45, z - 0.055, x + 0.055, 0.52, z + 0.055, 0x4FA862);
+                    if (i % 2 == 0) {
+                        m.box(x - 0.04, 0.52, z - 0.04, x + 0.04, 0.57, z + 0.04, i % 4 == 0 ? color : WHITE);
+                        m.box(x - 0.015, 0.57, z - 0.015, x + 0.015, 0.59, z + 0.015, GOLD);
+                    }
+                }
+            }
+            case 12 -> {
+                m.box(-0.29, 0.44, -0.29, 0.29, 0.6, 0.29, 0x6FCB6B);
+                for (int side = -1; side <= 1; side += 2) {
+                    m.box(side * 0.17 - 0.09, 0.6, 0.06, side * 0.17 + 0.09, 0.74, 0.24, 0x6FCB6B);
+                    m.box(side * 0.17 - 0.06, 0.62, 0.24, side * 0.17 + 0.06, 0.72, 0.245, WHITE);
+                    m.box(side * 0.17 - 0.03, 0.64, 0.245, side * 0.17 + 0.03, 0.7, 0.25, DARK);
+                }
+            }
             default -> {
                 m.box(-0.3, 0.5, -0.04, 0.3, 0.56, 0.04, DARK);
                 for (int side = -1; side <= 1; side += 2) {
@@ -256,6 +292,18 @@ public final class Cosmetics {
                 m.box(side * 0.14 - 0.07, y - 0.05, 0.285, side * 0.14 + 0.07, y - 0.01, 0.3, DARK);
                 m.box(side * 0.14 - 0.06, y + 0.005, 0.3, side * 0.14 - 0.03, y + 0.025, 0.303, WHITE);
             }
+            return;
+        }
+        if (item == 6) {
+            for (int side = -1; side <= 1; side += 2) {
+                double x = side * 0.125;
+                m.box(x - 0.09, y, 0.285, x - 0.01, y + 0.06, 0.3, color);
+                m.box(x + 0.01, y, 0.285, x + 0.09, y + 0.06, 0.3, color);
+                m.box(x - 0.07, y - 0.035, 0.285, x + 0.07, y, 0.3, color);
+                m.box(x - 0.035, y - 0.065, 0.285, x + 0.035, y - 0.035, 0.3, color);
+                m.box(side * 0.285 - 0.01, y + 0.02, -0.02, side * 0.285 + 0.01, y + 0.05, 0.3, color);
+            }
+            m.box(-0.035, y + 0.02, 0.285, 0.035, y + 0.045, 0.3, color);
             return;
         }
         for (int side = -1; side <= 1; side += 2) {
@@ -325,6 +373,29 @@ public final class Cosmetics {
                     m.box(x - 0.06, 1.36, -0.31, x + 0.06, 1.42, -0.18, DARK);
                     m.box(x - 0.06, 0.84, -0.31, x + 0.06, 0.9, -0.18, DARK);
                     m.box(x - 0.04, 0.84 - flame, -0.28, x + 0.04, 0.84, -0.2, 0xF28B30);
+                }
+            }
+            case 6 -> {
+                double flap = 0.6 + Math.sin(time(0.006)) * 0.4;
+                double[][] wing = {{0.05, 0.22, 1.2, 1.5}, {0.22, 0.4, 1.28, 1.66}, {0.4, 0.56, 1.34, 1.72},
+                        {0.05, 0.2, 0.9, 1.18}, {0.2, 0.36, 0.78, 1.12}};
+                for (int side = -1; side <= 1; side += 2) {
+                    for (double[] w : wing) {
+                        double z = -0.17 - w[1] * 0.45 * flap;
+                        m.box(Math.min(side * w[0], side * w[1]), w[2], z - 0.02, Math.max(side * w[0], side * w[1]), w[3], z, color);
+                        double mid = side * (w[0] + w[1]) / 2;
+                        m.box(mid - 0.025, (w[2] + w[3]) / 2 - 0.035, z - 0.025, mid + 0.025, (w[2] + w[3]) / 2 + 0.035, z - 0.02, WHITE);
+                    }
+                }
+            }
+            case 7 -> {
+                double sway = Math.sin(time(0.003)) * 0.1;
+                for (int i = 0; i < 7; i++) {
+                    double r = 0.06 + Math.sin((i + 1) / 8.0 * Math.PI) * 0.07;
+                    double x = sway * i / 6;
+                    double y = 0.74 + i * i * 0.012;
+                    double z = -0.19 - i * 0.085;
+                    m.box(x - r, y - r, z - r, x + r, y + r, z + r, i > 4 ? WHITE : color);
                 }
             }
             default -> {
@@ -402,6 +473,17 @@ public final class Cosmetics {
                 for (int k = 0; k < 3; k++) m.box(0.47 + k * 0.07, y - 0.05, -0.08, 0.51 + k * 0.07, y, 0.08, WHITE);
                 m.box(0.50, y + 0.09, 0.08, 0.54, y + 0.14, 0.085, DARK);
                 m.box(0.58, y + 0.09, 0.08, 0.62, y + 0.14, 0.085, DARK);
+            }
+            case 5 -> {
+                m.box(0.27, 1.5, -0.16, 0.41, 1.59, 0.08, 0xFFB3C7);
+                m.box(0.25, 1.52, 0.06, 0.43, 1.66, 0.18, 0xFFB3C7);
+                for (int i = 0; i < 3; i++) {
+                    m.box(0.21, 1.54 + i * 0.045, 0.08 - i * 0.01, 0.25, 1.56 + i * 0.045, 0.11 - i * 0.01, color);
+                    m.box(0.43, 1.54 + i * 0.045, 0.08 - i * 0.01, 0.47, 1.56 + i * 0.045, 0.11 - i * 0.01, color);
+                }
+                m.box(0.29, 1.6, 0.18, 0.31, 1.625, 0.184, DARK);
+                m.box(0.37, 1.6, 0.18, 0.39, 1.625, 0.184, DARK);
+                m.box(0.31, 1.5, -0.26 - bob, 0.37, 1.55, -0.16, 0xFF8FAE);
             }
             default -> {
                 double y = 1.8 + bob * 2;

@@ -344,6 +344,7 @@ public final class Hud {
     }
 
     public static String keyName(int code) {
+        if (code >= Binds.MOUSE) return "Mouse " + (code - Binds.MOUSE + 1);
         return InputUtil.Type.KEYSYM.createFromCode(code).getLocalizedText().getString();
     }
 
