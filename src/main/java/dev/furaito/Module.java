@@ -51,8 +51,8 @@ public enum Module {
 
     ATMOSPHERE("Atmosphere", Tab.WORLD, false,
             new Setting("Вид", 0, "Светлячки", "Лепестки", "Пепел", "Звёзды", "Сердца", "Пузыри", "Цвет клиента"),
-            new Setting("Количество", 1, "Мало", "Средне", "Много")),
-            new Setting("Погода", 0, "Нет", "Дождь", "Снег"),
+            new Setting("Количество", 1, "Мало", "Средне", "Много"),
+            new Setting("Погода", 0, "Нет", "Дождь", "Снег")),
     SKY("Sky Color", Tab.WORLD, false,
             new Setting("Цвет", 2, "Клиента", "Розовый", "Фиолетовый", "Закат", "Ночной", "Мятный")),
     FOG("Fog", Tab.WORLD, false,
