@@ -43,7 +43,8 @@ public final class Discord {
         String where = !Module.DISCORD.enabled ? null : client.world == null ? "В главном меню"
                 : client.getCurrentServerEntry() == null ? "Одиночная игра" : "Сервер: " + client.getCurrentServerEntry().address;
         if (where != null) where += " | " + client.getSession().getUsername();
-        WORKER.execute(() -> update(app, where));
+        String shown = where;
+        WORKER.execute(() -> update(app, shown));
     }
 
     private static void update(String app, String where) {
