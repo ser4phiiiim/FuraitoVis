@@ -197,7 +197,7 @@ footer{border-top:1px solid var(--line);padding:28px 20px 40px;color:var(--dim);
 <script>
 // ===== НАСТРОЙКИ САЙТА: меняй здесь =====
 const CONFIG = {
-  download: "https://github.com/ser4phiiiim/FuraitoVis/releases/latest/download/neko-visuals.jar",
+  download: "https://github.com/ser4phiiiim/FuraitoVis/releases/latest", // запасная ссылка, если файл не нашёлся
   versions: "1.21.11",
   system: "Windows 10/11",
   database: "https://furaitovisuals-default-rtdb.firebaseio.com",
@@ -211,7 +211,14 @@ $("versions").textContent = line; $("req").textContent = line;
 let toastTimer;
 function toast(t){const e=$("toast");e.textContent=t;e.classList.add("on");clearTimeout(toastTimer);toastTimer=setTimeout(()=>e.classList.remove("on"),2500)}
 function go(url,msg){url?location.href=url:toast(msg)}
-document.querySelectorAll("[data-download]").forEach(b=>b.onclick=()=>go(CONFIG.download,"Скачивание скоро откроется"));
+// Имя файла содержит версию, поэтому ссылку на него спрашиваем у GitHub.
+function latest(){
+  fetch("https://api.github.com/repos/ser4phiiiim/FuraitoVis/releases/latest")
+    .then(r=>r.json())
+    .then(r=>{const file=(r.assets||[]).find(a=>a.name.endsWith(".jar"));go(file?file.browser_download_url:CONFIG.download)})
+    .catch(()=>go(CONFIG.download));
+}
+document.querySelectorAll("[data-download]").forEach(b=>b.onclick=latest);
 
 const TABS={
 "Визуалы":{icon:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/>',mods:[["Hand Shader","Шейдер на руках"],["Sky Shader","Живое небо"],["Kill Effects","Эффекты убийства"],["Модели","11 персонажей"],["Minimap","Карта с именами по Tab"],["Прицел","Свой прицел вместо обычного"],["Маркер удара","Крестик у прицела, когда попал"],["Частицы","Частицы при ударе по цели"],["TargetESP","Подсвечивает твою цель"],["Хитбоксы","Цветные рамки вокруг существ"],["NoRender","Убирает лишнее с экрана"],["Эффект убийства","Эффект, когда цель умирает"],["Swing Animations","Другие анимации удара"],["Hands","Положение и размер рук"]]},
