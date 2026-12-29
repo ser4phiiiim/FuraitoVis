@@ -69,7 +69,7 @@ public class ClickGui extends Screen {
     private String hint = "";
 
     public ClickGui() {
-        super(Text.literal("Furaito Visuals"));
+        super(Text.literal("Neko Visuals"));
     }
 
     /** Opens straight on the profile or on the look settings. */
@@ -245,7 +245,7 @@ public class ClickGui extends Screen {
     private void header(DrawContext context, int x, int y) {
         Ui.panel(context, x + 5, y + 5, SIDE - 10, H - 10, 10, Ui.window());
         Ui.icon(context, "plane", x + 15, y + 13, 14, Ui.accent());
-        Ui.text(context, "Furaito", x + 34, y + 16, Ui.text());
+        Ui.text(context, "Neko", x + 34, y + 16, Ui.text());
 
         Ui.text(context, "Разделы", x + 14, y + 30, Ui.dim());
         int total = 0;
@@ -326,7 +326,7 @@ public class ClickGui extends Screen {
         boolean card = over(x + 10, py, SIDE - 20, 31);
         Ui.panel(context, x + 10, py, SIDE - 20, 31, 8, page == PROFILE || card ? Ui.cardHover() : Ui.window());
         avatar(context, x + 14, py + 6, 19);
-        String status = profileStatus().isEmpty() ? "Furaito Visuals" : profileStatus();
+        String status = profileStatus().isEmpty() ? "Neko Visuals" : profileStatus();
         Ui.text(context, fitText(profileName(), SIDE - 52), x + 37, py + 6, Ui.text());
         Ui.text(context, fitText(status, SIDE - 52), x + 37, py + 18, Ui.dim());
         if (card) hint = "Твой профиль";

@@ -15,7 +15,7 @@ public class MainMenu extends Page {
     public static boolean vanilla;
 
     public MainMenu() {
-        super("Furaito");
+        super("Neko");
     }
 
     @Override
@@ -30,8 +30,12 @@ public class MainMenu extends Page {
         String date = time.format(DateTimeFormatter.ofPattern("EEEE, d MMMM", Locale.forLanguageTag("ru")));
         date = date.substring(0, 1).toUpperCase(Locale.ROOT) + date.substring(1);
 
+        Dots.draw(context, (int) vw, (int) vh);
         float p = appear(0);
         float base = vh / 2 - 180;
+        context.drawTexture(RenderPipelines.GUI_TEXTURED, net.minecraft.util.Identifier.of("furaito", "icon.png"),
+                (int) cx - 22, (int) (base + 24 - (1 - p) * 8), 0, 0, 44, 44, 256, 256, 256, 256, Ui.fade(0xFFFFFFFF, p));
+        Ui.centered(context, "Neko Visuals", (int) cx, (int) base + 74, Ui.fade(0xFFFFFFFF, p));
         Ui.centered(context, date, (int) cx, (int) (base + 92 - (1 - p) * 10), Ui.fade(0xE6FFFFFF, p));
         context.getMatrices().pushMatrix();
         context.getMatrices().translate(cx, base + 108 - (1 - p) * 16);
@@ -49,7 +53,7 @@ public class MainMenu extends Page {
 
         float dockY = vh - 34 + (1 - appear(200)) * 30;
         Ui.glass(context, cx - 70, dockY - 4, 140, 32, 10, 0x50101420);
-        dock(context, "sliders", "Меню Furaito", cx - 64, dockY, () -> client.setScreen(new ClickGui()));
+        dock(context, "sliders", "Меню Neko", cx - 64, dockY, () -> client.setScreen(new ClickGui()));
         dock(context, "eye", "Обычное меню", cx - 34, dockY, () -> {
             vanilla = true;
             client.setScreen(new TitleScreen());

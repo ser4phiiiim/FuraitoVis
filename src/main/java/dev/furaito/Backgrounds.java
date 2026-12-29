@@ -47,7 +47,7 @@ public final class Backgrounds {
             {"night", "Лунная ночь"}, {"snow", "Снежная долина"}, {"nether", "Незер"}};
 
     private static final ExecutorService LOADER = Executors.newSingleThreadExecutor(r -> {
-        Thread thread = new Thread(r, "Furaito pictures");
+        Thread thread = new Thread(r, "Neko pictures");
         thread.setDaemon(true);
         return thread;
     });
@@ -83,7 +83,7 @@ public final class Backgrounds {
                 });
             }
         } catch (IOException e) {
-            System.err.println("[Furaito] background folder: " + e.getMessage());
+            System.err.println("[Neko] background folder: " + e.getMessage());
         }
     }
 
@@ -123,7 +123,7 @@ public final class Backgrounds {
                     entry.thumb = register(c);
                 });
             } catch (IOException | RuntimeException e) {
-                System.err.println("[Furaito] background " + entry.title + ": " + e.getMessage());
+                System.err.println("[Neko] background " + entry.title + ": " + e.getMessage());
             }
         });
     }

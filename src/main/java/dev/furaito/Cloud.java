@@ -35,13 +35,13 @@ public final class Cloud {
     private static final long ONLINE = 3 * 60_000;
 
     /** What another player with the client is wearing. */
-    public record Look(int[] items, int[] colors, int glasses, long fetched, long seen) {}
+    public record Look(int[] items, int[] colors, int glasses, int model, long fetched, long seen) {}
     public record Friend(String uid, String nick, String status, String server, boolean online) {}
     public record Request(String uid, String nick) {}
     public record Shared(String id, String name, String author, String data, boolean mine) {}
 
     private static final ExecutorService WORKER = Executors.newSingleThreadExecutor(r -> {
-        Thread thread = new Thread(r, "Furaito cloud");
+        Thread thread = new Thread(r, "Neko cloud");
         thread.setDaemon(true);
         return thread;
     });
@@ -54,6 +54,8 @@ public final class Cloud {
     public static volatile List<Shared> configs = List.of();
     /** The last thing worth telling the player. */
     public static volatile String message = "";
+    /** Set by the owner of the database for those who paid for Plus. */
+    public static volatile boolean plus;
 
     private static String uid;
     private static String idToken;
@@ -98,7 +100,7 @@ public final class Cloud {
                 Thread.currentThread().interrupt();
             } catch (Exception e) {
                 message = "Облако: " + e.getMessage();
-                System.err.println("[Furaito] cloud: " + e);
+                System.err.println("[Neko] cloud: " + e);
             }
         });
     }
@@ -225,6 +227,14 @@ public final class Cloud {
             JsonObject presence = new JsonObject();
             presence.addProperty("server", server);
             call("PUT", "presence/" + uid, presence);
+            // Separate: older database rules do not have these two places yet.
+            try {
+                call("PUT", "online/" + uid, timestamp());
+                JsonElement paid = call("GET", "plus/" + key(nick), null);
+                plus = paid != null && paid.isJsonPrimitive() && paid.getAsBoolean();
+            } catch (IOException old) {
+                System.err.println("[Neko] online/plus: " + old.getMessage());
+            }
         });
     }
 
@@ -236,6 +246,7 @@ public final class Cloud {
             // "Color of the client" means the color of its owner, so the real color is sent.
             out.append(c.selected()).append(':').append(Cosmetics.color(color) & 0xFFFFFF).append(',');
         }
+        if (Module.ANIME_MODEL.enabled) out.append('m').append(Module.ANIME_MODEL.setting(0)).append(',');
         return out.append(Cosmetics.glassesHeight()).toString();
     }
 
@@ -257,7 +268,11 @@ public final class Cloud {
         } catch (NumberFormatException | ArrayIndexOutOfBoundsException e) {
             items = new int[all.length];
         }
-        LOOKS.put(nick, new Look(items, colors, glasses, System.currentTimeMillis(), number(o, "seen")));
+        int model = -1;
+        for (String part : parts) {
+            if (part.matches("m[0-9]{1,2}")) model = Integer.parseInt(part.substring(1));
+        }
+        LOOKS.put(nick, new Look(items, colors, glasses, model, System.currentTimeMillis(), number(o, "seen")));
     }
 
     /** Cosmetics of another player, or null when there are none to show. */

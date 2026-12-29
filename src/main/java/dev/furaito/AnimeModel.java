@@ -46,22 +46,32 @@ public final class AnimeModel {
             new Look(0xF4F4F4, 0x3A2A22, 0xF4F4F4, 0xF4F4F4, 0x6FCB6B, 0x26242A, 0x26242A,
                     0x26242A, 0x26242A, 0x26242A)};
 
+    /** The character being drawn now; set before the parts of a player are built. */
+    private static int current;
+
     private static int kind() {
-        return Module.ANIME_MODEL.setting(0);
+        return current;
+    }
+
+    /** Character of a player, -1 for the ordinary skin. */
+    static int of(AbstractClientPlayerEntity player) {
+        if (player.isInvisible() || player.getPose() != EntityPose.STANDING && player.getPose() != EntityPose.CROUCHING) return -1;
+        if (player == MinecraftClient.getInstance().player) return Module.ANIME_MODEL.enabled ? Module.ANIME_MODEL.setting(0) : -1;
+        if (!Cloud.enabled()) return -1;
+        Cloud.Look look = Cloud.look(player.getName().getString());
+        return look == null || look.model() >= LOOKS.length ? -1 : look.model();
+    }
+
+    static void use(int kind) {
+        current = kind;
     }
 
     /** True when the ordinary model of this entity has to be hidden. */
     public static boolean replaces(int entityId) {
         MinecraftClient client = MinecraftClient.getInstance();
-        AbstractClientPlayerEntity player = client.player;
         // The inventory keeps the ordinary model: ours is drawn only in the world.
-        return player != null && player.getId() == entityId && draws(player)
-                && !(client.currentScreen instanceof HandledScreen<?>);
-    }
-
-    static boolean draws(AbstractClientPlayerEntity player) {
-        return Module.ANIME_MODEL.enabled && !player.isInvisible()
-                && (player.getPose() == EntityPose.STANDING || player.getPose() == EntityPose.CROUCHING);
+        return client.world != null && !(client.currentScreen instanceof HandledScreen<?>)
+                && client.world.getEntityById(entityId) instanceof AbstractClientPlayerEntity player && of(player) >= 0;
     }
 
     /** How far an arm is turned forward (negative) or back, in degrees. */
@@ -78,8 +88,8 @@ public final class AnimeModel {
 
     /** Puts what the player holds into the hands of the character. */
     public static void items(PlayerEntityRenderState state, MatrixStack matrices, OrderedRenderCommandQueue queue) {
-        AbstractClientPlayerEntity player = MinecraftClient.getInstance().player;
-        if (player == null) return;
+        if (MinecraftClient.getInstance().world == null
+                || !(MinecraftClient.getInstance().world.getEntityById(state.id) instanceof AbstractClientPlayerEntity player)) return;
         float tick = MinecraftClient.getInstance().getRenderTickCounter().getTickProgress(false);
         float bodyYaw = MathHelper.lerpAngleDegrees(tick, player.lastBodyYaw, player.bodyYaw);
         for (int i = 0; i < 2; i++) {

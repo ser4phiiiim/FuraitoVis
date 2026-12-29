@@ -89,7 +89,7 @@ public final class Notify {
             int x = e.x + (widest - w) / 2;
             int ny = y + Math.round((1 - p) * 8);
             if (p > 0.05f) {
-                Ui.glass(context, x, ny, w, 20, 7, Ui.fade(Hud.back(), p));
+                Ui.panel(context, x, ny, w, 20, 7, Ui.fade(Hud.back(), p));
                 Ui.icon(context, "bolt", x + 7, ny + 5, 10, Ui.fade(Ui.accent(), p));
                 context.fill(x + 22, ny + 5, x + 23, ny + 15, Ui.fade(0x50FFFFFF, p));
                 Ui.text(context, note.text(), x + 28, ny + 6, Ui.fade(Ui.text(), p));

@@ -42,9 +42,9 @@ public final class Music {
                 else if (os.contains("mac")) poll("osascript", "-e", mac());
                 else poll("playerctl", "metadata", "--format", "{{status}}\t{{title}}\t{{artist}}\t{{position}}\t{{mpris:length}}");
             } catch (IOException | InterruptedException e) {
-                System.err.println("[Furaito] music is not available: " + e.getMessage());
+                System.err.println("[Neko] music is not available: " + e.getMessage());
             }
-        }, "Furaito music");
+        }, "Neko music");
         thread.setDaemon(true);
         thread.start();
     }

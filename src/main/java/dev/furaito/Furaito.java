@@ -40,14 +40,14 @@ public class Furaito implements ClientModInitializer {
         Binds.register();
 
         KeyBinding menu = KeyBindingHelper.registerKeyBinding(new KeyBinding(
-                "Открыть меню Furaito", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_SHIFT,
+                "Открыть меню Neko", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_SHIFT,
                 KeyBinding.Category.create(Identifier.of("furaito", "main"))));
 
         // The way back from the ordinary menus to ours: a button and the menu key.
         ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> {
             if (!(screen instanceof TitleScreen || screen instanceof GameMenuScreen
                     || screen instanceof MultiplayerScreen || screen instanceof SelectWorldScreen)) return;
-            Screens.getButtons(screen).add(ButtonWidget.builder(Text.literal("Меню Furaito"), button -> back(client))
+            Screens.getButtons(screen).add(ButtonWidget.builder(Text.literal("Меню Neko"), button -> back(client))
                     .dimensions(4, 4, 90, 20).build());
             ScreenKeyboardEvents.afterKeyPress(screen).register((current, key) -> {
                 if (menu.matchesKey(key)) back(client);
@@ -55,7 +55,7 @@ public class Furaito implements ClientModInitializer {
         });
 
         KeyBinding zoom = KeyBindingHelper.registerKeyBinding(new KeyBinding(
-                "Зум Furaito", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_C,
+                "Зум Neko", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_C,
                 KeyBinding.Category.create(Identifier.of("furaito", "tools"))));
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
@@ -100,6 +100,7 @@ public class Furaito implements ClientModInitializer {
             Glint.tick(client);
             DeathPoint.tick(client);
             Binds.tick(client);
+            Discord.tick(client);
         });
 
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) ->
@@ -115,7 +116,9 @@ public class Furaito implements ClientModInitializer {
             }
         });
 
+        WorldRenderEvents.BEFORE_TRANSLUCENT.register(SkyDome::render);
         WorldRenderEvents.BEFORE_TRANSLUCENT.register(WorldVisuals::render);
+        WorldRenderEvents.BEFORE_TRANSLUCENT.register(KillFx::render);
         WorldRenderEvents.BEFORE_TRANSLUCENT.register(Cosmetics::render);
         WorldRenderEvents.BEFORE_TRANSLUCENT.register(DeathPoint::render);
         WorldRenderEvents.BEFORE_TRANSLUCENT.register(Weather::render);

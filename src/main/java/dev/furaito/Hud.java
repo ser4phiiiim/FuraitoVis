@@ -171,7 +171,7 @@ public final class Hud {
         int w = Ui.width(name) + Ui.width(value) + 21;
         place(e, context, w, 16, 6, row);
         if (!Config.extra.containsKey("opt.hud." + e.name())) row += 19;
-        Ui.glass(context, e.x, e.y, w, 16, 6, back());
+        Ui.panel(context, e.x, e.y, w, 16, 6, back());
         Ui.text(context, name, e.x + 7, e.y + 4, Ui.accent());
         Ui.text(context, value, e.x + 14 + Ui.width(name), e.y + 4, Ui.text());
     }
@@ -181,7 +181,7 @@ public final class Hud {
                 : client.getNetworkHandler().getPlayerListEntry(client.player.getUuid());
         String ping = (entry == null ? 0 : entry.getLatency()) + " ms";
         String[] all = {
-                "Furaito",
+                "Neko",
                 client.getCurrentFps() + " fps",
                 ping,
                 client.player.getName().getString(),
@@ -202,7 +202,7 @@ public final class Hud {
         int w = Ui.width(value) + 32;
         Element e = Element.COORDS;
         place(e, context, w, 18, 6, context.getScaledWindowHeight() - 24);
-        Ui.glass(context, e.x, e.y, w, 18, 7, back());
+        Ui.panel(context, e.x, e.y, w, 18, 7, back());
         Ui.icon(context, "pin", e.x + 7, e.y + 4, 10, Ui.accent());
         context.fill(e.x + 21, e.y + 5, e.x + 22, e.y + 13, 0x50FFFFFF);
         Ui.text(context, value, e.x + 26, e.y + 5, Ui.text());
@@ -233,10 +233,10 @@ public final class Hud {
     }
 
     private static void minimap(DrawContext context, MinecraftClient client) {
-        int size = 72 + Module.MINIMAP.setting(1) * 18;
+        int size = 84 + Module.MINIMAP.setting(1) * 24;
         Element e = Element.MINIMAP;
         place(e, context, size, size, context.getScaledWindowWidth() - size - 6, 6);
-        Ui.glass(context, e.x, e.y, size, size, 8, back());
+        Ui.panel(context, e.x, e.y, size, size, 8, back());
         Minimap.draw(context, client, e.x + 3, e.y + 3, size - 6);
     }
 
@@ -253,7 +253,7 @@ public final class Hud {
 
     private static void key(DrawContext context, String label, KeyBinding key, int x, int y, int w) {
         float down = animate("key" + label, key.isPressed() ? 1 : 0, 0);
-        Ui.glass(context, x, y, w, 21, 6, Ui.mix(back(), Ui.accent(), down));
+        Ui.panel(context, x, y, w, 21, 6, Ui.mix(back(), Ui.accent(), down));
         Ui.centered(context, label, x + w / 2, y + 7, Ui.mix(Ui.text(), Ui.onAccent(), down));
     }
 
@@ -278,13 +278,13 @@ public final class Hud {
         float size = 0.7f + 0.3f * appear;
         context.getMatrices().scale(size, size);
         context.getMatrices().translate(-(e.x + w / 2f), -(e.y + 18f));
-        Ui.glass(context, e.x, e.y, w, 36, 9, back());
+        Ui.panel(context, e.x, e.y, w, 36, 9, back());
         int slot = 0;
         for (EquipmentSlot part : new EquipmentSlot[]{EquipmentSlot.MAINHAND, EquipmentSlot.OFFHAND, EquipmentSlot.HEAD,
                 EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET}) {
             ItemStack stack = shownTarget.getEquippedStack(part);
             if (stack.isEmpty()) continue;
-            if (slot == 0) Ui.glass(context, e.x + 18, e.y + 39, 104, 18, 6, back());
+            if (slot == 0) Ui.panel(context, e.x + 18, e.y + 39, 104, 18, 6, back());
             context.getMatrices().pushMatrix();
             context.getMatrices().translate(e.x + 22 + slot * 16, e.y + 42);
             context.getMatrices().scale(0.75f, 0.75f);
@@ -336,7 +336,7 @@ public final class Hud {
 
     /** A card with an icon, a title, three dots and a line under them. */
     private static void panel(DrawContext context, Element e, String icon, String title) {
-        Ui.glass(context, e.x, e.y, e.w, e.h, 8, back());
+        Ui.panel(context, e.x, e.y, e.w, e.h, 8, back());
         Ui.icon(context, icon, e.x + 8, e.y + 6, 10, Ui.text());
         Ui.text(context, title, e.x + 23, e.y + 7, Ui.text());
         for (int i = 0; i < 3; i++) Ui.round(context, e.x + e.w - 17 + i * 4, e.y + 10, 2, 2, 1, Ui.dim());
@@ -386,7 +386,7 @@ public final class Hud {
         Element e = Element.ARMOR;
         int w = items.size() * 18 + 6;
         place(e, context, w, 22, context.getScaledWindowWidth() / 2 + 96, context.getScaledWindowHeight() - 23);
-        Ui.glass(context, e.x, e.y, w, 22, 7, back());
+        Ui.panel(context, e.x, e.y, w, 22, 7, back());
         int x = e.x + 4;
         for (ItemStack stack : items) {
             context.drawItem(stack, x, e.y + 3);

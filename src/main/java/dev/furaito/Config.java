@@ -60,7 +60,7 @@ public final class Config {
             migrate(p);
             color = saved(p);
         } catch (IOException | NumberFormatException e) {
-            System.err.println("[Furaito] config not loaded: " + e.getMessage());
+            System.err.println("[Neko] config not loaded: " + e.getMessage());
         }
     }
 
@@ -130,9 +130,9 @@ public final class Config {
         }
         p.setProperty("accent", String.valueOf(color));
         try (Writer w = Files.newBufferedWriter(FILE)) {
-            p.store(w, "Furaito Visuals");
+            p.store(w, "Neko Visuals");
         } catch (IOException e) {
-            System.err.println("[Furaito] config not saved: " + e.getMessage());
+            System.err.println("[Neko] config not saved: " + e.getMessage());
         }
     }
 }

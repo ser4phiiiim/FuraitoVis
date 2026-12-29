@@ -1,16 +1,23 @@
 {
   "schemaVersion": 1,
   "id": "furaito",
-  "version": "2.2.0",
-  "name": "Furaito Visuals",
+  "version": "2.2.1",
+  "name": "Neko Visuals",
   "description": "Visual client: crosshair, effects and HUD.",
   "environment": "client",
-  "mixins": ["furaito.mixins.json"],
-  "entrypoints": { "client": ["dev.furaito.Furaito"] },
+  "mixins": [
+    "furaito.mixins.json"
+  ],
+  "entrypoints": {
+    "client": [
+      "dev.furaito.Neko"
+    ]
+  },
   "depends": {
     "fabricloader": ">=0.18.1",
     "minecraft": "1.21.11",
     "java": ">=21",
     "fabric-api": "*"
-  }
+  },
+  "icon": "assets/furaito/icon.png"
 }

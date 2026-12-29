@@ -1,5 +1,7 @@
 #version 330
 
+#moj_import <minecraft:globals.glsl>
+
 uniform sampler2D InSampler;
 uniform sampler2D DepthSampler;
 
@@ -11,6 +13,7 @@ layout(std140) uniform SamplerInfo {
 
 layout(std140) uniform GlassConfig {
     float Clear;
+    float Style;
 };
 
 in vec2 texCoord;
@@ -64,5 +67,24 @@ void main() {
     vec3 tint = 0.6 + 0.4 * cos(6.2831 * (texCoord.x + texCoord.y) + vec3(0.0, 2.1, 4.2));
     color += rim * rim * (0.55 + 0.45 * tint);
     color += 0.10 * smoothstep(0.93, 1.0, sin((texCoord.x * 1.7 + texCoord.y) * 9.0)) * Clear;
+    float time = GameTime * 1200.0;
+    vec3 wheel = 0.5 + 0.5 * cos(6.2831 * (texCoord.x * 0.8 + texCoord.y + time * 0.12) + vec3(0.0, 2.1, 4.2));
+    if (Style > 3.5) {
+        vec2 p = texCoord * vec2(InSize.x / InSize.y, 1.0);
+        float cloud = 0.5 + 0.5 * sin(p.x * 9.0 + time + 3.0 * sin(p.y * 7.0 - time * 0.6));
+        vec2 cell = floor(p * 90.0);
+        float star = step(0.985, fract(sin(dot(cell, vec2(12.9898, 78.233))) * 43758.5453));
+        star *= 0.5 + 0.5 * sin(time * 3.0 + cell.x);
+        color = mix(vec3(0.05, 0.02, 0.14), vec3(0.45, 0.18, 0.65), cloud) + star + own.rgb * (1.0 - Clear) * 0.5 + rim * vec3(0.6, 0.5, 1.0);
+    } else if (Style > 2.5) {
+        color = mix(own.rgb, wheel * (0.45 + dot(own.rgb, vec3(0.6))), Clear) + rim * 0.4;
+    } else if (Style > 1.5) {
+        color = own.rgb * (1.0 - 0.75 * Clear) + wheel * clamp(rim * 2.2, 0.0, 1.0);
+    } else if (Style > 0.5) {
+        vec2 wave = vec2(sin(texCoord.y * 38.0 + time * 3.0), cos(texCoord.x * 31.0 + time * 2.4)) * 0.012;
+        vec3 liquid = vec3(texture(InSampler, texCoord + wave * 1.3).r, texture(InSampler, texCoord + wave).g,
+                texture(InSampler, texCoord + wave * 0.7).b);
+        color = mix(color, liquid * vec3(0.75, 0.95, 1.15) + rim * 0.5, 0.45 * Clear);
+    }
     fragColor = vec4(min(color, 1.0), 1.0);
 }

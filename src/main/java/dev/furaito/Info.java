@@ -12,7 +12,9 @@ public final class Info {
             case NO_RENDER -> "Убирает лишнее с экрана";
             case KILL_EFFECT -> "Эффект, когда цель умирает после твоего удара";
             case SWING -> "Другие анимации удара";
-            case GLASS_HANDS -> "Стеклянные руки и предмет в них";
+            case GLASS_HANDS -> "Шейдер на руках и предмете";
+            case SKY_SHADER -> "Живое небо вместо обычного";
+            case DISCORD -> "Показывает сервер в статусе Discord";
             case GLINT -> "Свой блеск зачарованных вещей";
             case ANIME_MODEL -> "Персонаж вместо твоей модели (F5)";
             case DEATH_POINT -> "Луч на месте последней смерти";

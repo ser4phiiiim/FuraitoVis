@@ -43,7 +43,7 @@ final class Island {
         int h = Math.round(height);
         Hud.Element e = Hud.Element.WATERMARK;
         Hud.place(e, context, w, h, (context.getScaledWindowWidth() - w) / 2, 6);
-        Ui.glass(context, e.x, e.y, w, h, h / 2f, Hud.back());
+        Ui.panel(context, e.x, e.y, w, h, h / 2f, Hud.back());
 
         context.enableScissor(e.x, e.y, e.x + w, e.y + h);
         // The old view fades out before the new one appears, so the two never overlap.

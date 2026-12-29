@@ -1,7 +1,7 @@
 name: build
 on:
   push:
-    branches: [main, dev]
+    branches: [main, dev, beta]
   workflow_dispatch:
 permissions:
   contents: write
@@ -33,5 +33,13 @@ jobs:
             gh release upload "v$VERSION" furaito-visuals.jar --clobber
             gh release edit "v$VERSION" --notes-file RELEASE_NOTES.md
           else
-            gh release create "v$VERSION" furaito-visuals.jar --target "$GITHUB_SHA" --title "Furaito Visuals $VERSION" --notes-file RELEASE_NOTES.md
+            gh release create "v$VERSION" furaito-visuals.jar --target "$GITHUB_SHA" --title "Neko Visuals $VERSION" --notes-file RELEASE_NOTES.md
           fi
+      - name: beta release
+        if: github.ref == 'refs/heads/beta'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION=$(sed -n "s/^version = '\(.*\)'/\1/p" build.gradle)
+          cp "build/libs/furaito-visuals-$VERSION.jar" furaito-visuals.jar
+          gh release create "v$VERSION-beta.${{ github.run_number }}" furaito-visuals.jar --prerelease --target "$GITHUB_SHA" --title "Neko Visuals $VERSION beta ${{ github.run_number }}" --notes-file RELEASE_NOTES.md

@@ -26,7 +26,7 @@ public final class DeathPoint {
         if (now && !dead && Module.DEATH_POINT.enabled) {
             place = new Vec3d(client.player.getX(), client.player.getY(), client.player.getZ());
             dimension = client.world.getRegistryKey().getValue().toString();
-            client.player.sendMessage(Text.literal("[Furaito] Смерть на x" + (int) Math.floor(place.x) + " y"
+            client.player.sendMessage(Text.literal("[Neko] Смерть на x" + (int) Math.floor(place.x) + " y"
                     + (int) Math.floor(place.y) + " z" + (int) Math.floor(place.z)), false);
         }
         dead = now;

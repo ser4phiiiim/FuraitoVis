@@ -24,7 +24,7 @@ import java.util.concurrent.Executors;
 
 public class ServerScreen extends Page {
     private static final ExecutorService PINGS = Executors.newFixedThreadPool(4, r -> {
-        Thread thread = new Thread(r, "Furaito ping");
+        Thread thread = new Thread(r, "Neko ping");
         thread.setDaemon(true);
         return thread;
     });

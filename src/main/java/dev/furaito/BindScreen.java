@@ -79,7 +79,7 @@ public class BindScreen extends Page {
 
     private void choose(int code) {
         chosen = code;
-        set("macro", Binds.macro(code));
+        set("macro", "");
     }
 
     /** The names of the game's own actions on this key. */
@@ -121,7 +121,7 @@ public class BindScreen extends Page {
         float top = 36;
         Ui.centered(context, "Keybinds", (int) (vw / 2), 12, Ui.fade(0xFFFFFFFF, appear(0)));
         button(context, "Назад", left, 6, 60, false, () -> leave(parent));
-        Ui.glass(context, left - 8, top - 8, 552, UNIT * 6.15f + 14, 12, 0xC0101014);
+        Ui.panel(context, left - 8, top - 8, 552, UNIT * 6.15f + 14, 12, Ui.window());
         float p = appear(60);
         for (Key k : KEYS) {
             key(context, k.label, k.code, left + k.x * UNIT, top + k.y * UNIT + (1 - p) * 14, k.w * UNIT - 2, UNIT - 2);
@@ -140,35 +140,70 @@ public class BindScreen extends Page {
         key(context, "M4", Binds.MOUSE + 3, mx - 8, my + 80, 26, 18);
 
         float py = top + UNIT * 6.15f + 14;
-        Ui.glass(context, left - 8, py, 552, vh - py - 6, 12, 0xC0101014);
+        float ph = vh - py - 6;
+        Ui.panel(context, left - 8, py, 272, ph, 12, Ui.window());
+        Ui.panel(context, left + 272, py, 272, ph, 12, Ui.window());
         if (chosen < 0) {
-            Ui.centered(context, "Нажми на клавишу или кнопку мыши", (int) (vw / 2), (int) py + 30, 0xFFFFFFFF);
-            Ui.centered(context, "Цветные: твои бинды. Синие: заняты самой игрой", (int) (vw / 2), (int) py + 46, 0xA0FFFFFF);
+            Ui.centered(context, "Нажми на клавишу", (int) left + 128, (int) py + 24, Ui.text());
+            Ui.centered(context, "или кнопку мыши", (int) left + 128, (int) py + 38, Ui.dim());
+            Ui.text(context, "Твои бинды", (int) left + 282, (int) py + 8, Ui.text());
+            float by = py + 22;
+            for (Module m : Module.values()) {
+                if (m.key < 0 || by > py + ph - 14) continue;
+                Ui.text(context, Hud.keyName(m.key), (int) left + 282, (int) by, Ui.accent());
+                Ui.text(context, m.title, (int) left + 370, (int) by, Ui.text());
+                by += 13;
+            }
             return;
         }
-        Binds.setMacro(chosen, value("macro").trim().isEmpty() ? "" : value("macro"));
         String game = vanilla(chosen);
-        Ui.text(context, cut(Hud.keyName(chosen) + (game.isEmpty() ? "" : "  (в игре: " + game + ")"), 536),
-                (int) left, (int) py + 6, 0xFFFFFFFF);
-        field(context, "macro", "Команда (/home) или сообщение в чат", left, py + 18, 440);
-        button(context, "Очистить", left + 448, py + 18, 88, false, () -> {
-            set("macro", "");
+        Ui.text(context, cut(Hud.keyName(chosen) + (game.isEmpty() ? "" : "  (в игре: " + game + ")"), 250),
+                (int) left, (int) py + 6, Ui.text());
+        List<String> steps = new ArrayList<>();
+        for (String step : Binds.macro(chosen).split("\n")) if (!step.isBlank()) steps.add(step);
+        float row = Math.min(14, (ph - 66) / Binds.MAX_STEPS);
+        for (int i = 0; i < steps.size(); i++) {
+            int index = i;
+            float y = py + 20 + i * row;
+            Ui.round(context, left, y, 256, row - 2, 4, Ui.card());
+            Ui.text(context, cut((i + 1) + ". " + steps.get(i), 232), (int) left + 5, (int) (y + row / 2 - 5), Ui.text());
+            Ui.text(context, "x", (int) left + 245, (int) (y + row / 2 - 5), Ui.dim());
+            hit(left + 238, y, 18, row - 2, () -> {
+                steps.remove(index);
+                Binds.setMacro(chosen, String.join("\n", steps));
+            });
+        }
+        if (steps.size() < Binds.MAX_STEPS) {
+            float y = vh - 34;
+            field(context, "macro", "/команда или сообщение", left, y, 208);
+            button(context, "+", left + 212, y, 44, true, () -> {
+                if (value("macro").isBlank()) return;
+                steps.add(value("macro").trim());
+                Binds.setMacro(chosen, String.join("\n", steps));
+                set("macro", "");
+            });
+        }
+        Ui.text(context, "Модуль на клавише", (int) left + 282, (int) py + 6, Ui.text());
+        button(context, "Очистить", left + 472, py + 2, 60, false, () -> {
             Binds.setMacro(chosen, "");
             for (Module m : Module.values()) if (m.key == chosen) m.key = -1;
         });
         Module[] modules = Module.values();
-        int columns = 6;
-        int rows = (modules.length + columns - 1) / columns;
-        float step = Math.min(17, (vh - py - 54) / rows);
+        int rows = (modules.length + 2) / 3;
+        float step = Math.min(15, (ph - 28) / rows);
         for (int i = 0; i < modules.length; i++) {
             Module m = modules[i];
-            float x = left + (i % columns) * 90;
-            float y = py + 43 + (i / columns) * step;
+            float x = left + 280 + (i % 3) * 86;
+            float y = py + 24 + (i / 3) * step;
             boolean bound = m.key == chosen;
-            boolean hover = over(x, y, 87, step - 2);
-            Ui.round(context, x, y, 87, step - 2, 5, bound ? Ui.accent() : hover ? 0x50FFFFFF : 0x24FFFFFF);
-            Ui.centered(context, cut(m.title, 82), (int) x + 43, (int) (y + (step - 2) / 2 - 4), bound ? Ui.onAccent() : 0xFFFFFFFF);
-            hit(x, y, 87, step - 2, () -> m.key = bound ? -1 : chosen);
+            boolean hover = over(x, y, 83, step - 1);
+            Ui.round(context, x, y, 83, step - 1, 4, bound ? Ui.accent() : hover ? Ui.cardHover() : Ui.card());
+            context.getMatrices().pushMatrix();
+            context.getMatrices().translate(x + 41.5f, y + step / 2 - 3.5f);
+            context.getMatrices().scale(0.75f, 0.75f);
+            Ui.centered(context, cut(m.title, 104), 0, 0, bound ? Ui.onAccent() : Ui.text());
+            context.getMatrices().popMatrix();
+            hit(x, y, 83, step - 1, () -> m.key = bound ? -1 : chosen);
         }
     }
 

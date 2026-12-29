@@ -14,7 +14,7 @@ public class HudEditor extends Screen {
     private long leaving;
 
     public HudEditor() {
-        super(Text.literal("HUD Furaito"));
+        super(Text.literal("HUD Neko"));
     }
 
     /** No blur here: the game and the HUD have to stay sharp. */

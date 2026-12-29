@@ -1,5 +1,7 @@
 package dev.furaito;
 
+import net.minecraft.client.render.OverlayTexture;
+import net.minecraft.util.Identifier;
 import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderContext;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.network.AbstractClientPlayerEntity;
@@ -123,12 +125,14 @@ public final class Cosmetics {
             float bodyYaw = MathHelper.lerpAngleDegrees(tick, player.lastBodyYaw, player.bodyYaw);
             float headYaw = MathHelper.lerpAngleDegrees(tick, player.lastHeadYaw, player.headYaw);
 
-            if (buffer == null) buffer = context.consumers().getBuffer(RenderLayers.debugQuads());
+            if (buffer == null) buffer = context.consumers().getBuffer(RenderLayers.entityCutoutNoCull(Identifier.of("furaito", "textures/white.png")));
             MatrixStack.Entry entry = context.matrices().peek();
             Model head = new Model(buffer, entry, feet.add(0, 1.5 * SCALE - sneak, 0), headYaw, player.getPitch(tick));
             Model body = new Model(buffer, entry, feet.add(0, -sneak * 0.7, 0), bodyYaw, 0);
 
-            if (own && AnimeModel.draws(player)) {
+            int character = AnimeModel.of(player);
+            if (character >= 0) {
+                AnimeModel.use(character);
                 AnimeModel.head(head);
                 AnimeModel.body(body);
                 float walk = player.limbAnimator.getAnimationProgress(tick);
@@ -530,7 +534,8 @@ public final class Cosmetics {
             double turn = Math.toRadians(yaw);
             double wx = pivot.x - Math.cos(turn) * lx - Math.sin(turn) * z;
             double wz = pivot.z - Math.sin(turn) * lx + Math.cos(turn) * z;
-            buffer.vertex(entry, (float) wx, (float) (pivot.y + y), (float) wz).color(color);
+            buffer.vertex(entry, (float) wx, (float) (pivot.y + y), (float) wz).color(color).texture(0.5f, 0.5f)
+                    .overlay(OverlayTexture.DEFAULT_UV).light(15728880).normal(entry, 0, 1, 0);
         }
     }
 }

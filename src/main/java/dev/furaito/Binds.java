@@ -17,6 +17,15 @@ public final class Binds {
     private static final String PREFIX = "opt.macro.";
     private static final Set<String> HELD = new HashSet<>();
 
+    public static final int MAX_STEPS = 8;
+    private static final java.util.ArrayDeque<String> QUEUE = new java.util.ArrayDeque<>();
+    private static int pause;
+
+    private static void send(MinecraftClient client, String text) {
+        if (text.startsWith("/") && text.length() > 1) client.player.networkHandler.sendChatCommand(text.substring(1));
+        else if (!text.isEmpty() && !text.startsWith("/")) client.player.networkHandler.sendChatMessage(text);
+    }
+
     public static boolean down(MinecraftClient client, int code) {
         long window = GLFW.glfwGetCurrentContext();
         if (code >= MOUSE) return GLFW.glfwGetMouseButton(window, code - MOUSE) == GLFW.GLFW_PRESS;
@@ -42,6 +51,13 @@ public final class Binds {
     }
 
     public static void tick(MinecraftClient client) {
+        if (client.player == null) QUEUE.clear();
+        // Half a second between the steps, so that servers do not take it for spam.
+        if (pause > 0) pause--;
+        else if (!QUEUE.isEmpty()) {
+            send(client, QUEUE.poll());
+            pause = 10;
+        }
         for (String name : Config.extra.stringPropertyNames()) {
             if (!name.startsWith(PREFIX)) continue;
             int code;
@@ -53,9 +69,9 @@ public final class Binds {
             if (!down(client, code)) HELD.remove(name);
             // Only a new press outside of menus and chat sends anything.
             else if (HELD.add(name) && client.currentScreen == null && client.player != null) {
-                String text = Config.extra.getProperty(name, "").trim();
-                if (text.startsWith("/") && text.length() > 1) client.player.networkHandler.sendChatCommand(text.substring(1));
-                else if (!text.isEmpty() && !text.startsWith("/")) client.player.networkHandler.sendChatMessage(text);
+                for (String step : Config.extra.getProperty(name, "").split("\n")) {
+                    if (!step.isBlank() && QUEUE.size() < MAX_STEPS * 2) QUEUE.add(step.trim());
+                }
             }
         }
     }

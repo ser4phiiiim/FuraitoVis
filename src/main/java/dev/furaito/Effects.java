@@ -114,8 +114,10 @@ public final class Effects {
             boolean dead = lastTarget.isDead() || lastTarget.deathTime > 0 || gone;
             if (dead) {
                 if (Module.KILL_EFFECT.enabled) {
-                    if (Module.KILL_EFFECT.setting(0) == 4) totem(client, lastTarget.getEntityPos());
-                    else Sparks.kill(lastTarget.getEntityPos(), Module.KILL_EFFECT.setting(0));
+                    int kind = Plus.limit(Module.KILL_EFFECT.setting(0), 8);
+                    if (kind >= 5) KillFx.spawn(lastTarget.getEntityPos(), kind);
+                    else if (kind == 4) totem(client, lastTarget.getEntityPos());
+                    else Sparks.kill(lastTarget.getEntityPos(), kind);
                 }
                 lastTarget = null;
             } else if (System.currentTimeMillis() - hitTime > 5000) {
