@@ -151,7 +151,9 @@ public final class Cosmetics {
             int character = AnimeModel.of(player);
             if (character >= 0) {
                 AnimeModel.use(character);
-                AnimeModel.head(head);
+                Model big = head;
+                AnimeModel.head((x1, y1, z1, x2, y2, z2, c) -> big.box(x1 * AnimeModel.HEAD, y1 * AnimeModel.HEAD, z1 * AnimeModel.HEAD,
+                        x2 * AnimeModel.HEAD, y2 * AnimeModel.HEAD, z2 * AnimeModel.HEAD, c));
                 AnimeModel.body(body);
                 float walk = player.limbAnimator.getAnimationProgress(tick);
                 double amount = Math.min(1, player.limbAnimator.getAmplitude(tick));
@@ -168,7 +170,14 @@ public final class Cosmetics {
             for (Category category : Category.values()) {
                 int item = own ? category.selected() : look.items()[category.ordinal()];
                 if (item > 0 && !Gear.is(category) && (!own || Plus.lock(category, item) == null)) {
-                    build(category, item - 1, category.onHead ? head : body,
+                    Boxes target = category.onHead ? head : body;
+                    if (category.onHead && character >= 0) {
+                        // Hats and glasses grow together with the doll's head.
+                        Model plain = head;
+                        double k = AnimeModel.HEAD;
+                        target = (x1, y1, z1, x2, y2, z2, c) -> plain.box(x1 * k, y1 * k, z1 * k, x2 * k, y2 * k, z2 * k, c);
+                    }
+                    build(category, item - 1, target,
                             own ? color(category.colorOption()) : look.colors()[category.ordinal()]);
                 }
             }
@@ -706,7 +715,7 @@ public final class Cosmetics {
     }
 
     /** Draws the boxes of a body part in the world. */
-    private record Model(VertexConsumer buffer, MatrixStack.Entry entry, Vec3d pivot, float yaw, float pitch) implements Boxes {
+    record Model(VertexConsumer buffer, MatrixStack.Entry entry, Vec3d pivot, float yaw, float pitch) implements Boxes {
         @Override
         public void box(double x1, double y1, double z1, double x2, double y2, double z2, int color) {
             double[][] p = {

@@ -21,6 +21,10 @@ public final class Config {
     public static final int OWN = COLORS.length;
 
     public static int rgb() {
+        if (Module.RAINBOW.active()) {
+            float speed = new float[]{12000, 6000, 3000}[Module.RAINBOW.setting(0)];
+            return java.awt.Color.HSBtoRGB(System.currentTimeMillis() % (long) speed / speed, 0.5f, 1f) & 0xFFFFFF;
+        }
         if (color != OWN) return COLORS[color];
         try {
             return Integer.parseInt(extra.getProperty("opt.hex", "FFFFFF"), 16) & 0xFFFFFF;

@@ -52,7 +52,7 @@ public enum Module {
             new Setting("Стиль", 0, "Аврора", "Цвет клиента", "Радуга", "Огонь", "Лёд", "Звёзды")),
     ANIME_MODEL("Anime Model", Tab.VISUALS, false,
             new Setting("Персонаж", 0, "Сакура", "Юки", "Неко", "Горничная", "Кицунэ", "Ведьма", "Демонесса",
-                    "Ангел", "Ниндзя", "Робот", "Панда")),
+                    "Ангел", "Ниндзя", "Робот", "Панда", "Зайка (Plus)", "Небесная (Plus)", "Готика (Plus)")),
     DEATH_POINT("Death Point", Tab.WORLD, true),
 
     JUMP_CIRCLES("Jump Circles", Tab.WORLD, true,
@@ -128,10 +128,19 @@ public enum Module {
     SMOOTH_F5("Smooth F5", Tab.UTILS, true,
             new Setting("Скорость", 1, "Медленно", "Обычно", "Быстро")),
     SMOOTH_TAB("Smooth Tab", Tab.UTILS, true,
+            new Setting("Скорость", 1, "Медленно", "Обычно", "Быстро")),
+    AURA("Aura", Tab.PLUS, false,
+            new Setting("Вид", 0, "Искры", "Сердца", "Орбиты"),
+            new Setting("Цвет", 1, "Клиента", "Радуга")),
+    STEPS("Magic Steps", Tab.PLUS, false,
+            new Setting("След", 0, "Сердца", "Звёзды", "Ноты", "Сакура", "Души")),
+    HIT_SOUND("Hit Sound", Tab.PLUS, false,
+            new Setting("Звук", 0, "Кристалл", "Опыт", "Поп", "Дзынь")),
+    RAINBOW("Rainbow Client", Tab.PLUS, false,
             new Setting("Скорость", 1, "Медленно", "Обычно", "Быстро"));
 
     public enum Tab {
-        VISUALS("Visuals"), WORLD("World"), HUD("HUD"), UTILS("Utilities"), COSMETICS("Cosmetics");
+        VISUALS("Visuals"), WORLD("World"), HUD("HUD"), UTILS("Utilities"), PLUS("Neko+"), COSMETICS("Cosmetics");
 
         public final String title;
 
@@ -150,6 +159,11 @@ public enum Module {
         this.tab = tab;
         this.enabled = enabled;
         this.settings = settings;
+    }
+
+    /** Switched on, and for the Neko+ tab also paid for. */
+    public boolean active() {
+        return enabled && (tab != Tab.PLUS || Cloud.plus);
     }
 
     /** Color for the sky and fog options. */

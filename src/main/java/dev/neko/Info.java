@@ -52,6 +52,10 @@ public final class Info {
             case OPTIMIZER -> "Меньше лишней графики ради FPS";
             case SMOOTH_F5 -> "Камера плавно отъезжает при F5";
             case SMOOTH_TAB -> "Список игроков плавно выезжает";
+            case AURA -> "Искры вокруг тебя, видно в F5";
+            case STEPS -> "След из частиц под ногами";
+            case HIT_SOUND -> "Свой звук при ударе";
+            case RAINBOW -> "Цвет клиента переливается";
         };
     }
 

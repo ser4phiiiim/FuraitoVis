@@ -41,7 +41,7 @@ public class ClickGui extends Screen {
     private Runnable after;
     /** The change of view that waits for the old view to slide away. */
     private Runnable pending;
-    private static final String[] TAB_ICONS = {"eye", "globe", "hud", "gear", "hat"};
+    private static final String[] TAB_ICONS = {"eye", "globe", "hud", "gear", "bolt", "hat"};
 
     /** A clickable place; the list is rebuilt on every frame together with the picture. */
     private record Hit(int x, int y, int w, int h, IntConsumer action) {}
@@ -162,7 +162,7 @@ public class ClickGui extends Screen {
         // Without animations every value jumps to its end at once.
         if (Ui.option("animations", 0, 2) == 1) step = 1;
         opened = closing ? Math.max(0f, opened - step / 0.18f) : Math.min(1f, opened + step / 0.22f);
-        shown = pending != null ? Math.max(0f, shown - step / 0.1f) : Math.min(1f, shown + step / 0.2f);
+        shown = pending != null ? Math.max(0f, shown - step / 0.1f) : Math.min(1f, shown + step / 0.38f);
         if (pending != null && shown == 0) {
             Runnable action = pending;
             pending = null;
@@ -182,13 +182,13 @@ public class ClickGui extends Screen {
         context.getMatrices().scale(scale, scale);
         context.getMatrices().translate(-width / 2f, -height / 2f);
 
-        Ui.round(context, x - 3, y - 1, W + 6, H + 7, 15, 0x28000000);
-        Ui.round(context, x - 1, y, W + 2, H + 2, 13, 0x30000000);
-        Ui.round(context, x - 0.6f, y - 0.6f, W + 1.2f, H + 1.2f, 13, Ui.line());
-        Ui.round(context, x, y, W, H, 12, Ui.window());
+        // The sections and the content are two separate panels, as in CS menus.
+        backdrop(context, x, y, SIDE - 6);
+        backdrop(context, x + SIDE + 1, y, W - SIDE - 1);
         // Slowly falling stars, the same as on the site.
         if (!Ui.light()) for (int i = 0; i < 45; i++) {
             int px = x + 6 + (i * 97) % (W - 12);
+            if (px >= x + SIDE - 8 && px < x + SIDE + 4) continue;
             int py = y + 6 + (int) ((i * 53 + System.currentTimeMillis() / (90 + i % 5 * 30)) % (H - 12));
             context.fill(px, py, px + 1, py + 1, i % 3 == 0 ? 0x70FFFFFF : 0x38FFFFFF);
         }
@@ -226,6 +226,25 @@ public class ClickGui extends Screen {
         }
     }
 
+    private static void backdrop(DrawContext context, int x, int y, int w) {
+        Ui.round(context, x - 3, y - 1, w + 6, H + 7, 15, 0x28000000);
+        Ui.round(context, x - 1, y, w + 2, H + 2, 13, 0x30000000);
+        Ui.round(context, x - 0.6f, y - 0.6f, w + 1.2f, H + 1.2f, 13, Ui.line());
+        Ui.round(context, x, y, w, H, 12, Ui.window());
+    }
+
+    /** How far the piece number i of a new view has appeared: they come one after another. */
+    private float appear(int i) {
+        return ease(Math.max(0, Math.min(1, shown * 2.2f - Math.min(i, 12) * 0.1f)));
+    }
+
+    /** A soft haze over a piece that is still appearing. */
+    private static void haze(DrawContext context, int x, int y, int w, int h, float p) {
+        if (p >= 1) return;
+        int color = (int) ((1 - p) * 230) << 24 | Ui.window() & 0xFFFFFF;
+        Ui.round(context, x - 2, y - 2, w + 4, h + 4, 10, color);
+    }
+
     @Override
     public void close() {
         if (Ui.option("animations", 0, 2) == 1) super.close();
@@ -239,11 +258,11 @@ public class ClickGui extends Screen {
         Ui.icon(context, icon, x + 15, y + 4, 10, Ui.text());
         Ui.text(context, title, x + 30, y + 5, Ui.text());
         if (!count.isEmpty()) Ui.text(context, count, x + SIDE - 15 - Ui.width(count), y + 5, Ui.dim());
+        if (chosen) Ui.round(context, x + SIDE - 9, y + 3, 3, 12, 1, Ui.accent());
         hit(x + 10, y, SIDE - 20, 18, action);
     }
 
     private void header(DrawContext context, int x, int y) {
-        Ui.panel(context, x + 5, y + 5, SIDE - 10, H - 10, 10, Ui.window());
         Ui.icon(context, "cat", x + 15, y + 13, 14, Ui.accent());
         Ui.title(context, "Neko", x + 34, y + 16, Ui.text());
 
@@ -254,19 +273,19 @@ public class ClickGui extends Screen {
         for (Module.Tab t : Module.Tab.values()) {
             int on = 0;
             for (Module m : Module.values()) if (m.tab == t && m.enabled) on++;
-            row(context, x, y + 60 + t.ordinal() * 20, t.title, TAB_ICONS[t.ordinal()], t == tab && page == 0,
+            row(context, x, y + 58 + t.ordinal() * 19, t.title, TAB_ICONS[t.ordinal()], t == tab && page == 0,
                     on > 0 ? "" + on : "", button -> {
                 open(0, t);
             });
         }
-        Ui.text(context, "Настройки", x + 14, y + 165, Ui.dim());
-        row(context, x, y + 175, "Конфиги", "cloud", false, "",
+        Ui.text(context, "Настройки", x + 14, y + 176, Ui.dim());
+        row(context, x, y + 187, "Конфиги", "cloud", false, "",
                 button -> leaveTo(() -> client.setScreen(new SocialScreen(new ClickGui(), true))));
-        row(context, x, y + 194, "Друзья", "users", false, "",
+        row(context, x, y + 206, "Друзья", "users", false, "",
                 button -> leaveTo(() -> client.setScreen(new SocialScreen(new ClickGui(), false))));
-        row(context, x, y + 213, "Вид меню", "sliders", page == LOOK, "", button -> open(LOOK));
-        row(context, x, y + 232, "Редактор HUD", "hud", false, "", button -> leaveTo(() -> client.setScreen(new HudEditor())));
-        row(context, x, y + 251, "Поиск", "search", !search.isEmpty(), "", button -> open(ALL));
+        row(context, x, y + 225, "Вид меню", "sliders", page == LOOK, "", button -> open(LOOK));
+        row(context, x, y + 244, "Редактор HUD", "hud", false, "", button -> leaveTo(() -> client.setScreen(new HudEditor())));
+        row(context, x, y + 263, "Поиск", "search", !search.isEmpty(), "", button -> open(ALL));
 
         String title = !search.isEmpty() ? "Поиск" : page == PROFILE ? "Профиль" : page == LOOK ? "Вид меню" : page == ALL ? "Все" : tab.title;
         String icon = !search.isEmpty() ? "search" : page == PROFILE ? "cat" : page == LOOK ? "sliders"
@@ -459,7 +478,7 @@ public class ClickGui extends Screen {
 
     /** The height of a card: a title, what it does and one line for every setting. */
     private static int cardHeight(Module m, boolean full) {
-        return full ? 36 + m.settings.length * 17 + (m.settings.length > 0 ? 3 : 0) : 24;
+        return full ? 38 + m.settings.length * 17 + (m.settings.length > 0 ? 3 : 0) : 24;
     }
 
     private int modules(DrawContext context, int x, int y) {
@@ -468,6 +487,7 @@ public class ClickGui extends Screen {
         boolean compact = Ui.option("compact", 0, 2) == 1;
         if (list.isEmpty()) Ui.centered(context, "Ничего не найдено", x + (W - SIDE) / 2, y + 20, Ui.dim());
         int[] columns = new int[3];
+        int number = 0;
         for (Module m : list) {
             boolean full = !compact || unfolded.contains(m);
             int h = cardHeight(m, full);
@@ -478,7 +498,10 @@ public class ClickGui extends Screen {
             int my = y + columns[column];
             columns[column] += h + 6;
             if (my + h < top() + TOP || my > top() + BOTTOM) continue;
+            float p = appear(number++);
+            my += Math.round((1 - p) * 16);
             card(context, m, mx, my, wide, h, full, compact);
+            haze(context, mx, my, wide, h, p);
         }
         return Math.max(columns[0], Math.max(columns[1], columns[2]));
     }
@@ -488,7 +511,11 @@ public class ClickGui extends Screen {
         float on = animate("on" + m, m.enabled ? 1 : 0, m.enabled ? 1 : 0);
         Ui.panel(context, x, y, w, h, 9, Ui.mix(Ui.card(), Ui.cardHover(), glow * 0.35f));
 
+        boolean locked = m.tab == Module.Tab.PLUS && !Cloud.plus;
+        if (full) context.fill(x + 1, y + 21, x + w - 1, y + 22, Ui.line());
+        if (locked && hover(x, y, w, h)) hint = "Нужен Neko Plus: оформляется в кабинете на сайте";
         contentHit(x, y, w, full ? 34 : h, button -> {
+            if (locked) return;
             if (button == 0) {
                 m.enabled = !m.enabled;
                 Extras.toggled(m.enabled);
@@ -505,13 +532,16 @@ public class ClickGui extends Screen {
             if (button == 1) m.key = -1;
             else binding = m;
         });
-        toggle(context, x + w - 30, y + 6, on);
+        if (locked) {
+            Ui.round(context, x + w - 30, y + 6, 26, 14, 7, Ui.accent());
+            Ui.text(context, "Plus", x + w - 17 - Ui.width("Plus") / 2, y + 9, Ui.onAccent());
+        } else toggle(context, x + w - 30, y + 6, on);
         if (!full) return;
-        Ui.text(context, fitText(Info.of(m), w - 16), x + 8, y + 22, Ui.dim());
+        Ui.text(context, fitText(Info.of(m), w - 16), x + 8, y + 25, Ui.dim());
 
         for (int i = 0; i < m.settings.length; i++) {
             Setting s = m.settings[i];
-            int ry = y + 36 + i * 17;
+            int ry = y + 38 + i * 17;
             float over = animate("row" + m + i, hover(x + 4, ry, w - 8, 15) ? 1 : 0, 0);
             String value = s.value();
             int box = Math.max(44, Ui.width(value) + 18);
@@ -582,6 +612,9 @@ public class ClickGui extends Screen {
             boolean over = hover(cx, cy, 89, 54);
             float glow = animate("tile" + category + i, over ? 1 : 0, 0);
             float picked = animate("pick" + category + i, chosen ? 1 : 0, chosen ? 1 : 0);
+            float p = appear(i);
+            int rise = Math.round((1 - p) * 14);
+            cy += rise;
             if (over) hint = i > 0 ? Info.of(category, i - 1)
                     : swords && Gear.material > 0 ? "Как выбрано во «Все»" : "Снять вещь из этой категории";
 
@@ -612,6 +645,7 @@ public class ClickGui extends Screen {
                     if (over) hint = lock + ": оформляется в личном кабинете на сайте";
                 }
             }
+            haze(context, cx, cy, 89, 54, p);
             contentHit(cx, cy, 89, 54, button -> {
                 if (item > 0 && Plus.lock(category, item) != null) return;
                 int next = (swords ? Gear.chosen(category) : category.selected()) == item ? 0 : item;

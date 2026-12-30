@@ -110,6 +110,7 @@ public class Neko implements ClientModInitializer {
             Notify.tick(client);
             Minimap.tick(client);
             Weather.tick(client);
+            PlusFx.tick(client);
             Cloud.tick(client);
             Effects.tick(client);
             Extras.tick(client);
@@ -146,6 +147,7 @@ public class Neko implements ClientModInitializer {
         WorldRenderEvents.BEFORE_TRANSLUCENT.register(Cosmetics::render);
         WorldRenderEvents.BEFORE_TRANSLUCENT.register(DeathPoint::render);
         WorldRenderEvents.BEFORE_TRANSLUCENT.register(Weather::render);
+        WorldRenderEvents.BEFORE_TRANSLUCENT.register(PlusFx::render);
 
         // NoRender: the numbers are the positions of the module's options.
         hideable(VanillaHudElements.MISC_OVERLAYS, 3);
@@ -154,7 +156,10 @@ public class Neko implements ClientModInitializer {
         hideable(VanillaHudElements.STATUS_EFFECTS, 6);
 
         AttackEntityCallback.EVENT.register((player, world, hand, entity, hit) -> {
-            if (world.isClient() && !player.isSpectator()) Effects.onHit(entity);
+            if (world.isClient() && !player.isSpectator()) {
+                Effects.onHit(entity);
+                PlusFx.hit();
+            }
             return ActionResult.PASS;
         });
 
