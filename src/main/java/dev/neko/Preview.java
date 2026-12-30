@@ -1,18 +1,58 @@
 package dev.neko;
 
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.texture.NativeImage;
+import net.minecraft.client.texture.NativeImageBackedTexture;
+import net.minecraft.util.Identifier;
 
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
-/** A small 3D picture of a cosmetic item, drawn in the menu with sheared rectangles. */
+/**
+ * A small 3D picture of a cosmetic item. It is painted into a texture once and then drawn as one
+ * rectangle: thousands of small fills every frame brought the menu down to a few frames a second.
+ */
 public final class Preview {
     private record Face(float[] p, double depth, int color) {}
 
+    /** The painted area around the centre of the item, in menu units. */
+    private static final int W = 100, H = 60;
+    private static final Map<String, Identifier> CACHE = new HashMap<>();
+    private static int made;
+
     public static void draw(DrawContext context, Cosmetics.Category category, int item, int color,
                             float cx, float cy, float size) {
+        var client = MinecraftClient.getInstance();
+        // A little finer than the screen, so it stays sharp when the menu is enlarged.
+        int k = Math.max(2, Math.min(6, (int) Math.ceil(client.getWindow().getScaleFactor() * 1.15)));
+        String key = category.name() + item + ':' + color + ':' + Cosmetics.height(category) + ':' + size + ':' + k;
+        Identifier id = CACHE.get(key);
+        if (id == null) {
+            // Colours and heights make new pictures; start over before they pile up.
+            if (CACHE.size() >= 160) {
+                CACHE.values().forEach(client.getTextureManager()::destroyTexture);
+                CACHE.clear();
+            }
+            NativeImage image = new NativeImage(W * k, H * k, true);
+            for (Face face : faces(category, item, color, W / 2f, H / 2f, size)) paint(image, face, k);
+            var texture = new NativeImageBackedTexture(() -> "neko preview", image);
+            id = Identifier.of("neko", "preview/" + made++);
+            client.getTextureManager().registerTexture(id, texture);
+            texture.upload();
+            CACHE.put(key, id);
+        }
+        context.getMatrices().pushMatrix();
+        context.getMatrices().translate(cx - W / 2f, cy - H / 2f);
+        context.drawTexture(RenderPipelines.GUI_TEXTURED, id, 0, 0, 0, 0, W, H, W * k, H * k, W * k, H * k, -1);
+        context.getMatrices().popMatrix();
+    }
+
+    private static List<Face> faces(Cosmetics.Category category, int item, int color, float cx, float cy, float size) {
         List<Face> faces = new ArrayList<>();
         // Back items are shown from behind.
         double turn = category.onHead || category == Cosmetics.Category.SHOULDER ? 0.55 : Math.PI - 0.55;
@@ -54,7 +94,7 @@ public final class Preview {
         } else {
             faces.sort(Comparator.comparingDouble(Face::depth));
         }
-        for (Face face : faces) quad(context, face.p, face.color);
+        return faces;
     }
 
     private static void add(List<Face> faces, double x1, double y1, double z1, double x2, double y2, double z2,
@@ -89,17 +129,12 @@ public final class Preview {
         }
     }
 
-    /**
-     * Fills the face row by row in screen pixels. Plain upright fills only: some clients lose
-     * shapes drawn through a slanted matrix.
-     */
-    private static void quad(DrawContext context, float[] p, int color) {
-        float k = (float) MinecraftClient.getInstance().getWindow().getScaleFactor();
+    /** Fills the face row by row into the picture. */
+    private static void paint(NativeImage image, Face face, int k) {
+        float[] p = face.p;
         float top = Math.min(Math.min(p[1], p[3]), Math.min(p[5], p[7])) * k;
         float bottom = Math.max(Math.max(p[1], p[3]), Math.max(p[5], p[7])) * k;
-        context.getMatrices().pushMatrix();
-        context.getMatrices().scale(1 / k, 1 / k);
-        for (int row = Math.round(top); row < Math.round(bottom); row++) {
+        for (int row = Math.max(0, Math.round(top)); row < Math.min(image.getHeight(), Math.round(bottom)); row++) {
             float at = row + 0.5f;
             float left = Float.MAX_VALUE;
             float right = -Float.MAX_VALUE;
@@ -111,8 +146,9 @@ public final class Preview {
                 left = Math.min(left, x);
                 right = Math.max(right, x);
             }
-            if (right > left) context.fill(Math.round(left), row, Math.max(Math.round(left) + 1, Math.round(right)), row + 1, color);
+            if (right <= left) continue;
+            int to = Math.min(image.getWidth(), Math.max(Math.round(left) + 1, Math.round(right)));
+            for (int column = Math.max(0, Math.round(left)); column < to; column++) image.setColorArgb(column, row, face.color);
         }
-        context.getMatrices().popMatrix();
     }
 }
