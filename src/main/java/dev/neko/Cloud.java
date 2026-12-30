@@ -265,13 +265,16 @@ public final class Cloud {
     private static String cosmetics() {
         StringBuilder out = new StringBuilder();
         for (Cosmetics.Category c : Cosmetics.Category.values()) {
+            if (c == Cosmetics.Category.ARMOR) continue;
             int color = c.colorOption();
             // "Color of the client" means the color of its owner, so the real color is sent.
             out.append(c.selected()).append(':').append(Cosmetics.color(color) & 0xFFFFFF).append(',');
         }
         if (Module.ANIME_MODEL.enabled) out.append('m').append(Module.ANIME_MODEL.setting(0)).append(',');
         out.append('h');
-        for (Cosmetics.Category c : Cosmetics.Category.values()) out.append(Cosmetics.height(c)).append(';');
+        for (Cosmetics.Category c : Cosmetics.Category.values()) {
+            if (c != Cosmetics.Category.ARMOR) out.append(Cosmetics.height(c)).append(';');
+        }
         // Older versions read the last number as the height of the glasses.
         return out.append(',').append(Cosmetics.height(Cosmetics.Category.GLASSES)).toString();
     }
@@ -284,7 +287,7 @@ public final class Cloud {
         String[] parts = string(o, "cos", 200).split(",");
         int[] heights = new int[all.length];
         try {
-            for (int i = 0; i < all.length && i + 1 < parts.length; i++) {
+            for (int i = 0; i < all.length - 1 && i + 1 < parts.length; i++) {
                 String[] pair = parts[i].split(":");
                 int item = Integer.parseInt(pair[0]);
                 items[i] = item > 0 && item <= all[i].items.length ? item : 0;

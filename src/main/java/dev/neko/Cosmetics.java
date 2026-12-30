@@ -42,7 +42,11 @@ public final class Cosmetics {
         /** Not a model on the body: replaces the look of every sword. */
         SWORD("Мечи", false, "Катана", "Алая катана", "Сакура", "Неон", "Лёд", "Огонь", "Кристалл", "Коса",
                 "Тесак", "Кинжал",
-                "Клинок бездны", "Изумрудный", "Молния", "Леденец", "Лунный", "Нефрит");
+                "Клинок бездны", "Изумрудный", "Молния", "Леденец", "Лунный", "Нефрит",
+                "Деревянный", "Каменный", "Медный", "Железный", "Золотой", "Алмазный", "Незеритовый"),
+        /** Last on purpose: it is not sent to other players, so their lists keep their places. */
+        ARMOR("Броня", false, "Кожаная", "Кольчуга", "Медная", "Железная", "Золотая", "Алмазная", "Незеритовая",
+                "Нефритовая", "Неоновая", "Сакура", "Пустота");
 
         public final String title;
         /** True when the item moves with the head, false when with the body. */
@@ -163,7 +167,7 @@ public final class Cosmetics {
             otherHeights = own ? null : look.heights();
             for (Category category : Category.values()) {
                 int item = own ? category.selected() : look.items()[category.ordinal()];
-                if (item > 0 && category != Category.SWORD && (!own || Plus.lock(category, item) == null)) {
+                if (item > 0 && !Gear.is(category) && (!own || Plus.lock(category, item) == null)) {
                     build(category, item - 1, category.onHead ? head : body,
                             own ? color(category.colorOption()) : look.colors()[category.ordinal()]);
                 }
@@ -182,7 +186,7 @@ public final class Cosmetics {
             case BACK -> back(m, item, color);
             case CAPE -> cape(m, item, color);
             case SHOULDER -> shoulder(m, item, color);
-            case SWORD -> {
+            case SWORD, ARMOR -> {
             }
         }
     }

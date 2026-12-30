@@ -2,7 +2,7 @@ package dev.neko.mixin;
 
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
-import dev.neko.Swords;
+import dev.neko.Gear;
 import net.minecraft.client.item.ItemModelManager;
 import net.minecraft.client.render.item.ItemRenderState;
 import net.minecraft.item.ItemDisplayContext;
@@ -16,6 +16,6 @@ public class ItemModelMixin {
     @WrapMethod(method = "update", require = 0)
     private void neko$sword(ItemRenderState state, ItemStack stack, ItemDisplayContext display, World world,
                                HeldItemContext holder, int seed, Operation<Void> original) {
-        original.call(state, Swords.look(stack), display, world, holder, seed);
+        original.call(state, Gear.look(stack), display, world, holder, seed);
     }
 }

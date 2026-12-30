@@ -533,8 +533,8 @@ public class ClickGui extends Screen {
 
     private int cosmetics(DrawContext context, int x, int y) {
         hint = "Выбери вещь, повторный клик снимает. Видно только тебе (F5)";
-        boolean swords = category == Cosmetics.Category.SWORD;
-        if (swords) hint = "Заменяет вид всех мечей в руке и инвентаре. Видно только тебе";
+        boolean swords = Gear.is(category);
+        if (swords) hint = "Выбери сверху материал, ниже его новый вид. Видно только тебе";
         int tx = x + 8;
         for (Cosmetics.Category c : Cosmetics.Category.values()) {
             int w = Ui.width(c.title) + 12;
@@ -557,29 +557,46 @@ public class ClickGui extends Screen {
             contentHit(colorX, y, colorWidth, 19, button -> category.nextColor());
         }
 
+        int grid = y + 25;
+        if (swords) {
+            String[] names = Gear.materials(category);
+            Gear.material = Math.min(Gear.material, names.length - 1);
+            int mx = x + 8;
+            for (int i = 0; i < names.length; i++) {
+                int material = i;
+                int w = Ui.width(names[i]) + 10;
+                boolean on = Gear.material == i;
+                Ui.round(context, mx, grid, w, 17, 8, on ? Ui.accent() : hover(mx, grid, w, 17) ? Ui.cardHover() : Ui.card());
+                Ui.text(context, names[i], mx + 5, grid + 4, on ? Ui.onAccent() : Ui.dim());
+                contentHit(mx, grid, w, 17, button -> Gear.material = material);
+                mx += w + 3;
+            }
+            grid += 22;
+        }
         for (int i = 0; i <= category.items.length; i++) {
             int item = i;
             int cx = x + 8 + (i % 5) * 93;
-            int cy = y + 25 + (i / 5) * 58;
+            int cy = grid + (i / 5) * 58;
             if (cy + 54 < top() + TOP || cy > top() + BOTTOM) continue;
-            boolean chosen = category.selected() == i;
+            boolean chosen = (swords ? Gear.chosen(category) : category.selected()) == i;
             boolean over = hover(cx, cy, 89, 54);
             float glow = animate("tile" + category + i, over ? 1 : 0, 0);
             float picked = animate("pick" + category + i, chosen ? 1 : 0, chosen ? 1 : 0);
-            if (over) hint = i == 0 ? "Снять вещь из этой категории" : Info.of(category, i - 1);
+            if (over) hint = i > 0 ? Info.of(category, i - 1)
+                    : swords && Gear.material > 0 ? "Как выбрано во «Все»" : "Снять вещь из этой категории";
 
             if (picked > 0) {
                 Ui.round(context, cx - 1.5f, cy - 1.5f, 92, 57, 9, Ui.mix(Ui.accent() & 0xFFFFFF, Ui.accent(), picked));
             }
             Ui.round(context, cx, cy, 89, 54, 8, Ui.mix(Ui.card(), Ui.cardHover(), glow));
             if (i == 0) {
-                Ui.centered(context, "Ничего", cx + 44, cy + 23, Ui.dim());
+                Ui.centered(context, swords && Gear.material > 0 ? "Как у всех" : "Ничего", cx + 44, cy + 23, Ui.dim());
             } else {
                 if (swords) {
                     context.getMatrices().pushMatrix();
                     context.getMatrices().translate(cx + 44, cy + 22 - 2 * glow);
                     context.getMatrices().scale(2, 2);
-                    context.drawItem(Swords.preview(i - 1), -8, -8);
+                    context.drawItem(Gear.preview(category, i), -8, -8);
                     context.getMatrices().popMatrix();
                 } else {
                     context.enableScissor(cx, cy, cx + 89, cy + 41);
@@ -597,12 +614,13 @@ public class ClickGui extends Screen {
             }
             contentHit(cx, cy, 89, 54, button -> {
                 if (item > 0 && Plus.lock(category, item) != null) return;
-                int next = category.selected() == item ? 0 : item;
-                category.select(next);
+                int next = (swords ? Gear.chosen(category) : category.selected()) == item ? 0 : item;
+                if (swords) Gear.choose(category, next);
+                else category.select(next);
                 Extras.toggled(next > 0);
             });
         }
-        int bottom = 25 + (category.items.length / 5 + 1) * 58;
+        int bottom = grid - y + (category.items.length / 5 + 1) * 58;
 
         if (!swords) {
             int hy = y + bottom + 2;
