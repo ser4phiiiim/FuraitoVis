@@ -129,8 +129,14 @@ public final class Minimap {
             else if (entity instanceof ItemEntity) color = 0xFFFFD54A;
             else continue;
             float r = entity instanceof PlayerEntity ? 2.2f : entity instanceof ItemEntity ? 1f : 1.6f;
-            Ui.round(context, px - r - 0.6f, py - r - 0.6f, r * 2 + 1.2f, r * 2 + 1.2f, r + 0.6f, 0xD0000000);
-            Ui.round(context, px - r, py - r, r * 2, r * 2, r, color);
+            // The rim keeps the colour: white player, red monster, green animal.
+            if (Module.MINIMAP.setting(4) == 0 && Heads.draw(context, client, entity, px, py,
+                    entity instanceof PlayerEntity ? 8 : 7, color)) {
+                r = 4;
+            } else {
+                Ui.round(context, px - r - 0.6f, py - r - 0.6f, r * 2 + 1.2f, r * 2 + 1.2f, r + 0.6f, 0xD0000000);
+                Ui.round(context, px - r, py - r, r * 2, r * 2, r, color);
+            }
             if (names) {
                 String name = entity instanceof ItemEntity item ? item.getStack().getName().getString()
                         : entity.getName().getString();

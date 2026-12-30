@@ -25,16 +25,23 @@ public final class Updater {
     private static final String FILES = "https://github.com/ser4phiiiim/FuraitoVis/releases/download/";
     /** What to tell the player; shown once, when there is a world to show it in. */
     public static volatile String message = "";
-    private static boolean started;
+    private static final int[] MINUTES = {3, 5, 10};
+    private static volatile boolean checking, done;
+    private static long last;
 
     public static void tick() {
-        if (started || !Module.AUTO_UPDATE.enabled) return;
-        started = true;
+        if (done || checking || !Module.AUTO_UPDATE.enabled) return;
+        long now = System.currentTimeMillis();
+        if (last != 0 && now - last < MINUTES[Module.AUTO_UPDATE.setting(0)] * 60_000L) return;
+        last = now;
+        checking = true;
         Thread thread = new Thread(() -> {
             try {
                 check();
             } catch (Exception e) {
                 System.err.println("[Neko] update: " + e);
+            } finally {
+                checking = false;
             }
         }, "Neko update");
         thread.setDaemon(true);
@@ -81,6 +88,8 @@ public final class Updater {
                 return;
             }
             install(old, fresh, old.resolveSibling(name));
+            // One download a launch: the jar is swapped when the game closes.
+            done = true;
             message = "Neko " + version + " скачан: перезапусти игру";
             return;
         }
