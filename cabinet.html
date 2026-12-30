@@ -66,12 +66,12 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px}dt{color:var(--dim)}
   <p class="dim" style="margin-bottom:22px">Шансы: Neko Plus на 7 дней — 5%, Корона дракона, Крылья феникса, Дракончик — по 5%, рамка профиля — 30%, значок — 50%. Дни считаются по Бишкеку (UTC+6).</p>
 
   <div class="two">
-    <form class="card" id="profile">
+    <form class="card" id="profile" autocomplete="off">
       <h2>Оформление профиля</h2>
       <input id="pname" maxlength="24" placeholder="Имя" aria-label="Имя">
       <textarea id="pbio" maxlength="160" rows="3" placeholder="О себе" aria-label="О себе"></textarea>
       <label class="dim" for="paccent">Цвет профиля</label><br>
-      <input id="paccent" type="color" style="width:60px;height:40px;padding:4px">
+      <input id="paccent" type="color" value="#ffffff" style="width:60px;height:40px;padding:4px">
       <label class="row" id="lframe"><input id="pframe" type="checkbox" style="width:auto"> Рамка</label>
       <label class="row" id="lbadge"><input id="pbadge" type="checkbox" style="width:auto"> Значок</label>
       <button class="main">Сохранить</button>
@@ -102,7 +102,9 @@ const KEY="AIzaSyApDizEVgH4ssUdXNU-8OrJNM1zpNBfR8o",DB="https://furaitovisuals-d
 const ITEMS={dragon:"Корона дракона",phoenix:"Крылья феникса",drake:"Дракончик"};
 const DOORS={d30:[1798567200000,1798653600000],d31:[1798653600000,1798740000000]};
 const $=id=>document.getElementById(id);
-let session=null,state={},timer;
+let session=null,state={me:{},doors:{},bought:{},grant:0,device:null},loaded=false,timer;
+// Nothing is saved over data that could not be read.
+function ready(){if(!loaded)throw new Error("Данные не загрузились: опубликуй новые правила базы и обнови страницу")}
 function say(t){$("msg").textContent=t;clearTimeout(timer);timer=setTimeout(()=>$("msg").textContent="",4000)}
 const store={get(){try{return localStorage.getItem("neko-auth")}catch(e){return null}},set(v){try{v?localStorage.setItem("neko-auth",v):localStorage.removeItem("neko-auth")}catch(e){}}};
 
@@ -135,7 +137,7 @@ async function load(){
   const [me,doors,grant,bought]=await Promise.all([db("GET","users/"+id),db("GET","advent/"+id),db("GET","grants/"+id),db("GET","items/"+id)]);
   state={me:me||{},doors:doors||{},grant:grant||0,bought:bought||{},device:null};
   if(state.me.mod)state.device=await db("GET","devices/"+state.me.mod).catch(()=>null);
-  draw(true);
+  loaded=true;draw(true);
 }
 function draw(fill){
   const {me,doors,grant,bought,device}=state,won=Object.values(doors).map(prize);
@@ -177,11 +179,13 @@ $("auth").onsubmit=guard(async e=>{
 });
 $("out").onclick=()=>{store.set(null);location.reload()};
 $("profile").onsubmit=guard(async()=>{
+  ready();
   const me={name:$("pname").value.trim(),bio:$("pbio").value.trim(),accent:$("paccent").value,frame:$("pframe").checked,badge:$("pbadge").checked};
   if(state.me.mod)me.mod=state.me.mod;
   await db("PUT","users/"+session.uid,me);state.me=me;draw(false);say("Профиль сохранён");
 });
 $("link").onsubmit=guard(async()=>{
+  ready();
   const code=$("code").value.trim().toUpperCase();
   if(!/^[A-Z2-9]{10}$/.test(code))throw new Error("В коде 10 знаков");
   const found=await db("GET","codes/"+code);
@@ -191,7 +195,7 @@ $("link").onsubmit=guard(async()=>{
   $("code").value="";await load();say("Клиент привязан");
 });
 for(const day of Object.keys(DOORS))$(day).querySelector("button").onclick=guard(async e=>{
-  e.target.disabled=true;
+  ready();e.target.disabled=true;
   await db("PUT",`advent/${session.uid}/${day}`,{".sv":"timestamp"});
   await load();say("Выпало: "+PRIZES[prize(state.doors[day])]);
 });
