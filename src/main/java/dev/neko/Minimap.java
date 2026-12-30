@@ -11,6 +11,7 @@ import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.mob.Monster;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.registry.tag.FluidTags;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.Heightmap;
@@ -50,7 +51,7 @@ public final class Minimap {
                 }
                 pos.set(x, y, z);
                 BlockState state = client.world.getBlockState(pos);
-                int rgb = state.getMapColor(client.world, pos).color;
+                int rgb = tone(state, client.world.getBlockState(pos).getMapColor(client.world, pos).color, x, z);
                 float light = north == Integer.MIN_VALUE || y == north ? 0.86f
                         : y > north ? Math.min(1.15f, 0.96f + (y - north) * 0.05f) : Math.max(0.5f, 0.74f - (north - y) * 0.05f);
                 north = y;
@@ -69,6 +70,26 @@ public final class Minimap {
         texture.upload();
     }
 
+    /** Calmer colours than the paper map of the game, and lava that looks like lava, not like red paint. */
+    private static int tone(BlockState state, int rgb, int x, int z) {
+        if (rgb == 0) return 0;
+        int grain = (int) ((x * 73428767L ^ z * 912931L) >>> 7 & 7);
+        if (state.getFluidState().isIn(FluidTags.LAVA)) return mix(0xC8561E, 0xF2A23A, grain / 7f);
+        if (state.getFluidState().isIn(FluidTags.WATER)) return 0x2F5F8F;
+        int r = rgb >> 16 & 255, g = rgb >> 8 & 255, b = rgb & 255;
+        int grey = (r * 30 + g * 59 + b * 11) / 100;
+        return mix(mix(rgb, grey * 0x010101, 0.22f), 0x1A2230, 0.08f);
+    }
+
+    private static int mix(int from, int to, float part) {
+        int out = 0;
+        for (int shift = 0; shift <= 16; shift += 8) {
+            int a = from >> shift & 255, b = to >> shift & 255;
+            out |= (int) (a + (b - a) * part) << shift;
+        }
+        return out;
+    }
+
     static void draw(DrawContext context, MinecraftClient client, int x, int y, int size) {
         int radius = RADII[Module.MINIMAP.setting(2)];
         float scale = size / (radius * 2f);
@@ -77,6 +98,10 @@ public final class Minimap {
         boolean turning = Module.MINIMAP.setting(3) == 1;
         float turn = turning ? (float) Math.toRadians(180 - client.player.getYaw(tick)) : 0;
         float cx = x + size / 2f, cy = y + size / 2f;
+        // A soft shadow, a dark body and a thin light rim around the map.
+        for (int i = 4; i > 0; i--) Ui.round(context, x - 4 - i, y - 4 - i + 2, size + 8 + i * 2, size + 8 + i * 2, 12 + i, 0x14000000);
+        Ui.round(context, x - 4, y - 4, size + 8, size + 8, 12, 0x66FFFFFF);
+        Ui.round(context, x - 3, y - 3, size + 6, size + 6, 11, 0xF20C0E13);
         context.enableScissor(x, y, x + size, y + size);
         if (texture != null && Module.MINIMAP.setting(0) == 1) {
             context.getMatrices().pushMatrix();
@@ -124,9 +149,28 @@ public final class Minimap {
         if (!turning) context.getMatrices().rotate((float) Math.toRadians(client.player.getYaw(tick) + 180));
         for (int i = 0; i < 8; i++) context.fill(-i / 2 - 1, i - 4, i / 2 + 1, i - 3, Config.accent());
         context.getMatrices().popMatrix();
-        Ui.centered(context, "С", (int) (cx + Math.sin(turn) * (size / 2f - 7)), (int) (cy - Math.cos(turn) * (size / 2f - 7)) - 4, 0xFFFFFFFF);
+        // Edges fade into the frame.
+        for (int i = 0; i < 9; i++) {
+            int shade = (90 - i * 10) << 24 | 0x0C0E13;
+            context.fill(x + i, y + i, x + size - i, y + i + 1, shade);
+            context.fill(x + i, y + size - i - 1, x + size - i, y + size - i, shade);
+            context.fill(x + i, y + i + 1, x + i + 1, y + size - i - 1, shade);
+            context.fill(x + size - i - 1, y + i + 1, x + size - i, y + size - i - 1, shade);
+        }
         context.disableScissor();
-        Ui.centered(context, client.player.getBlockX() + ", " + client.player.getBlockY() + ", " + client.player.getBlockZ(),
-                x + size / 2, y + size + 6, 0xFFFFFFFF);
+        String[] sides = {"С", "В", "Ю", "З"};
+        for (int i = 0; i < 4; i++) {
+            double a = turn + i * Math.PI / 2;
+            double sx = Math.sin(a), sy = -Math.cos(a);
+            // Slide the letter along the square edge in its direction.
+            double reach = (size / 2.0 - 1) / Math.max(Math.abs(sx), Math.abs(sy));
+            int lx = (int) (cx + sx * reach), ly = (int) (cy + sy * reach);
+            Ui.round(context, lx - 6, ly - 6, 12, 12, 6, i == 0 ? Config.accent() : 0xF20C0E13);
+            Ui.centered(context, sides[i], lx, ly - 4, i == 0 ? 0xFF0C0E13 : 0xFFC9CDD6);
+        }
+        String at = client.player.getBlockX() + "  " + client.player.getBlockY() + "  " + client.player.getBlockZ();
+        int w = Ui.width(at) + 14;
+        Ui.round(context, x + (size - w) / 2f, y + size + 8, w, 14, 7, 0xF20C0E13);
+        Ui.centered(context, at, x + size / 2, y + size + 11, 0xFFE8EAF0);
     }
 }

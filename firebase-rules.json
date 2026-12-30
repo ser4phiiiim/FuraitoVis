@@ -2,7 +2,6 @@
   "rules": {
     ".read": false,
     ".write": false,
-
     "online": {
       ".read": true,
       "$uid": {
@@ -10,70 +9,198 @@
         ".validate": "newData.val() === now"
       }
     },
-
     "plus": {
-      "$nick": { ".read": "auth != null" }
+      "$nick": {
+        ".read": "auth != null"
+      }
     },
-
     "players": {
       "$nick": {
         ".read": "auth != null",
         ".write": "auth != null && ((!data.exists() && newData.child('uid').val() === auth.uid) || (data.child('uid').val() === auth.uid && (!newData.exists() || newData.child('uid').val() === auth.uid)) || (data.child('seen').val() < now - 600000 && newData.child('uid').val() === auth.uid))",
         ".validate": "newData.hasChildren(['uid', 'nick', 'seen']) && newData.child('nick').val().toLowerCase() === $nick",
-        "uid": { ".validate": "newData.val() === auth.uid" },
-        "nick": { ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9_]{1,16}$/)" },
-        "status": { ".validate": "newData.isString() && newData.val().length <= 32" },
-        "cos": { ".validate": "newData.isString() && newData.val().length <= 200" },
-        "seen": { ".validate": "newData.val() === now" },
-        "$other": { ".validate": false }
+        "uid": {
+          ".validate": "newData.val() === auth.uid"
+        },
+        "nick": {
+          ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9_]{1,16}$/)"
+        },
+        "status": {
+          ".validate": "newData.isString() && newData.val().length <= 32"
+        },
+        "cos": {
+          ".validate": "newData.isString() && newData.val().length <= 200"
+        },
+        "seen": {
+          ".validate": "newData.val() === now"
+        },
+        "$other": {
+          ".validate": false
+        }
       }
     },
-
     "presence": {
       "$uid": {
         ".read": "auth != null && (auth.uid === $uid || root.child('friends').child($uid).child(auth.uid).exists())",
         ".write": "auth != null && auth.uid === $uid",
-        "server": { ".validate": "newData.isString() && newData.val().length <= 100" },
-        "$other": { ".validate": false }
+        "server": {
+          ".validate": "newData.isString() && newData.val().length <= 100"
+        },
+        "$other": {
+          ".validate": false
+        }
       }
     },
-
     "requests": {
       "$to": {
         ".read": "auth != null && auth.uid === $to",
         "$from": {
           ".write": "auth != null && ((auth.uid === $from && $from !== $to) || (auth.uid === $to && !newData.exists()))",
           ".validate": "newData.hasChildren(['nick']) && root.child('players').child(newData.child('nick').val().toLowerCase()).child('uid').val() === $from",
-          "nick": { ".validate": "newData.isString() && newData.val().length <= 16" },
-          "$other": { ".validate": false }
+          "nick": {
+            ".validate": "newData.isString() && newData.val().length <= 16"
+          },
+          "$other": {
+            ".validate": false
+          }
         }
       }
     },
-
     "friends": {
       "$owner": {
         ".read": "auth != null && auth.uid === $owner",
         "$friend": {
           ".write": "auth != null && (auth.uid === $owner || (auth.uid === $friend && (!newData.exists() || root.child('requests').child($friend).child($owner).exists())))",
           ".validate": "newData.hasChildren(['nick'])",
-          "nick": { ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9_]{1,16}$/)" },
-          "$other": { ".validate": false }
+          "nick": {
+            ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9_]{1,16}$/)"
+          },
+          "$other": {
+            ".validate": false
+          }
         }
       }
     },
-
     "configs": {
       ".read": "auth != null",
-      ".indexOn": ["time"],
+      ".indexOn": [
+        "time"
+      ],
       "$id": {
         ".write": "auth != null && ((!data.exists() && newData.child('owner').val() === auth.uid) || data.child('owner').val() === auth.uid)",
         ".validate": "newData.hasChildren(['owner', 'author', 'name', 'data', 'time'])",
-        "owner": { ".validate": "newData.val() === auth.uid" },
-        "author": { ".validate": "newData.isString() && newData.val().length <= 16" },
-        "name": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 24" },
-        "data": { ".validate": "newData.isString() && newData.val().length <= 8000" },
-        "time": { ".validate": "newData.val() === now" },
-        "$other": { ".validate": false }
+        "owner": {
+          ".validate": "newData.val() === auth.uid"
+        },
+        "author": {
+          ".validate": "newData.isString() && newData.val().length <= 16"
+        },
+        "name": {
+          ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 24"
+        },
+        "data": {
+          ".validate": "newData.isString() && newData.val().length <= 8000"
+        },
+        "time": {
+          ".validate": "newData.val() === now"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "users": {
+      "$account": {
+        ".read": "auth != null && auth.uid === $account",
+        ".write": "auth != null && auth.uid === $account && auth.provider === 'password'",
+        "name": {
+          ".validate": "newData.isString() && newData.val().length <= 24"
+        },
+        "bio": {
+          ".validate": "newData.isString() && newData.val().length <= 160"
+        },
+        "accent": {
+          ".validate": "newData.isString() && newData.val().matches(/^#[0-9a-fA-F]{6}$/)"
+        },
+        "frame": {
+          ".validate": "newData.isBoolean()"
+        },
+        "badge": {
+          ".validate": "newData.isBoolean()"
+        },
+        "mod": {
+          ".validate": "newData.isString() && newData.val().length <= 128"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "advent": {
+      "$account": {
+        ".read": "auth != null",
+        "$day": {
+          ".write": "auth != null && auth.uid === $account && auth.provider === 'password' && !data.exists() && newData.exists()",
+          ".validate": "newData.val() === now && (($day === 'd30' && now >= 1798567200000 && now < 1798653600000) || ($day === 'd31' && now >= 1798653600000 && now < 1798740000000))"
+        }
+      }
+    },
+    "grants": {
+      "$account": {
+        ".read": "auth != null"
+      }
+    },
+    "items": {
+      "$account": {
+        ".read": "auth != null"
+      }
+    },
+    "codes": {
+      "$code": {
+        ".read": "auth != null",
+        ".write": "auth != null && newData.child('uid').val() === auth.uid && (!data.exists() || data.child('uid').val() === auth.uid)",
+        "uid": {
+          ".validate": "newData.val() === auth.uid"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "devices": {
+      "$mod": {
+        ".read": "auth != null && (auth.uid === $mod || root.child('owners').child($mod).child('account').val() === auth.uid)",
+        ".write": "auth != null && auth.uid === $mod",
+        "nick": {
+          ".validate": "newData.isString() && newData.val().length <= 16"
+        },
+        "uuid": {
+          ".validate": "newData.isString() && newData.val().length <= 36"
+        },
+        "hwid": {
+          ".validate": "newData.isString() && newData.val().length <= 16"
+        },
+        "seen": {
+          ".validate": "newData.val() === now"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "owners": {
+      "$mod": {
+        ".read": "auth != null && (auth.uid === $mod || data.child('account').val() === auth.uid)",
+        ".write": "auth != null && auth.provider === 'password' && newData.child('account').val() === auth.uid && root.child('codes').child(newData.child('code').val()).child('uid').val() === $mod",
+        "account": {
+          ".validate": "newData.val() === auth.uid"
+        },
+        "code": {
+          ".validate": "newData.isString()"
+        },
+        "$other": {
+          ".validate": false
+        }
       }
     }
   }

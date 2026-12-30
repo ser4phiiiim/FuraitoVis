@@ -8,12 +8,15 @@ import net.minecraft.client.render.RenderLayers;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.particle.ParticleTypes;
+import net.minecraft.sound.SoundCategory;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.Heightmap;
 import net.minecraft.world.World;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
@@ -28,6 +31,31 @@ public final class Weather {
     private static int ticks;
     private static float rainBefore = -1;
     private static final int[] RADII = {12, 24, 40};
+
+    private record Print(Vec3d at, float yaw, long time) {}
+    private static final ArrayDeque<Print> PRINTS = new ArrayDeque<>();
+    private static final long PRINT_LIFE = 9000;
+    private static Vec3d lastStep;
+    private static boolean left;
+
+    /** Soft crunch and a mark for every step on the snow cover. */
+    private static void steps(MinecraftClient client) {
+        var player = client.player;
+        Vec3d at = new Vec3d(player.getX(), player.getY(), player.getZ());
+        if (cover < 0.25f || !player.isOnGround() || player.isTouchingWater()) return;
+        if (lastStep != null && lastStep.squaredDistanceTo(at) < 0.75 * 0.75) return;
+        lastStep = at;
+        int x = player.getBlockX(), z = player.getBlockZ();
+        // Under a roof or on an arena's edge there is no snow to step on.
+        if (at.y + 0.6 < client.world.getTopY(Heightmap.Type.MOTION_BLOCKING, x, z) || blocked(client.world, x, z)) return;
+        left = !left;
+        double yaw = Math.toRadians(player.getYaw());
+        double side = left ? 0.14 : -0.14;
+        PRINTS.add(new Print(at.add(Math.cos(yaw) * side, 0, Math.sin(yaw) * side), (float) yaw, System.currentTimeMillis()));
+        while (PRINTS.size() > 80) PRINTS.removeFirst();
+        client.world.playSoundClient(at.x, at.y, at.z, SoundEvents.BLOCK_SNOW_STEP, SoundCategory.PLAYERS,
+                0.45f, 0.85f + RANDOM.nextFloat() * 0.3f, false);
+    }
 
     private static int radius() {
         return RADII[Module.ATMOSPHERE.setting(3)];
@@ -73,9 +101,12 @@ public final class Weather {
         }
         if (kind == 0) {
             GROUND.clear();
+            PRINTS.clear();
             return;
         }
         cover = Math.min(1, cover + 1 / 300f);
+        if (kind == 2) steps(client);
+        else PRINTS.clear();
         if (kind == 2) {
             Vec3d at = client.player.getEyePos();
             int r = radius();
@@ -99,7 +130,8 @@ public final class Weather {
         for (int x = px - r; x <= px + r; x++) {
             for (int z = pz - r; z <= pz + r; z++) {
                 int y = client.world.getTopY(Heightmap.Type.MOTION_BLOCKING, x, z);
-                if (Math.abs(y - client.player.getBlockY()) > 14) continue;
+                // Flying up keeps the cover: it only fades out far below.
+                if (Math.abs(y - client.player.getBlockY()) > 96) continue;
                 BlockPos below = new BlockPos(x, y - 1, z);
                 BlockState state = client.world.getBlockState(below);
                 if (!state.isOf(Blocks.BEDROCK) && !state.isOf(Blocks.BARRIER) && state.getFluidState().isEmpty() && state.isSideSolidFullSquare(client.world, below, Direction.UP)) {
@@ -117,7 +149,7 @@ public final class Weather {
     }
 
     public static void render(WorldRenderContext context) {
-        if (kind == 0 || GROUND.isEmpty()) return;
+        if (kind == 0 || GROUND.isEmpty() && PRINTS.isEmpty()) return;
         Vec3d camera = context.worldState().cameraRenderState.pos;
         MatrixStack.Entry entry = context.matrices().peek();
         VertexConsumer buffer = context.consumers().getBuffer(RenderLayers.debugQuads());
@@ -129,6 +161,8 @@ public final class Weather {
             if (kind == 2) {
                 // Blocks get their snow one after another, the layer then thickens.
                 float own = Math.min(1, (cover - chance(pos, 1) * 0.6f) / 0.4f);
+                // Melts away smoothly with the height above it.
+                own *= (float) Math.max(0, Math.min(1, (96 - Math.abs(y)) / 56));
                 if (own <= 0) continue;
                 int shade = 236 + (int) (chance(pos, 2) * 16);
                 int color = (int) (235 * own) << 24 | shade << 16 | shade << 8 | 255;
@@ -145,6 +179,19 @@ public final class Weather {
                 float glint = (float) Math.sin(System.currentTimeMillis() / 700.0 + chance(pos, 5) * 6) * r * 0.4f;
                 quad(buffer, entry, cx + glint - r * 0.2f, y + 0.014f, cz - r * 0.15f, cx + glint + r * 0.2f, cz - r * 0.06f, 0x60CFE4FF);
             }
+        }
+        long now = System.currentTimeMillis();
+        PRINTS.removeIf(p -> now - p.time > PRINT_LIFE);
+        for (Print p : PRINTS) {
+            int alpha = (int) (150 * Math.min(1f, (PRINT_LIFE - (now - p.time)) / 3000f));
+            float x = (float) (p.at.x - camera.x), y = (float) (p.at.y + 0.055 - camera.y), z = (float) (p.at.z - camera.z);
+            float fx = (float) -Math.sin(p.yaw) * 0.14f, fz = (float) Math.cos(p.yaw) * 0.14f;
+            float sx = fz * 0.55f, sz = -fx * 0.55f;
+            int color = alpha << 24 | 0x8FA3BE;
+            buffer.vertex(entry, x - fx - sx, y, z - fz - sz).color(color);
+            buffer.vertex(entry, x + fx - sx, y, z + fz - sz).color(color);
+            buffer.vertex(entry, x + fx + sx, y, z + fz + sz).color(color);
+            buffer.vertex(entry, x - fx + sx, y, z - fz + sz).color(color);
         }
     }
 

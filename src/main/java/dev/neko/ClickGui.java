@@ -383,8 +383,11 @@ public class ClickGui extends Screen {
                 button -> Cloud.setEnabled(!Cloud.enabled()));
         cycle(context, x, y + 172, "Друзья видят мой сервер", "shareServer", "Нет", "Да");
         option(context, x, y + 198, "Друзья и конфиги", "открыть", button -> client.setScreen(new SocialScreen(this)));
-        Ui.text(context, "ПКМ по имени или статусу очищает строку", x + 18, y + 227, Ui.dim());
-        return 242;
+        option(context, x, y + 224, "Код для кабинета на сайте (клик: копировать)",
+                !Cloud.enabled() ? "включи облако" : Account.code() + (Account.linked ? "  привязан" : ""),
+                button -> client.keyboard.setClipboard(Account.code()));
+        Ui.text(context, "ПКМ по имени или статусу очищает строку", x + 18, y + 253, Ui.dim());
+        return 268;
     }
 
     private void type(String key, int button) {
@@ -584,8 +587,16 @@ public class ClickGui extends Screen {
                     context.disableScissor();
                 }
                 Ui.centered(context, category.items[i - 1], cx + 44, cy + 43, chosen ? Ui.text() : Ui.dim());
+                String lock = Plus.lock(category, i);
+                if (lock != null) {
+                    int w = Ui.width(lock) + 8;
+                    Ui.round(context, cx + 85 - w, cy + 3, w, 12, 6, Ui.accent());
+                    Ui.text(context, lock, cx + 89 - w, cy + 5, Ui.onAccent());
+                    if (over) hint = lock + ": оформляется в личном кабинете на сайте";
+                }
             }
             contentHit(cx, cy, 89, 54, button -> {
+                if (item > 0 && Plus.lock(category, item) != null) return;
                 int next = category.selected() == item ? 0 : item;
                 category.select(next);
                 Extras.toggled(next > 0);

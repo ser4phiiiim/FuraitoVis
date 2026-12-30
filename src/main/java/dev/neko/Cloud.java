@@ -83,6 +83,9 @@ public final class Cloud {
             ticks = 0;
         } else {
             LOOKS.clear();
+            plus = false;
+            Account.items = Set.of();
+            Account.linked = false;
             ASKED.clear();
             friends = List.of();
             requests = List.of();
@@ -141,7 +144,7 @@ public final class Cloud {
         expires = System.currentTimeMillis() + 50 * 60_000;
     }
 
-    private static JsonElement call(String method, String path, JsonObject body) throws Exception {
+    static JsonElement call(String method, String path, JsonObject body) throws Exception {
         return call(method, path, "", body);
     }
 
@@ -251,7 +254,7 @@ public final class Cloud {
             try {
                 call("PUT", "online/" + uid, timestamp());
                 JsonElement paid = call("GET", "plus/" + key(nick), null);
-                plus = paid != null && paid.isJsonPrimitive() && paid.getAsBoolean();
+                plus = Account.refresh(uid, paid != null && paid.isJsonPrimitive() && paid.getAsBoolean());
             } catch (IOException old) {
                 System.err.println("[Neko] online/plus: " + old.getMessage());
             }

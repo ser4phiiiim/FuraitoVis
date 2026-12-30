@@ -32,12 +32,13 @@ public final class Cosmetics {
 
     public enum Category {
         HAT("Шляпы", true, "Цилиндр", "Корона", "Нимб", "Ушки", "Колпак", "Кепка", "Ковбойская", "Рога", "Санта", "Наушники", "Китайская", "Венок", "Лягушка",
-                "Цветок", "Пропеллер", "Корона льда", "Шлем"),
-        GLASSES("Очки", true, "Обычные", "Тёмные", "Монокль", "Визор", "3D", "Пиксельные", "Сердечки", "Круглые", "Кибер"),
+                "Цветок", "Пропеллер", "Корона льда", "Шлем",
+                "Галактика", "Корона дракона"),
+        GLASSES("Очки", true, "Обычные", "Тёмные", "Монокль", "Визор", "3D", "Пиксельные", "Сердечки", "Круглые", "Кибер", "Нэко-визор"),
         BACK("Спина", false, "Рюкзак", "Крылья ангела", "Крылья демона", "Катана", "Джетпак", "Щит", "Бабочка", "Хвост лисы",
-                "Крылья света", "Колчан", "Сфера", "Плавник"),
+                "Крылья света", "Колчан", "Сфера", "Плавник", "Крылья Нэко", "Крылья феникса"),
         CAPE("Плащи", false, "Ровный", "С полосой", "Градиент", "Рваный", "Флаг"),
-        SHOULDER("На плече", false, "Птичка", "Дрон", "Котик", "Призрак", "Кубик", "Аксолотль", "Лисёнок", "Лягушонок"),
+        SHOULDER("На плече", false, "Птичка", "Дрон", "Котик", "Призрак", "Кубик", "Аксолотль", "Лисёнок", "Лягушонок", "Дракончик"),
         /** Not a model on the body: replaces the look of every sword. */
         SWORD("Мечи", false, "Катана", "Алая катана", "Сакура", "Неон", "Лёд", "Огонь", "Кристалл", "Коса",
                 "Тесак", "Кинжал",
@@ -162,7 +163,7 @@ public final class Cosmetics {
             otherHeights = own ? null : look.heights();
             for (Category category : Category.values()) {
                 int item = own ? category.selected() : look.items()[category.ordinal()];
-                if (item > 0 && category != Category.SWORD) {
+                if (item > 0 && category != Category.SWORD && (!own || Plus.lock(category, item) == null)) {
                     build(category, item - 1, category.onHead ? head : body,
                             own ? color(category.colorOption()) : look.colors()[category.ordinal()]);
                 }
@@ -192,6 +193,27 @@ public final class Cosmetics {
 
     private static void hat(Boxes m, int item, int color) {
         switch (item) {
+            case 17 -> {
+                for (int i = 0; i < 28; i++) {
+                    double a = Math.PI * 2 * i / 28 + time(0.0012);
+                    double x = Math.cos(a) * 0.36;
+                    double z = Math.sin(a) * 0.36;
+                    double h = 0.66 + Math.sin(a * 3) * 0.04;
+                    double r = i % 7 == 0 ? 0.035 : 0.018;
+                    m.box(x - r, h - r, z - r, x + r, h + r, z + r, i % 7 == 0 ? WHITE : i % 2 == 0 ? 0x9B6BFF : 0x4FC3FF);
+                }
+            }
+            case 18 -> {
+                m.box(-0.29, 0.48, -0.29, 0.29, 0.58, 0.29, DARK);
+                for (int i = 0; i < 8; i++) {
+                    double a = Math.PI * 2 * i / 8;
+                    double x = Math.cos(a) * 0.25;
+                    double z = Math.sin(a) * 0.25;
+                    double tall = i % 2 == 0 ? 0.2 : 0.12;
+                    m.box(x - 0.04, 0.58, z - 0.04, x + 0.04, 0.58 + tall * 0.6, z + 0.04, GOLD);
+                    m.box(x - 0.022, 0.58 + tall * 0.6, z - 0.022, x + 0.022, 0.58 + tall, z + 0.022, RED);
+                }
+            }
             case 13 -> {
                 m.box(-0.02, 0.5, -0.02, 0.02, 0.7, 0.02, 0x4FA862);
                 for (int i = 0; i < 6; i++) {
@@ -339,6 +361,17 @@ public final class Cosmetics {
     private static void glasses(Boxes m, int item, int color) {
         // Middle of the eyes; build() moves it by the chosen height.
         double y = 0.225;
+        if (item == 9) {
+            double pulse = (Math.sin(time(0.004)) + 1) / 2;
+            m.box(-0.29, y - 0.04, 0.285, 0.29, y + 0.06, 0.3, DARK);
+            m.box(-0.26, y - 0.015, 0.3, 0.26, y + 0.035, 0.304, pulse > 0.5 ? 0xFF7FD0 : 0xC77BFF);
+            for (int side = -1; side <= 1; side += 2) {
+                m.box(side * 0.295 - 0.015, y - 0.02, -0.02, side * 0.295 + 0.015, y + 0.04, 0.3, DARK);
+                m.box(side * 0.2 - 0.05, y + 0.06, 0.285, side * 0.2 + 0.05, y + 0.11, 0.3, color);
+                m.box(side * 0.22 - 0.025, y + 0.11, 0.285, side * 0.22 + 0.025, y + 0.15, 0.3, color);
+            }
+            return;
+        }
         if (item == 7) {
             for (int side = -1; side <= 1; side += 2) {
                 for (int i = 0; i < 12; i++) {
@@ -415,6 +448,24 @@ public final class Cosmetics {
 
     private static void back(Boxes m, int item, int color) {
         switch (item) {
+            case 12, 13 -> {
+                double flap = 1 + Math.sin(time(0.004));
+                int[] shades = item == 12 ? new int[]{WHITE, 0xF3C4FF, 0xC77BFF, 0x8E5BFF}
+                        : new int[]{0xFFE08A, 0xFFB02E, 0xF2611D, 0xC22A1E};
+                for (int side = -1; side <= 1; side += 2) {
+                    for (int i = 0; i < 8; i++) {
+                        double from = side * (0.06 + i * 0.11);
+                        double to = side * (0.06 + (i + 1) * 0.11);
+                        double z = -0.18 - i * 0.04 * flap;
+                        double top = 1.38 + Math.sin((i + 1) / 9.0 * Math.PI) * 0.42;
+                        for (int part = 0; part < 4; part++) {
+                            double high = top - part * 0.14;
+                            double low = high - 0.14 - (part == 3 ? 0.08 + (i % 2) * 0.1 : 0);
+                            m.box(Math.min(from, to), low, z - 0.025 - part * 0.002, Math.max(from, to), high, z, shades[part]);
+                        }
+                    }
+                }
+            }
             case 8 -> {
                 double pulse = Math.sin(time(0.004)) * 0.04;
                 for (int side = -1; side <= 1; side += 2) {
@@ -562,6 +613,19 @@ public final class Cosmetics {
     private static void shoulder(Boxes m, int item, int color) {
         double bob = Math.sin(time(0.005)) * 0.03;
         switch (item) {
+            case 8 -> {
+                double y = 1.52 + bob;
+                m.box(0.27, y, -0.12, 0.43, y + 0.13, 0.08, color);
+                m.box(0.28, y + 0.1, 0.04, 0.42, y + 0.23, 0.17, color);
+                m.box(0.3, y + 0.23, 0.06, 0.32, y + 0.29, 0.09, GOLD);
+                m.box(0.38, y + 0.23, 0.06, 0.4, y + 0.29, 0.09, GOLD);
+                m.box(0.3, y + 0.17, 0.17, 0.325, y + 0.195, 0.175, RED);
+                m.box(0.375, y + 0.17, 0.17, 0.4, y + 0.195, 0.175, RED);
+                double wing = Math.sin(time(0.012)) * 0.06;
+                m.box(0.14, y + 0.08 + wing, -0.08, 0.27, y + 0.16 + wing, -0.04, DARK);
+                m.box(0.43, y + 0.08 + wing, -0.08, 0.56, y + 0.16 + wing, -0.04, DARK);
+                m.box(0.32, y + 0.02, -0.28, 0.38, y + 0.07, -0.12, color);
+            }
             case 6 -> {
                 m.box(0.27, 1.5, -0.14, 0.41, 1.62, 0.08, 0xE8833A);
                 m.box(0.26, 1.6, 0.0, 0.42, 1.73, 0.13, 0xE8833A);
