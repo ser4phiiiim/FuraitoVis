@@ -20,7 +20,8 @@ public final class Extras {
     private static void play(SoundEvent sound, float pitch) {
         MinecraftClient client = MinecraftClient.getInstance();
         if (!Module.SOUNDS.enabled || client.player == null) return;
-        client.player.playSound(sound, new float[]{0.25f, 0.6f, 1f}[Module.SOUNDS.setting(0)], pitch);
+        client.getSoundManager().play(net.minecraft.client.sound.PositionedSoundInstance.ui(sound, pitch,
+                new float[]{0.25f, 0.6f, 1f}[Module.SOUNDS.setting(0)]));
     }
 
     public static void tick(MinecraftClient client) {
