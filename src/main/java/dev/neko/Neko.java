@@ -118,6 +118,12 @@ public class Neko implements ClientModInitializer {
             DeathPoint.tick(client);
             Binds.tick(client);
             Discord.tick(client);
+            Updater.tick();
+            if (client.world != null && !Updater.message.isEmpty()) {
+                Notify.info(Updater.message);
+                client.player.sendMessage(net.minecraft.text.Text.literal("[Neko] " + Updater.message), false);
+                Updater.message = "";
+            }
             Session.tick(client);
         });
 

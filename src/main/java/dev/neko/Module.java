@@ -46,6 +46,7 @@ public enum Module {
     CUSTOM_MENUS("Custom Menus", Tab.UTILS, true,
             new Setting("Видео без Sodium", 1, "Нет", "Да")),
     DISCORD("Discord RPC", Tab.UTILS, true),
+    AUTO_UPDATE("Auto Update", Tab.UTILS, true),
     GLINT("Enchant Glint", Tab.VISUALS, true,
             new Setting("Стиль", 0, "Аврора", "Цвет клиента", "Радуга", "Огонь", "Лёд", "Звёзды")),
     ANIME_MODEL("Anime Model", Tab.VISUALS, false,

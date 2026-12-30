@@ -14,6 +14,7 @@ public final class Info {
             case SWING -> "Другие анимации удара";
             case GLASS_HANDS -> "Шейдер на руках и предмете";
             case SKY_SHADER -> "Живое небо вместо обычного";
+            case AUTO_UPDATE -> "Сам качает новую версию клиента";
             case DISCORD -> "Показывает сервер в статусе Discord";
             case GLINT -> "Свой блеск зачарованных вещей";
             case ANIME_MODEL -> "Персонаж вместо твоей модели (F5)";

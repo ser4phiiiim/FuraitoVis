@@ -39,6 +39,13 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px}dt{color:var(--dim)}
 #msg{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--text);color:#0b0b0d;padding:10px 18px;border-radius:12px;font-weight:700;max-width:92vw}
 #msg:empty{display:none}
 [hidden]{display:none!important}
+.looks{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:22px}
+@media(max-width:620px){.looks{grid-template-columns:1fr 1fr}}
+.look{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:8px 8px 12px;text-align:center;min-width:0}
+.look canvas{width:100%;height:auto;display:block;touch-action:pan-y;cursor:grab}
+.look figcaption{font-weight:600;font-size:14px}.look small{display:block;color:var(--dim);font-size:12px}
+.door .won-looks{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;width:100%}.door .won-looks:empty{display:none}
+.door .won-looks .look{background:#161618}
 </style>
 </head>
 <body>
@@ -60,8 +67,8 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px}dt{color:var(--dim)}
 
   <h2>Адвент-календарь</h2>
   <div class="two">
-    <div class="card door" id="d30"><b>30</b><span></span><button class="main">Открыть</button></div>
-    <div class="card door" id="d31"><b>31</b><span></span><button class="main">Открыть</button></div>
+    <div class="card door" id="d30"><b>30</b><span></span><div class="won-looks"></div><button class="main">Открыть</button></div>
+    <div class="card door" id="d31"><b>31</b><span></span><div class="won-looks"></div><button class="main">Открыть</button></div>
   </div>
   <p class="dim" style="margin-bottom:22px">Шансы: Neko Plus на 7 дней — 5%, Корона дракона, Крылья феникса, Дракончик — по 5%, рамка профиля — 30%, значок — 50%. Дни считаются по Бишкеку (UTC+6).</p>
 
@@ -95,9 +102,15 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px}dt{color:var(--dim)}
     <p class="dim" style="margin-top:12px">Оплата пока не подключена: чтобы купить Neko Plus или косметику, напиши автору и пришли ID аккаунта.</p>
   </section>
 </div>
+<h2>Косметика: посмотри до покупки</h2>
+<p class="dim" style="margin-bottom:12px">Крути пальцем или мышкой.</p>
+<div class="looks" id="looks"></div>
 <p id="msg" role="status"></p>
 </main>
+<script src="models.js"></script>
+<script src="preview.js"></script>
 <script>
+for(const id of Object.keys(MODELS))document.getElementById("looks").append(cosmeticCard(id));
 const KEY="AIzaSyApDizEVgH4ssUdXNU-8OrJNM1zpNBfR8o",DB="https://furaitovisuals-default-rtdb.firebaseio.com";
 const ITEMS={dragon:"Корона дракона",phoenix:"Крылья феникса",drake:"Дракончик"};
 const DOORS={d30:[1798567200000,1798653600000],d31:[1798653600000,1798740000000]};
@@ -161,6 +174,9 @@ function draw(fill){
     const box=$(day),text=box.querySelector("span"),button=box.querySelector("button"),t=doors[day];
     box.classList.toggle("won",!!t);
     text.textContent=t?PRIZES[prize(t)]:Date.now()<from?"Откроется позже":Date.now()>=to?"Этот день прошёл":"Можно открывать";
+    const shown=!t?[]:prize(t)==="plus"?["galaxy","visor","neko"]:ITEMS[prize(t)]?[prize(t)]:[];
+    const holder=box.querySelector(".won-looks");
+    if(holder.dataset.ids!==shown.join()){holder.dataset.ids=shown.join();holder.replaceChildren(...shown.map(cosmeticCard))}
     button.hidden=!!t;button.disabled=Date.now()<from||Date.now()>=to;
   }
 }

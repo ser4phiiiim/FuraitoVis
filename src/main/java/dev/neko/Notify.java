@@ -31,6 +31,10 @@ public final class Notify {
         if (NOTES.size() > 4) NOTES.remove(0);
     }
 
+    static void info(String text) {
+        add(text, 6000);
+    }
+
     static void ready(String name) {
         if (Module.NOTIFICATIONS.enabled && Module.NOTIFICATIONS.setting(1) == 1) add(name + ": снова готово", 3500);
     }
