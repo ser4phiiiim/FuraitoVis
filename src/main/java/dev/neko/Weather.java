@@ -111,7 +111,7 @@ public final class Weather {
             Vec3d at = client.player.getEyePos();
             int r = radius();
             // More flakes for a wider circle, but not as many as its area asks for.
-            for (int i = 0; i < r * 2; i++) {
+            for (int i = 0; i < Math.min(r + 4, 30); i++) {
                 double x = at.x + (RANDOM.nextDouble() * 2 - 1) * r;
                 double z = at.z + (RANDOM.nextDouble() * 2 - 1) * r;
                 double y = at.y + 2 + RANDOM.nextDouble() * 7;
@@ -122,7 +122,7 @@ public final class Weather {
                 client.world.addImportantParticleClient(ParticleTypes.SNOWFLAKE, x, y, z, 0.01, -0.09, 0.01);
             }
         }
-        if (ticks++ % 20 != 0) return;
+        if (ticks++ % 40 != 0) return;
         GROUND.clear();
         int r = Math.min(radius(), 32);
         int px = client.player.getBlockX();
@@ -198,7 +198,7 @@ public final class Weather {
     /** The game draws rain for 10 blocks at most; beyond that these drops take over. */
     private static void rain(VertexConsumer buffer, MatrixStack.Entry entry, Vec3d camera) {
         var world = MinecraftClient.getInstance().world;
-        int r = radius();
+        int r = Math.min(radius(), 28);
         double time = System.currentTimeMillis() % 100_000 / 1000.0;
         int px = (int) Math.floor(camera.x), pz = (int) Math.floor(camera.z);
         for (int x = px - r; x <= px + r; x++) {

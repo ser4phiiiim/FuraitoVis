@@ -1,7 +1,6 @@
 {
   "targets": {
-    "first": {},
-    "second": {}
+    "first": {}
   },
   "passes": [
     {
@@ -22,58 +21,6 @@
       "output": "first",
       "uniforms": {
         "BlurConfig": [
-          {
-            "name": "BlurDir",
-            "type": "vec2",
-            "value": [
-              1.0,
-              0.0
-            ]
-          },
-          {
-            "name": "Start",
-            "type": "float",
-            "value": 16.0
-          },
-          {
-            "name": "End",
-            "type": "float",
-            "value": 56.0
-          },
-          {
-            "name": "Radius",
-            "type": "float",
-            "value": 9.0
-          }
-        ]
-      }
-    },
-    {
-      "vertex_shader": "minecraft:core/screenquad",
-      "fragment_shader": "neko:post/depth_blur",
-      "inputs": [
-        {
-          "sampler_name": "In",
-          "target": "first",
-          "bilinear": true
-        },
-        {
-          "sampler_name": "Depth",
-          "target": "minecraft:main",
-          "use_depth_buffer": true
-        }
-      ],
-      "output": "second",
-      "uniforms": {
-        "BlurConfig": [
-          {
-            "name": "BlurDir",
-            "type": "vec2",
-            "value": [
-              0.0,
-              1.0
-            ]
-          },
           {
             "name": "Start",
             "type": "float",
@@ -98,7 +45,7 @@
       "inputs": [
         {
           "sampler_name": "In",
-          "target": "second"
+          "target": "first"
         }
       ],
       "output": "minecraft:main",
@@ -108,10 +55,10 @@
             "name": "ColorModulate",
             "type": "vec4",
             "value": [
-              1.0,
-              1.0,
-              1.0,
-              1.0
+              1,
+              1,
+              1,
+              1
             ]
           }
         ]

@@ -37,8 +37,8 @@ void main() {
     // Direction and closeness of the outline: it bends the light and shines.
     vec2 normal = vec2(0.0);
     float rim = 0.0;
-    for (int i = 0; i < 16; i++) {
-        float a = float(i) * 0.3926991;
+    for (int i = 0; i < 10; i++) {
+        float a = float(i) * 0.6283185;
         vec2 dir = vec2(cos(a), sin(a));
         for (int r = 1; r <= 3; r++) {
             float outside = 1.0 - handAt(texCoord + dir * aspect * float(r) * 0.004);
@@ -46,14 +46,14 @@ void main() {
             rim += outside / float(r);
         }
     }
-    rim = clamp(rim / 14.0, 0.0, 1.0);
+    rim = clamp(rim / 8.75, 0.0, 1.0);
 
     // What is behind is rebuilt from the world around the hand, like frosted glass.
-    vec2 bend = normal * aspect * 0.0016;
+    vec2 bend = normal * aspect * 0.0026;
     vec3 sum = vec3(0.0);
     float total = 0.0;
-    for (int i = 1; i <= 96; i++) {
-        float f = float(i) / 96.0;
+    for (int i = 1; i <= 40; i++) {
+        float f = float(i) / 40.0;
         float a = float(i) * 2.3999632;
         vec2 uv = clamp(texCoord + bend + vec2(cos(a), sin(a)) * aspect * (f * 0.55), vec2(0.001), vec2(0.999));
         float weight = (1.0 - handAt(uv)) / (0.002 + f * f);

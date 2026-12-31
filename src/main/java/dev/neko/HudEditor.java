@@ -17,6 +17,16 @@ public class HudEditor extends Screen {
         super(Text.literal("HUD Neko"));
     }
 
+    @Override
+    public boolean mouseScrolled(double x, double y, double horizontal, double vertical) {
+        for (Hud.Element e : Hud.Element.values()) {
+            if (!e.scalable() || !e.contains(x, y)) continue;
+            e.resize(Math.signum(vertical) * 0.1);
+            return true;
+        }
+        return false;
+    }
+
     /** No blur here: the game and the HUD have to stay sharp. */
     @Override
     public void renderBackground(DrawContext context, int mouseX, int mouseY, float delta) {

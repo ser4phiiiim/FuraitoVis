@@ -54,7 +54,7 @@ public final class WorldVisuals {
             int style = Module.TARGET_ESP.setting(0);
             if (style == 4) {
                 spiral(lines, entry, center.x, box.minY, center.z, radius, height, time);
-            } else if (style == 0 || style == 3 || style == 5 || style == 6) {
+            } else if (style == 0 || style == 3 || style >= 5) {
                 // These are made of quads and drawn after all the lines.
             } else if (style == 2) {
                 double pulse = 0.1 + 0.08 * Math.sin(time * 2);
@@ -72,7 +72,7 @@ public final class WorldVisuals {
         // Quads go last: asking for another layer finishes the lines.
         int esp = Module.TARGET_ESP.setting(0);
         boolean glowing = Module.TARGET_ESP.enabled && target != null && !target.isInvisible()
-                && (esp == 0 || esp == 3 || esp == 5 || esp == 6);
+                && (esp == 0 || esp == 3 || esp >= 5);
         boolean ribbon = Module.TRAIL.enabled && Module.TRAIL.setting(0) == 0 && !Effects.TRAIL.isEmpty();
         if (!Sparks.empty() || glowing || ribbon) {
             VertexConsumer quads = context.consumers().getBuffer(RenderLayers.debugQuads());
@@ -89,6 +89,10 @@ public final class WorldVisuals {
                     case 0 -> TargetFx.ring(quads, entry, box, time, Config.accent());
                     case 3 -> TargetFx.comets(quads, entry, box, right, up, time, Config.accent());
                     case 5 -> crystals(quads, entry, box, time);
+                    case 7 -> TargetFx.orbits(quads, entry, box, forward, time, Config.accent());
+                    case 8 -> TargetFx.pillar(quads, entry, box, right, up, time, Config.accent());
+                    case 9 -> TargetFx.seal(quads, entry, box, time, Config.accent());
+                    case 10 -> TargetFx.hearts(quads, entry, box, right, up, time);
                     default -> TargetFx.brackets(quads, entry, box, right, up, forward, time, Config.accent());
                 }
             }

@@ -76,6 +76,94 @@ public final class TargetFx {
         }
     }
 
+    /** Three tilted rings turning around the target like the orbits of an atom. */
+    public static void orbits(VertexConsumer quads, MatrixStack.Entry entry, Box box, Vec3d forward, double time, int color) {
+        Vec3d center = box.getCenter();
+        double radius = (box.maxY - box.minY) * 0.55;
+        for (int ring = 0; ring < 3; ring++) {
+            double turn = time * 0.8 + ring * Math.PI / 3;
+            Vec3d x = new Vec3d(Math.cos(turn), 0, Math.sin(turn));
+            Vec3d y = new Vec3d(-Math.sin(turn) * 0.5, 0.86, Math.cos(turn) * 0.5);
+            for (int i = 0; i < 36; i++) {
+                double a = Math.PI * 2 * i / 36, b = Math.PI * 2 * (i + 1) / 36;
+                double bright = 0.25 + 0.75 * Math.pow(0.5 + 0.5 * Math.cos(a - time * 3 - ring * 2), 3);
+                glowLine(quads, entry, at(center, x, y, Math.cos(a) * radius, Math.sin(a) * radius),
+                        at(center, x, y, Math.cos(b) * radius, Math.sin(b) * radius), forward, 0.035, fade(color, bright));
+            }
+        }
+    }
+
+    /** A column of light around the target with sparks rising inside. */
+    public static void pillar(VertexConsumer quads, MatrixStack.Entry entry, Box box, Vec3d right, Vec3d up, double time, int color) {
+        Vec3d center = box.getCenter();
+        double radius = (box.maxX - box.minX) * 0.8, top = box.maxY + 0.6;
+        for (int i = 0; i < 24; i++) {
+            double a = Math.PI * 2 * i / 24, b = Math.PI * 2 * (i + 1) / 24;
+            double ax = center.x + Math.cos(a) * radius, az = center.z + Math.sin(a) * radius;
+            double bx = center.x + Math.cos(b) * radius, bz = center.z + Math.sin(b) * radius;
+            double strength = 0.22 + 0.2 * Math.sin(time * 3 + i * 0.8);
+            vertex(quads, entry, new Vec3d(ax, box.minY, az), fade(color, strength));
+            vertex(quads, entry, new Vec3d(bx, box.minY, bz), fade(color, strength));
+            vertex(quads, entry, new Vec3d(bx, top, bz), fade(color, 0));
+            vertex(quads, entry, new Vec3d(ax, top, az), fade(color, 0));
+        }
+        for (int i = 0; i < 10; i++) {
+            double rise = (time * 0.35 + i * 0.1) % 1;
+            double a = i * 2.4 + time;
+            glow(quads, entry, new Vec3d(center.x + Math.cos(a) * radius * 0.9, box.minY + rise * (top - box.minY),
+                    center.z + Math.sin(a) * radius * 0.9), right, up, 0.07, fade(color, 1 - rise));
+        }
+    }
+
+    /** A magic seal on the ground: two circles and two triangles turning against each other. */
+    public static void seal(VertexConsumer quads, MatrixStack.Entry entry, Box box, double time, int color) {
+        Vec3d center = new Vec3d(box.getCenter().x, box.minY + 0.03, box.getCenter().z);
+        double radius = (box.maxX - box.minX) * 1.4;
+        for (double r : new double[]{radius, radius * 0.82}) {
+            for (int i = 0; i < 40; i++) flat(quads, entry, center, Math.PI * 2 * i / 40, r, Math.PI * 2 * (i + 1) / 40, r, color);
+        }
+        for (int triangle = 0; triangle < 2; triangle++) {
+            double turn = (triangle == 0 ? time : -time) * 0.6 + triangle * Math.PI / 3;
+            for (int i = 0; i < 3; i++) {
+                flat(quads, entry, center, turn + i * Math.PI * 2 / 3, radius * 0.82,
+                        turn + (i + 1) * Math.PI * 2 / 3, radius * 0.82, fade(color, 0.8));
+            }
+        }
+    }
+
+    private static void flat(VertexConsumer quads, MatrixStack.Entry entry, Vec3d center, double a, double ra,
+                             double b, double rb, int color) {
+        Vec3d from = center.add(Math.cos(a) * ra, 0, Math.sin(a) * ra);
+        Vec3d to = center.add(Math.cos(b) * rb, 0, Math.sin(b) * rb);
+        Vec3d along = to.subtract(from).normalize();
+        Vec3d side = new Vec3d(-along.z, 0, along.x).multiply(0.022);
+        vertex(quads, entry, from.add(side), color);
+        vertex(quads, entry, to.add(side), color);
+        vertex(quads, entry, to.subtract(side), color);
+        vertex(quads, entry, from.subtract(side), color);
+    }
+
+    /** Pink hearts that fly around the target. */
+    public static void hearts(VertexConsumer quads, MatrixStack.Entry entry, Box box, Vec3d right, Vec3d up, double time) {
+        Vec3d center = box.getCenter();
+        double radius = (box.maxX - box.minX) * 1.1, height = box.maxY - box.minY;
+        for (int i = 0; i < 7; i++) {
+            double a = time + i * Math.PI * 2 / 7;
+            Vec3d middle = center.add(Math.cos(a) * radius, Math.sin(time * 1.5 + i * 2) * height * 0.35, Math.sin(a) * radius);
+            double s = 0.11 + 0.015 * Math.sin(time * 5 + i);
+            Vec3d tip = at(middle, right, up, 0, -s);
+            for (int side = -1; side <= 1; side += 2) {
+                Vec3d edge = at(middle, right, up, side * s, s * 0.25);
+                Vec3d round = at(middle, right, up, side * s * 0.55, s * 0.75);
+                Vec3d notch = at(middle, right, up, 0, s * 0.35);
+                vertex(quads, entry, tip, 0xF0FF5C8A);
+                vertex(quads, entry, edge, 0xF0FF5C8A);
+                vertex(quads, entry, round, 0xF0FF8FB0);
+                vertex(quads, entry, notch, 0xF0FF8FB0);
+            }
+        }
+    }
+
     private static Vec3d at(Vec3d center, Vec3d x, Vec3d y, double a, double b) {
         return center.add(x.multiply(a)).add(y.multiply(b));
     }

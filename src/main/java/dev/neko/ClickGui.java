@@ -32,6 +32,9 @@ public class ClickGui extends Screen {
     private static Module.Tab tab = Module.Tab.VISUALS;
     private static Cosmetics.Category category = Cosmetics.Category.HAT;
 
+    /** The characters are shown in the cosmetics tab instead of a category of items. */
+    private static boolean dolls;
+
     /** The pages opened from the bottom of the side column, instead of a tab. */
     private static final int PROFILE = 1;
     private static final int LOOK = 2;
@@ -561,31 +564,71 @@ public class ClickGui extends Screen {
         Ui.round(context, x + 2.5f + 13 * ease(on), y + 2.5f, 10, 10, 5, knob);
     }
 
+    private int characters(DrawContext context, int x, int y) {
+        hint = "Твой аниме-персонаж. Видно в F5 и другим с клиентом";
+        Setting who = Module.ANIME_MODEL.settings[0];
+        for (int i = 0; i <= who.values.length; i++) {
+            int item = i;
+            int cx = x + 8 + (i % 5) * 93;
+            int cy = y + 25 + (i / 5) * 98;
+            if (cy + 94 < top() + TOP || cy > top() + BOTTOM) continue;
+            boolean locked = i > AnimeModel.FIRST_PLUS && !Cloud.plus;
+            boolean chosen = i == 0 ? !Module.ANIME_MODEL.enabled : Module.ANIME_MODEL.enabled && who.index == i - 1;
+            float glow = animate("doll" + i, hover(cx, cy, 89, 94) ? 1 : 0, 0);
+            float p = appear(i);
+            cy += Math.round((1 - p) * 14);
+            if (chosen) Ui.round(context, cx - 1.5f, cy - 1.5f, 92, 97, 9, Ui.accent());
+            Ui.round(context, cx, cy, 89, 94, 8, Ui.mix(Ui.card(), Ui.cardHover(), glow));
+            if (i == 0) Ui.centered(context, "Выключить", cx + 44, cy + 43, Ui.dim());
+            else {
+                context.enableScissor(cx, cy, cx + 89, cy + 81);
+                Preview.doll(context, i - 1, cx + 44, cy + 42 - 2 * glow);
+                context.disableScissor();
+                String name = who.values[i - 1].replace(" (Plus)", "");
+                Ui.centered(context, name, cx + 44, cy + 83, chosen ? Ui.text() : Ui.dim());
+                if (locked) {
+                    Ui.round(context, cx + 57, cy + 3, 29, 12, 6, Ui.accent());
+                    Ui.text(context, "Plus", cx + 61, cy + 5, Ui.onAccent());
+                }
+            }
+            haze(context, cx, cy, 89, 94, p);
+            contentHit(cx, cy, 89, 94, button -> {
+                if (locked) return;
+                Module.ANIME_MODEL.enabled = item > 0;
+                if (item > 0) who.index = item - 1;
+                Extras.toggled(item > 0);
+            });
+        }
+        return 25 + (who.values.length / 5 + 1) * 98;
+    }
+
     private int cosmetics(DrawContext context, int x, int y) {
-        hint = "Выбери вещь, повторный клик снимает. Видно только тебе (F5)";
+        hint = "Выбери вещь, повторный клик снимает. Видно в F5";
         boolean swords = Gear.is(category);
         if (swords) hint = "Выбери сверху материал, ниже его новый вид. Видно только тебе";
         int tx = x + 8;
+        {
+            int w = Ui.width("Персонаж") + 12;
+            Ui.round(context, tx, y, w, 19, 9, dolls ? Ui.accent() : hover(tx, y, w, 19) ? Ui.cardHover() : Ui.card());
+            Ui.text(context, "Персонаж", tx + 6, y + 5, dolls ? Ui.onAccent() : Ui.dim());
+            contentHit(tx, y, w, 19, button -> change(() -> dolls = true));
+            tx += w + 3;
+        }
         for (Cosmetics.Category c : Cosmetics.Category.values()) {
             int w = Ui.width(c.title) + 12;
-            if (c == category) Ui.round(context, tx, y, w, 19, 9, Ui.accent());
+            if (c == category && !dolls) Ui.round(context, tx, y, w, 19, 9, Ui.accent());
             else Ui.round(context, tx, y, w, 19, 9, hover(tx, y, w, 19) ? Ui.cardHover() : Ui.card());
-            Ui.text(context, c.title, tx + 6, y + 5, c == category ? Ui.onAccent() : Ui.dim());
+            Ui.text(context, c.title, tx + 6, y + 5, c == category && !dolls ? Ui.onAccent() : Ui.dim());
             contentHit(tx, y, w, 19, button -> {
-                change(() -> category = c);
+                change(() -> {
+                    category = c;
+                    dolls = false;
+                });
             });
             tx += w + 3;
         }
 
-        if (!swords) {
-            String color = Cosmetics.COLOR_NAMES[category.colorOption()];
-            int colorWidth = Ui.width(color) + 26;
-            int colorX = x + W - SIDE - 10 - colorWidth;
-            Ui.round(context, colorX, y, colorWidth, 19, 9, hover(colorX, y, colorWidth, 19) ? Ui.cardHover() : Ui.card());
-            Ui.round(context, colorX + 7, y + 5, 9, 9, 5, 0xFF000000 | Cosmetics.color(category.colorOption()));
-            Ui.text(context, color, colorX + 20, y + 5, Ui.text());
-            contentHit(colorX, y, colorWidth, 19, button -> category.nextColor());
-        }
+        if (dolls) return characters(context, x, y);
 
         int grid = y + 25;
         if (swords) {
@@ -666,6 +709,16 @@ public class ClickGui extends Screen {
                 Ui.centered(context, i == 0 ? "-" : "+", bx + 10, hy + 5, Ui.text());
                 contentHit(bx, hy, 20, 19, button -> Cosmetics.move(category, direction));
             }
+        {
+                String color = Cosmetics.COLOR_NAMES[category.colorOption()];
+                int colorWidth = Ui.width(color) + 26;
+                int colorX = x + W - SIDE - 10 - colorWidth;
+                Ui.round(context, colorX, hy, colorWidth, 19, 9, hover(colorX, hy, colorWidth, 19) ? Ui.cardHover() : Ui.card());
+                Ui.round(context, colorX + 7, hy + 5, 9, 9, 5, 0xFF000000 | Cosmetics.color(category.colorOption()));
+                Ui.text(context, color, colorX + 20, hy + 5, Ui.text());
+                contentHit(colorX, hy, colorWidth, 19, button -> category.nextColor());
+            }
+    
             bottom += 23;
         }
         return bottom;

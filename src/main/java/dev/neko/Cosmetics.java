@@ -121,6 +121,11 @@ public final class Cosmetics {
     /** Set while another player's cosmetics are built; null means our own heights. */
     private static int[] otherHeights;
 
+    private static Boxes squash(Boxes to) {
+        double k = AnimeModel.SHORT;
+        return (x1, y1, z1, x2, y2, z2, c) -> to.box(x1, y1 * k, z1, x2, y2 * k, z2, c);
+    }
+
     public static void render(WorldRenderContext context) {
         MinecraftClient client = MinecraftClient.getInstance();
         if (client.player == null || client.world == null) return;
@@ -145,7 +150,7 @@ public final class Cosmetics {
 
             if (buffer == null) buffer = context.consumers().getBuffer(RenderLayers.entityCutoutNoCull(Identifier.of("neko", "textures/white.png")));
             MatrixStack.Entry entry = context.matrices().peek();
-            Model head = new Model(buffer, entry, feet.add(0, 1.5 * SCALE - sneak, 0), headYaw, player.getPitch(tick));
+            Model head = new Model(buffer, entry, feet.add(0, 1.5 * SCALE * (AnimeModel.of(player) >= 0 ? AnimeModel.SHORT : 1) - sneak, 0), headYaw, player.getPitch(tick));
             Model body = new Model(buffer, entry, feet.add(0, -sneak * 0.7, 0), bodyYaw, 0);
 
             int character = AnimeModel.of(player);
@@ -154,23 +159,23 @@ public final class Cosmetics {
                 Model big = head;
                 AnimeModel.head((x1, y1, z1, x2, y2, z2, c) -> big.box(x1 * AnimeModel.HEAD, y1 * AnimeModel.HEAD, z1 * AnimeModel.HEAD,
                         x2 * AnimeModel.HEAD, y2 * AnimeModel.HEAD, z2 * AnimeModel.HEAD, c));
-                AnimeModel.body(body);
+                AnimeModel.body(squash(body));
                 float walk = player.limbAnimator.getAnimationProgress(tick);
                 double amount = Math.min(1, player.limbAnimator.getAmplitude(tick));
                 double swing = Math.cos(walk * 0.6662) * 55 * amount;
                 for (int side = -1; side <= 1; side += 2) {
                     // Positive x of the model is the right side of the character.
-                    AnimeModel.arm(new Model(buffer, entry, feet.add(0, 1.36 * SCALE - sneak, 0), bodyYaw,
-                            AnimeModel.armPitch(player, tick, side > 0)), side);
-                    AnimeModel.leg(new Model(buffer, entry, feet.add(0, 0.75 * SCALE - sneak * 0.7, 0), bodyYaw,
-                            (float) (-side * swing)), side);
+                    AnimeModel.arm(squash(new Model(buffer, entry, feet.add(0, 1.36 * SCALE * AnimeModel.SHORT - sneak, 0), bodyYaw,
+                            AnimeModel.armPitch(player, tick, side > 0))), side);
+                    AnimeModel.leg(squash(new Model(buffer, entry, feet.add(0, 0.75 * SCALE * AnimeModel.SHORT - sneak * 0.7, 0), bodyYaw,
+                            (float) (-side * swing))), side);
                 }
             }
             otherHeights = own ? null : look.heights();
             for (Category category : Category.values()) {
                 int item = own ? category.selected() : look.items()[category.ordinal()];
                 if (item > 0 && !Gear.is(category) && (!own || Plus.lock(category, item) == null)) {
-                    Boxes target = category.onHead ? head : body;
+                    Boxes target = category.onHead ? head : character >= 0 ? squash(body) : body;
                     if (category.onHead && character >= 0) {
                         // Hats and glasses grow together with the doll's head.
                         Model plain = head;

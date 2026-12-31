@@ -151,8 +151,8 @@ public class Neko implements ClientModInitializer {
 
         // NoRender: the numbers are the positions of the module's options.
         hideable(VanillaHudElements.MISC_OVERLAYS, 3);
-        hideable(VanillaHudElements.BOSS_BAR, 4);
-        hideable(VanillaHudElements.SCOREBOARD, 5);
+        hideable(VanillaHudElements.BOSS_BAR, 4, Module.BOSSBAR);
+        hideable(VanillaHudElements.SCOREBOARD, 5, Module.SCOREBOARD);
         hideable(VanillaHudElements.STATUS_EFFECTS, 6);
 
         AttackEntityCallback.EVENT.register((player, world, hand, entity, hit) -> {
@@ -177,6 +177,13 @@ public class Neko implements ClientModInitializer {
         Ui.setOption("mainmenu", 0);
         Config.save();
         client.setScreen(new MainMenu());
+    }
+
+    /** Hidden by NoRender, or replaced by our own movable version. */
+    private static void hideable(Identifier element, int option, Module own) {
+        HudElementRegistry.replaceElement(element, vanilla -> (context, tickCounter) -> {
+            if (!Module.hidden(option) && !own.enabled) vanilla.render(context, tickCounter);
+        });
     }
 
     private static void hideable(Identifier element, int option) {

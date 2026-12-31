@@ -27,6 +27,8 @@ public final class ChatEdit {
                 release();
                 return true;
             });
+            ScreenMouseEvents.allowMouseScroll(screen).register((current, x, y, horizontal, vertical) ->
+                    !scroll(current, x, y, vertical));
             ScreenEvents.remove(screen).register(current -> release());
             ScreenEvents.afterRender(screen).register((current, context, mouseX, mouseY, delta) ->
                     frame(current, context, mouseX, mouseY));
@@ -60,6 +62,7 @@ public final class ChatEdit {
         boolean right = side > 0;
         if (button == 1) {
             Config.extra.remove("opt.hand." + (right ? "right" : "left"));
+            Config.extra.remove("opt.hand.size." + (right ? "right" : "left"));
             Config.save();
         } else if (button == 0) {
             hand = side;
@@ -69,6 +72,25 @@ public final class ChatEdit {
         }
         // Not taken away from the chat: links under the hand still work.
         return false;
+    }
+
+    /** The wheel over the scoreboard, the bossbar or a hand changes its size. */
+    private static boolean scroll(Screen screen, double x, double y, double amount) {
+        double by = Math.signum(amount) * 0.1;
+        for (Hud.Element e : Hud.Element.values()) {
+            if (!e.scalable() || !e.contains(x, y)) continue;
+            e.resize(by);
+            Config.save();
+            return true;
+        }
+        MinecraftClient client = MinecraftClient.getInstance();
+        if (client.player == null || !client.options.getPerspective().isFirstPerson() || y < screen.height * 0.55) return false;
+        if (x < screen.width * 0.6 && x > screen.width * 0.4) return false;
+        // The chat history is on the left, its own wheel stays there unless the pointer is low.
+        if (x < screen.width * 0.4 && y < screen.height * 0.75) return false;
+        Hands.resize(x > screen.width * 0.5, by);
+        Config.save();
+        return true;
     }
 
     private static void release() {
@@ -95,6 +117,6 @@ public final class ChatEdit {
             context.fill(e.x - 2, e.y - 1, e.x - 1, e.y + e.h + 1, color);
             context.fill(e.x + e.w + 1, e.y - 1, e.x + e.w + 2, e.y + e.h + 1, color);
         }
-        Ui.centered(context, "Тяни HUD или руки мышкой, ПКМ вернуть на место", screen.width / 2, 4, 0x90FFFFFF);
+        Ui.centered(context, "Тяни HUD или руки мышкой, колесо меняет размер рук, скорборда и боссбара, ПКМ сброс", screen.width / 2, 4, 0x90FFFFFF);
     }
 }

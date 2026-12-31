@@ -52,6 +52,43 @@ public final class Preview {
         context.getMatrices().popMatrix();
     }
 
+    /** A whole character of the Anime Model, seen a little from the side. */
+    static void doll(DrawContext context, int character, float cx, float cy) {
+        var client = MinecraftClient.getInstance();
+        int k = Math.max(2, Math.min(6, (int) Math.ceil(client.getWindow().getScaleFactor() * 1.15)));
+        String key = "doll" + character + ':' + k;
+        Identifier id = CACHE.get(key);
+        if (id == null) {
+            List<Face> faces = new ArrayList<>();
+            float w = W / 2f, h = 80 / 2f;
+            float scale = 31;
+            // The feet stand at zero, so the middle of the picture is half of the height.
+            java.util.function.DoubleFunction<Cosmetics.Boxes> at = base -> (x1, y1, z1, x2, y2, z2, c) ->
+                    add(faces, x1, y1 + base - 1.0, z1, x2, y2 + base - 1.0, z2, c, -0.4, w, h, scale);
+            double s = AnimeModel.SHORT, big = AnimeModel.HEAD;
+            Cosmetics.Boxes head = at.apply(1.5 * s), body = at.apply(0), arm = at.apply(1.36 * s), leg = at.apply(0.75 * s);
+            AnimeModel.use(character);
+            AnimeModel.head((x1, y1, z1, x2, y2, z2, c) -> head.box(x1 * big, y1 * big, z1 * big, x2 * big, y2 * big, z2 * big, c));
+            AnimeModel.body((x1, y1, z1, x2, y2, z2, c) -> body.box(x1, y1 * s, z1, x2, y2 * s, z2, c));
+            for (int side = -1; side <= 1; side += 2) {
+                AnimeModel.arm((x1, y1, z1, x2, y2, z2, c) -> arm.box(x1, y1 * s, z1, x2, y2 * s, z2, c), side);
+                AnimeModel.leg((x1, y1, z1, x2, y2, z2, c) -> leg.box(x1, y1 * s, z1, x2, y2 * s, z2, c), side);
+            }
+            faces.sort(Comparator.comparingDouble(Face::depth));
+            NativeImage image = new NativeImage(W * k, 80 * k, true);
+            for (Face face : faces) paint(image, face, k);
+            var texture = new NativeImageBackedTexture(() -> "neko doll", image);
+            id = Identifier.of("neko", "preview/" + made++);
+            client.getTextureManager().registerTexture(id, texture);
+            texture.upload();
+            CACHE.put(key, id);
+        }
+        context.getMatrices().pushMatrix();
+        context.getMatrices().translate(cx - W / 2f, cy - 40);
+        context.drawTexture(RenderPipelines.GUI_TEXTURED, id, 0, 0, 0, 0, W, 80, W * k, 80 * k, W * k, 80 * k, -1);
+        context.getMatrices().popMatrix();
+    }
+
     private static List<Face> faces(Cosmetics.Category category, int item, int color, float cx, float cy, float size) {
         List<Face> faces = new ArrayList<>();
         // Back items are shown from behind.

@@ -33,7 +33,8 @@ public final class Hud {
         WATERMARK(Module.WATERMARK), COORDS(Module.COORDS), SPEED(Module.SPEED), CLOCK(Module.CLOCK), CPS(Module.CPS),
         KEYSTROKES(Module.KEYSTROKES), TARGET(Module.TARGET), EFFECTS(Module.EFFECTS), BINDS(Module.BIND_LIST),
         ARMOR(Module.ARMOR), COOLDOWNS(Module.COOLDOWNS), NOTIFICATIONS(Module.NOTIFICATIONS),
-        MINIMAP(Module.MINIMAP), INVENTORY(Module.INVENTORY_HUD), SESSION(Module.SESSION);
+        MINIMAP(Module.MINIMAP), INVENTORY(Module.INVENTORY_HUD), SESSION(Module.SESSION),
+        SCOREBOARD(Module.SCOREBOARD), BOSSBAR(Module.BOSSBAR);
 
         public final Module module;
         /** Where it was drawn last time; the editor uses this to pick it up. */
@@ -52,7 +53,25 @@ public final class Hud {
             Config.extra.setProperty("opt.hud." + name(), fx + ";" + fy);
         }
 
+        boolean scalable() {
+            return this == SCOREBOARD || this == BOSSBAR;
+        }
+
+        float scale() {
+            try {
+                return Float.parseFloat(Config.extra.getProperty("opt.hud.size." + name(), "1"));
+            } catch (NumberFormatException e) {
+                return 1;
+            }
+        }
+
+        void resize(double by) {
+            double size = Math.max(0.5, Math.min(2, scale() + by));
+            Config.extra.setProperty("opt.hud.size." + name(), String.valueOf(Math.round(size * 10) / 10.0));
+        }
+
         public void reset() {
+            Config.extra.remove("opt.hud.size." + name());
             Config.extra.remove("opt.hud." + name());
         }
     }
@@ -167,6 +186,9 @@ public final class Hud {
         if (Module.MINIMAP.enabled) minimap(context, client);
         if (Module.INVENTORY_HUD.enabled) inventory(context, client);
         if (Module.SESSION.enabled) session(context);
+        if (Module.SCOREBOARD.enabled && !Module.hidden(5)) SidePanels.scoreboard(context, editing);
+        if (Module.BOSSBAR.enabled && !Module.hidden(4)) SidePanels.bossbar(context, editing);
+        if (!editing) PlusFx.hud(context);
     }
 
     private static void info(DrawContext context, Element e, String name, String value) {

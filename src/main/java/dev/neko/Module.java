@@ -9,7 +9,7 @@ public enum Module {
             new Setting("Тип", 0, "Цвет клиента", "Крит", "Сердца", "Огонь", "Тотем"),
             new Setting("Количество", 1, "Мало", "Средне", "Много")),
     TARGET_ESP("TargetESP", Tab.VISUALS, false,
-            new Setting("Вид", 0, "Кольцо", "Два кольца", "Уголки", "Кометы", "Спираль", "Кристаллы", "Захват"),
+            new Setting("Вид", 0, "Кольцо", "Два кольца", "Уголки", "Кометы", "Спираль", "Кристаллы", "Захват", "Орбиты", "Столб", "Печать", "Сердца"),
             new Setting("Скорость", 1, "Медленно", "Обычно", "Быстро")),
     HITBOXES("Hitboxes", Tab.VISUALS, false,
             new Setting("Вид", 1, "Рамка", "Уголки"),
@@ -50,7 +50,7 @@ public enum Module {
             new Setting("Проверять раз в", 1, "3 мин", "5 мин", "10 мин")),
     GLINT("Enchant Glint", Tab.VISUALS, true,
             new Setting("Стиль", 0, "Аврора", "Цвет клиента", "Радуга", "Огонь", "Лёд", "Звёзды")),
-    ANIME_MODEL("Anime Model", Tab.VISUALS, false,
+    ANIME_MODEL("Anime Model", Tab.COSMETICS, false,
             new Setting("Персонаж", 0, "Сакура", "Юки", "Неко", "Горничная", "Кицунэ", "Ведьма", "Демонесса",
                     "Ангел", "Ниндзя", "Робот", "Панда", "Зайка (Plus)", "Небесная (Plus)", "Готика (Plus)")),
     DEATH_POINT("Death Point", Tab.WORLD, true),
@@ -137,7 +137,13 @@ public enum Module {
     HIT_SOUND("Hit Sound", Tab.PLUS, false,
             new Setting("Звук", 0, "Кристалл", "Опыт", "Поп", "Дзынь")),
     RAINBOW("Rainbow Client", Tab.PLUS, false,
-            new Setting("Скорость", 1, "Медленно", "Обычно", "Быстро"));
+            new Setting("Скорость", 1, "Медленно", "Обычно", "Быстро")),
+    DAMAGE("Damage Numbers", Tab.PLUS, false),
+    STREAK("Kill Streak", Tab.PLUS, false),
+    SCOREBOARD("Scoreboard", Tab.HUD, true),
+    BOSSBAR("Bossbar", Tab.HUD, true),
+    MOTION_BLUR("Motion Blur", Tab.WORLD, false,
+            new Setting("Вид", 0, "Мягкий", "Кино", "Шлейф", "Скорость"));
 
     public enum Tab {
         VISUALS("Visuals"), WORLD("World"), HUD("HUD"), UTILS("Utilities"), PLUS("Neko+"), COSMETICS("Cosmetics");

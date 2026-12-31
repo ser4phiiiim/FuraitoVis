@@ -56,6 +56,11 @@ public final class Info {
             case STEPS -> "След из частиц под ногами";
             case HIT_SOUND -> "Свой звук при ударе";
             case RAINBOW -> "Цвет клиента переливается";
+            case DAMAGE -> "Сколько урона ты нанёс, у прицела";
+            case STREAK -> "Плашка за серию убийств";
+            case SCOREBOARD -> "Свой скорборд: двигается в чате";
+            case BOSSBAR -> "Свой боссбар: двигается в чате";
+            case MOTION_BLUR -> "Смазывает картинку в движении";
         };
     }
 

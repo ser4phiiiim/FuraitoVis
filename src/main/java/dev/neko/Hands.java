@@ -27,6 +27,19 @@ public final class Hands {
         Config.extra.setProperty("opt.hand." + (right ? "right" : "left"), x + ";" + y);
     }
 
+    static double size(boolean right) {
+        try {
+            return Double.parseDouble(Config.extra.getProperty("opt.hand.size." + (right ? "right" : "left"), "1"));
+        } catch (NumberFormatException e) {
+            return 1;
+        }
+    }
+
+    static void resize(boolean right, double by) {
+        double size = Math.max(0.4, Math.min(1.8, size(right) + by));
+        Config.extra.setProperty("opt.hand.size." + (right ? "right" : "left"), String.valueOf(Math.round(size * 100) / 100.0));
+    }
+
     /** Moves the matrices and returns the swing progress that the vanilla renderer should use. */
     public static float apply(MatrixStack matrices, AbstractClientPlayerEntity player, Hand hand, float swing, ItemStack item) {
         float side = (hand == Hand.MAIN_HAND) == (player.getMainArm() == Arm.RIGHT) ? 1 : -1;
@@ -49,6 +62,7 @@ public final class Hands {
 
         // Scale and rotate around the place where the hand is, not around the camera.
         matrices.translate(side * 0.56f, -0.52f, -0.72f);
+        scale *= (float) size(side > 0);
         matrices.scale(scale, scale, scale);
         if (animate) {
             float wave = (float) Math.sin(swing * Math.PI);

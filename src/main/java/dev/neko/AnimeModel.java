@@ -33,7 +33,9 @@ public final class AnimeModel {
     /** Characters from this number on are only for Neko Plus. */
     static final int FIRST_PLUS = BUNNY;
     /** The head is drawn bigger than the player's own, as dolls have it; hats grow with it. */
-    static final double HEAD = 1.28;
+    static final double HEAD = 1.55;
+    /** The body is squeezed in height: a chibi is mostly head. */
+    static final double SHORT = 0.68;
 
     private static final Look[] LOOKS = {
             new Look(0xFF9EC4, 0x3FB68B, 0xF7F3F7, 0x3B3A68, 0xE8506E, 0x2A2A3A, 0x6B3B3B),
@@ -114,11 +116,11 @@ public final class AnimeModel {
             matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(180 - bodyYaw));
             matrices.scale(-0.9375f, -0.9375f, 0.9375f);
             matrices.translate(0, -1.501, 0);
-            matrices.translate(-side * 0.27, 1.501 - 1.36, 0);
+            matrices.translate(-side * 0.27, 1.501 - 1.36 * SHORT, 0);
             matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(armPitch(player, tick, right)));
             matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(-90));
             matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(180));
-            matrices.translate(side / 16.0, 0.125, -0.625);
+            matrices.translate(side / 16.0, 0.125, -0.625 * SHORT);
             (right ? state.rightHandItemState : state.leftHandItemState)
                     .render(matrices, queue, state.light, OverlayTexture.DEFAULT_UV, state.outlineColor);
             matrices.pop();

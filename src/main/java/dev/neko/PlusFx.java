@@ -2,6 +2,8 @@ package dev.neko;
 
 import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderContext;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gui.DrawContext;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.client.render.RenderLayers;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.sound.PositionedSoundInstance;
@@ -123,6 +125,56 @@ final class PlusFx {
         double side = (step++ % 2 == 0 ? 0.18 : -0.18);
         double yaw = Math.toRadians(client.player.getYaw());
         MARKS.addLast(new Mark(x + Math.cos(yaw) * side, y, z + Math.sin(yaw) * side, now));
+    }
+
+    private static LivingEntity watched;
+    private static float health;
+    private static float dealt;
+    private static long dealtAt;
+    private static int kills, deaths, streak;
+    private static long streakAt;
+
+    /** Damage numbers by the crosshair and the banner of a kill streak. */
+    static void hud(DrawContext context) {
+        MinecraftClient client = MinecraftClient.getInstance();
+        if (client.player == null) return;
+        long now = System.currentTimeMillis();
+        int cx = context.getScaledWindowWidth() / 2, cy = context.getScaledWindowHeight() / 2;
+        LivingEntity target = Effects.target(client);
+        if (target != watched) {
+            watched = target;
+            health = target == null ? 0 : target.getHealth();
+        } else if (target != null) {
+            float left = target.getHealth();
+            if (left < health - 0.05f && now - Effects.hitTime < 1000) {
+                dealt = health - left;
+                dealtAt = now;
+            }
+            health = left;
+        }
+        if (Module.DAMAGE.active() && now - dealtAt < 900) {
+            float age = (now - dealtAt) / 900f;
+            int alpha = (int) (255 * Math.min(1, (1 - age) * 2));
+            Ui.text(context, "-" + String.format(java.util.Locale.ROOT, "%.1f", dealt / 2) + " сердца",
+                    cx + 10, cy - 8 - (int) (age * 18), Math.max(8, alpha) << 24 | 0xFF6B7A);
+        }
+        if (Session.deaths != deaths) streak = 0;
+        if (Session.kills > kills) {
+            streak += Session.kills - kills;
+            streakAt = now;
+        }
+        kills = Session.kills;
+        deaths = Session.deaths;
+        if (Module.STREAK.active() && streak > 0 && now - streakAt < 2500) {
+            String[] names = {"Убийство", "Двойное!", "Тройное!", "Ультра!", "Рампейдж!"};
+            float in = Math.min(1, (now - streakAt) / 180f);
+            String text = names[Math.min(streak, names.length) - 1] + "  x" + streak;
+            int w = Ui.width(text) + 24;
+            int y = context.getScaledWindowHeight() / 4 - (int) ((1 - in) * 10);
+            Ui.round(context, cx - w / 2f, y, w, 19, 9, Hud.back());
+            Ui.round(context, cx - w / 2f + 6, y + 16, (w - 12) * (1 - (now - streakAt) / 2500f), 1.5f, 1, Config.accent());
+            Ui.centered(context, text, cx, y + 5, Config.accent());
+        }
     }
 
     static void hit() {
