@@ -54,8 +54,13 @@ public final class Preview {
 
     /** A whole character of the Anime Model, seen a little from the side. */
     static void doll(DrawContext context, int character, float cx, float cy) {
+        doll(context, character, cx, cy, 1);
+    }
+
+    /** With zoom the picture is painted finer, so that a big doll stays sharp. */
+    static void doll(DrawContext context, int character, float cx, float cy, float zoom) {
         var client = MinecraftClient.getInstance();
-        int k = Math.max(2, Math.min(6, (int) Math.ceil(client.getWindow().getScaleFactor() * 1.15)));
+        int k = Math.max(2, Math.min(10, (int) Math.ceil(client.getWindow().getScaleFactor() * zoom * 1.15)));
         String key = "doll" + character + ':' + k;
         Identifier id = CACHE.get(key);
         if (id == null) {
@@ -84,7 +89,8 @@ public final class Preview {
             CACHE.put(key, id);
         }
         context.getMatrices().pushMatrix();
-        context.getMatrices().translate(cx - W / 2f, cy - 40);
+        context.getMatrices().translate(cx - W / 2f * zoom, cy - 40 * zoom);
+        context.getMatrices().scale(zoom, zoom);
         context.drawTexture(RenderPipelines.GUI_TEXTURED, id, 0, 0, 0, 0, W, 80, W * k, 80 * k, W * k, 80 * k, -1);
         context.getMatrices().popMatrix();
     }

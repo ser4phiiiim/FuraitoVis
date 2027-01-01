@@ -141,6 +141,46 @@ public abstract class Page extends Screen {
         hits.add(new Hit(x, y, w, h, action));
     }
 
+    /** The bar with the sections on top of the full screen menus. */
+    protected void topbar(DrawContext context, int active, Screen home) {
+        context.fillGradient(0, 0, (int) vw + 1, 44, 0xC0080A12, 0x00080A12);
+        Ui.icon(context, "cat", 12, 9, 15, Ui.accent());
+        Ui.title(context, "Neko", 32, 13, 0xFFFFFFFF);
+        String[] tabs = {"Главная", "Миры", "Серверы", "Друзья", "Настройки"};
+        float total = 0;
+        for (String tab : tabs) total += Ui.width(tab) + 22;
+        float x = vw / 2 - total / 2;
+        for (int i = 0; i < tabs.length; i++) {
+            int index = i;
+            float w = Ui.width(tabs[i]) + 22;
+            float glow = animate("tab" + i, i == active || over(x, 6, w, 24) ? 1 : 0);
+            Ui.text(context, tabs[i], (int) x + 11, 14, Ui.mix(0xA0FFFFFF, 0xFFFFFFFF, glow));
+            if (i == active) Ui.round(context, x + 11, 27, w - 22, 2, 1, Ui.accent());
+            hit(x, 6, w, 24, () -> {
+                if (index == active) return;
+                client.setScreen(switch (index) {
+                    case 1 -> new WorldScreen(home);
+                    case 2 -> new ServerScreen(home);
+                    case 3 -> new SocialScreen(this);
+                    case 4 -> new net.minecraft.client.gui.screen.option.OptionsScreen(this, client.options);
+                    default -> home;
+                });
+            });
+            x += w;
+        }
+        String name = playerName();
+        Ui.text(context, cut(name, 100), (int) vw - 40 - Ui.width(cut(name, 100)), 14, 0xFFFFFFFF);
+        boolean hover = over(vw - 30, 8, 20, 20);
+        Ui.round(context, vw - 30, 8, 20, 20, 6, hover ? 0x90FF5C66 : 0x30FFFFFF);
+        Ui.icon(context, "close", (int) vw - 25, 13, 10, 0xFFFFFFFF);
+        hit(vw - 30, 8, 20, 20, () -> client.scheduleStop());
+    }
+
+    protected String playerName() {
+        String name = Config.extra.getProperty("opt.name", "");
+        return name.isEmpty() ? client.getSession().getUsername() : name;
+    }
+
     protected void header(DrawContext context, String title, Screen back) {
         Ui.icon(context, "cat", 12, 11, 13, Ui.accent());
         Ui.title(context, title, 31, 14, Ui.text());
