@@ -58,7 +58,7 @@ header .btn{padding:9px 18px;font-size:14px}
 <header class="wrap reveal">
   <a class="logo" href="#top"><img src="logo.svg" alt="" width="30" height="30">Neko</a>
   <nav><a href="#preview">Превью</a><a href="#features">Функции</a><a href="#plus">Plus</a><a href="cabinet.html">Кабинет</a><a href="#faq">Вопросы</a></nav>
-  <span style="display:flex;gap:8px"><a class="btn" href="cabinet.html">Войти</a><button class="btn" data-download>Скачать</button></span>
+  <span style="display:flex;gap:8px"><a class="btn" href="cabinet.html" id="enter">Войти</a><button class="btn" data-download>Скачать</button></span>
 </header>
 
 <style>
@@ -403,6 +403,10 @@ const online=()=>fetch(CONFIG.database+"/online.json")
   .then(all=>{const n=Object.values(all||{}).filter(t=>Date.now()-t<180000).length;$("online").textContent="● Сейчас в сети: "+n})
   .catch(()=>$("online").textContent="");
 online();setInterval(online,60000);
+</script>
+<script>
+(()=>{const show=()=>{let on=false;try{on=!!localStorage.getItem("neko-auth")}catch(e){}document.getElementById("enter").textContent=on?"Мой аккаунт":"Войти"};
+show();addEventListener("pageshow",show);addEventListener("storage",show)})();
 </script>
 </body>
 </html>

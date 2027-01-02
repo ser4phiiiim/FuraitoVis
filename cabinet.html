@@ -184,6 +184,7 @@ async function enter(){
   $("auth").hidden=true;$("home").hidden=false;$("out").hidden=false;$("id").textContent=session.uid;
   const d=await post("https://identitytoolkit.googleapis.com/v1/accounts:lookup",{idToken:session.token});
   $("mail").textContent=d.users[0].email;
+  db("PUT","accounts/"+session.uid,{mail:d.users[0].email,seen:{".sv":"timestamp"}}).catch(()=>{});
   await load();
 }
 const guard=job=>async e=>{e.preventDefault();try{await job(e)}catch(x){say(x.message)}};

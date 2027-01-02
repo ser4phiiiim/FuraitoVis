@@ -11,8 +11,11 @@
     },
     "plus": {
       "$nick": {
-        ".read": "auth != null"
-      }
+        ".read": "auth != null",
+        ".write": "auth != null && auth.provider === 'password' && root.child('admins').child(auth.uid).val() === true",
+        ".validate": "newData.isBoolean()"
+      },
+      ".read": "auth != null && auth.provider === 'password' && root.child('admins').child(auth.uid).val() === true"
     },
     "players": {
       "$nick": {
@@ -134,7 +137,8 @@
         "$other": {
           ".validate": false
         }
-      }
+      },
+      ".read": "auth != null && auth.provider === 'password' && root.child('admins').child(auth.uid).val() === true"
     },
     "advent": {
       "$account": {
@@ -142,18 +146,28 @@
         "$day": {
           ".write": "auth != null && auth.uid === $account && auth.provider === 'password' && !data.exists() && newData.exists()",
           ".validate": "newData.val() === now && (($day === 'd30' && now >= 1798567200000 && now < 1798653600000) || ($day === 'd31' && now >= 1798653600000 && now < 1798740000000))"
-        }
-      }
+        },
+        ".write": "auth != null && auth.provider === 'password' && root.child('admins').child(auth.uid).val() === true"
+      },
+      ".read": "auth != null && auth.provider === 'password' && root.child('admins').child(auth.uid).val() === true"
     },
     "grants": {
       "$account": {
-        ".read": "auth != null"
-      }
+        ".read": "auth != null",
+        ".write": "auth != null && auth.provider === 'password' && root.child('admins').child(auth.uid).val() === true",
+        ".validate": "newData.isNumber()"
+      },
+      ".read": "auth != null && auth.provider === 'password' && root.child('admins').child(auth.uid).val() === true"
     },
     "items": {
       "$account": {
-        ".read": "auth != null"
-      }
+        ".read": "auth != null",
+        ".write": "auth != null && auth.provider === 'password' && root.child('admins').child(auth.uid).val() === true",
+        "$item": {
+          ".validate": "($item === 'dragon' || $item === 'phoenix' || $item === 'drake') && newData.isBoolean()"
+        }
+      },
+      ".read": "auth != null && auth.provider === 'password' && root.child('admins').child(auth.uid).val() === true"
     },
     "codes": {
       "$code": {
@@ -186,7 +200,8 @@
         "$other": {
           ".validate": false
         }
-      }
+      },
+      ".read": "auth != null && auth.provider === 'password' && root.child('admins').child(auth.uid).val() === true"
     },
     "owners": {
       "$mod": {
@@ -197,6 +212,27 @@
         },
         "code": {
           ".validate": "newData.isString()"
+        },
+        "$other": {
+          ".validate": false
+        }
+      },
+      ".read": "auth != null && auth.provider === 'password' && root.child('admins').child(auth.uid).val() === true"
+    },
+    "admins": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid"
+      }
+    },
+    "accounts": {
+      ".read": "auth != null && auth.provider === 'password' && root.child('admins').child(auth.uid).val() === true",
+      "$account": {
+        ".write": "auth != null && auth.uid === $account && auth.provider === 'password'",
+        "mail": {
+          ".validate": "newData.isString() && newData.val() === auth.token.email"
+        },
+        "seen": {
+          ".validate": "newData.val() === now"
         },
         "$other": {
           ".validate": false

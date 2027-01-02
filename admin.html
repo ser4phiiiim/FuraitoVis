@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Neko — админка</title>
+<link rel="icon" href="logo.svg">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&family=Unbounded:wght@300;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#050505;--card:#0e0e0f;--line:#1f1f23;--text:#f2f2f4;--dim:#85858d;--acc:#fff}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font:15px/1.55 Montserrat,system-ui,sans-serif;padding:0 16px 60px}
+main,header{max-width:920px;margin:0 auto}
+h1,h2{font-family:Unbounded,sans-serif;font-weight:300}
+h1{font-size:clamp(26px,5vw,40px);margin:28px 0 20px}
+h2{font-size:18px;margin-bottom:14px}
+a{color:inherit;text-decoration:none}
+header{display:flex;justify-content:space-between;align-items:center;padding-top:20px}
+.logo{display:flex;gap:10px;align-items:center;font-weight:700}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;margin-bottom:14px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}.two .card{margin:0}.two{margin-bottom:14px}
+@media(max-width:720px){.two{grid-template-columns:1fr}}
+button,input,textarea{font:inherit;color:var(--text);border-radius:11px;border:1px solid var(--line);background:#161618;padding:10px 14px}
+input,textarea{width:100%;margin-bottom:10px}
+button{cursor:pointer;font-weight:600}
+button.main{background:var(--acc);color:#0b0b0d;border-color:var(--acc)}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px}dt{color:var(--dim)}dd{overflow-wrap:anywhere}
+.dim{color:var(--dim);font-size:13px}
+#who{display:flex;gap:16px;align-items:center}
+#face{width:68px;height:68px;border-radius:18px;background:#1c1c20;display:grid;place-items:center;font:500 26px Unbounded,sans-serif;flex:none;border:2px solid transparent}
+#face.frame{border-color:var(--acc);box-shadow:0 0 0 4px var(--card),0 0 0 6px var(--acc)}
+.badge{display:inline-block;font-size:11px;font-weight:700;border-radius:20px;padding:2px 9px;background:var(--acc);color:#0b0b0d;margin-left:8px;vertical-align:middle}
+.door{min-height:170px;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;gap:12px}
+.door b{font:300 44px Unbounded,sans-serif}
+.door.won{border-color:var(--acc)}
+#msg{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--text);color:#0b0b0d;padding:10px 18px;border-radius:12px;font-weight:700;max-width:92vw}
+#msg:empty{display:none}
+[hidden]{display:none!important}
+.looks{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:22px}
+@media(max-width:620px){.looks{grid-template-columns:1fr 1fr}}
+.look{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:8px 8px 12px;text-align:center;min-width:0}
+.look canvas{width:100%;height:auto;display:block;touch-action:pan-y;cursor:grab}
+.look figcaption{font-weight:600;font-size:14px}.look small{display:block;color:var(--dim);font-size:12px}
+.door .won-looks{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;width:100%}.door .won-looks:empty{display:none}
+.door .won-looks .look{background:#161618}
+</style>
+<style>
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;padding:8px 6px;border-top:1px solid var(--line);overflow-wrap:anywhere}th{color:var(--dim);font-weight:600}
+tbody tr{cursor:pointer}tbody tr:hover,tbody tr.on{background:#1a1a1d}
+h3{font-size:13px;color:var(--dim);margin:16px 0 8px;font-weight:600}
+</style>
+</head>
+<body>
+<header><a class="logo" href="index.html"><img src="logo.svg" alt="" width="30" height="30">Neko</a><button id="out" hidden>Выйти</button></header>
+<main>
+<h1>Админка</h1>
+<form class="card" id="auth" hidden style="max-width:420px">
+  <label for="email" class="dim">Почта админа</label>
+  <input id="email" type="email" autocomplete="email" required>
+  <label for="pass" class="dim">Пароль</label>
+  <input id="pass" type="password" autocomplete="current-password" required>
+  <button class="main">Войти</button>
+</form>
+<section class="card" id="denied" hidden><h2>Нет доступа</h2><p class="dim">Этот аккаунт не админ. Чтобы сделать его админом, добавь в базе Firebase запись:</p><p><b>admins / <span id="myid"></span> = true</b></p></section>
+<div id="home" hidden>
+  <section class="card"><div class="row" style="gap:28px"><div><div class="dim">Аккаунтов</div><h2 id="total">0</h2></div><div><div class="dim">С Plus</div><h2 id="pluscount">0</h2></div><div><div class="dim">В игре сейчас</div><h2 id="online">0</h2></div></div></section>
+  <section class="card">
+    <h2>Аккаунты</h2>
+    <input id="find" placeholder="Поиск: ник, почта, имя или ID" aria-label="Поиск">
+    <table><thead><tr><th>Ник</th><th>Почта / имя</th><th>Plus</th></tr></thead><tbody id="list"></tbody></table>
+  </section>
+  <section class="card" id="one" hidden>
+    <h2 id="title"></h2><div class="dim" id="info"></div>
+    <h3>Neko Plus</h3>
+    <div class="row"><button data-days="7">+7 дней</button><button data-days="30">+30 дней</button><button data-days="365">+год</button><button data-days="36500" class="main">Навсегда</button><button data-days="0">Забрать</button></div>
+    <h3>Платная косметика</h3>
+    <div class="row" id="things"></div>
+    <h3>Адвент</h3>
+    <button id="reset">Сбросить, чтобы открыл заново</button>
+  </section>
+  <form class="card" id="bynick">
+    <h2>Plus по нику</h2>
+    <p class="dim" style="margin-bottom:10px">Для тех, у кого нет аккаунта на сайте. Действует, пока не заберёшь.</p>
+    <input id="nickname" maxlength="16" placeholder="Ник в игре" aria-label="Ник в игре">
+    <div class="row"><button class="main" value="give">Выдать</button><button value="take">Забрать</button></div>
+    <div class="dim" id="nicks" style="margin-top:10px"></div>
+  </form>
+</div>
+<p id="msg" role="status"></p>
+</main>
+<script>
+const KEY="AIzaSyApDizEVgH4ssUdXNU-8OrJNM1zpNBfR8o",DB="https://furaitovisuals-default-rtdb.firebaseio.com";
+const ITEMS={dragon:"Корона дракона",phoenix:"Крылья феникса",drake:"Дракончик"};
+const $=id=>document.getElementById(id);
+let session=null,timer;
+function say(t){$("msg").textContent=t;clearTimeout(timer);timer=setTimeout(()=>$("msg").textContent="",4000)}
+const store={get(){try{return localStorage.getItem("neko-admin")}catch(e){return null}},set(v){try{v?localStorage.setItem("neko-admin",v):localStorage.removeItem("neko-admin")}catch(e){}}};
+
+const ERRORS={EMAIL_EXISTS:"Такая почта уже есть, жми «Войти»",INVALID_LOGIN_CREDENTIALS:"Неверная почта или пароль",
+  OPERATION_NOT_ALLOWED:"Регистрация ещё не включена в Firebase",TOO_MANY_ATTEMPTS_TRY_LATER:"Слишком много попыток, подожди"};
+async function post(url,body){
+  const r=await fetch(url+"?key="+KEY,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+  const d=await r.json();
+  if(!r.ok){const code=(d.error?.message||"").split(" ")[0];throw new Error(ERRORS[code]||"Ошибка входа: "+code)}
+  return d;
+}
+function keep(uid,token,refresh){session={uid,token,refresh,until:Date.now()+50*60000};store.set(refresh)}
+async function renew(refresh){
+  const d=await post("https://securetoken.googleapis.com/v1/token",{grant_type:"refresh_token",refresh_token:refresh});
+  keep(d.user_id,d.id_token,d.refresh_token);
+}
+async function db(method,path,body){
+  if(Date.now()>session.until)await renew(session.refresh);
+  const r=await fetch(`${DB}/${path}.json?auth=${session.token}`,{method,body:body===undefined?undefined:JSON.stringify(body)});
+  if(!r.ok)throw new Error(r.status===401?"База не пустила: проверь, что новые правила опубликованы":"Ошибка "+r.status);
+  return r.json();
+}
+
+const DAY=86400000;
+let data={},rows=[],chosen=null;
+function el(tag,text){const e=document.createElement(tag);e.textContent=text;return e}
+// The same rule as in the cabinet: an advent prize of Plus lasts seven days from opening.
+function until(id){return Math.max(data.grants[id]||0,...Object.values(data.advent[id]||{}).filter(t=>t%1000<50).map(t=>t+7*DAY),0)}
+async function load(){
+  const names=["accounts","users","grants","items","advent","owners","devices","plus","online"];
+  const got=await Promise.all(names.map(n=>db("GET",n)));
+  names.forEach((n,i)=>data[n]=got[i]||{});
+  const ids=new Set(["accounts","users","grants","items","advent"].flatMap(n=>Object.keys(data[n])));
+  for(const o of Object.values(data.owners))ids.add(o.account);
+  rows=[...ids].map(id=>{
+    const me=data.users[id]||{},device=data.devices[me.mod]||{};
+    return {id,nick:device.nick||"",mail:data.accounts[id]?.mail||"",name:me.name||"",device};
+  }).sort((a,b)=>(data.accounts[b.id]?.seen||0)-(data.accounts[a.id]?.seen||0));
+  $("total").textContent=rows.length;
+  $("pluscount").textContent=rows.filter(r=>until(r.id)>Date.now()).length;
+  $("online").textContent=Object.values(data.online).filter(t=>t>Date.now()-180000).length;
+  $("nicks").textContent="Выдано по нику: "+(Object.keys(data.plus).filter(n=>data.plus[n]===true).join(", ")||"никому");
+  draw();
+}
+function draw(){
+  const q=$("find").value.trim().toLowerCase();
+  $("list").replaceChildren(...rows.filter(r=>[r.id,r.nick,r.mail,r.name].some(v=>v.toLowerCase().includes(q))).map(r=>{
+    const tr=document.createElement("tr"),cell=el("td","");
+    const pick=el("button",r.nick||r.id.slice(0,8));pick.type="button";cell.append(pick);
+    tr.append(cell,el("td",r.mail||r.name||"—"),el("td",until(r.id)>Date.now()?"да":"—"));
+    tr.className=r.id===chosen?"on":"";tr.onclick=()=>{chosen=r.id;draw();$("one").scrollIntoView({behavior:"smooth",block:"nearest"})};
+    return tr;
+  }));
+  const r=rows.find(x=>x.id===chosen);
+  $("one").hidden=!r;
+  if(!r)return;
+  const end=until(r.id);
+  $("title").textContent=r.nick||r.name||r.mail||"Аккаунт";
+  $("info").textContent=[r.mail,"ID "+r.id,r.device.hwid?"HWID "+r.device.hwid:"",end>Date.now()?"Plus до "+new Date(end).toLocaleDateString("ru"):"без Plus"].filter(Boolean).join(" · ");
+  $("things").replaceChildren(...Object.entries(ITEMS).map(([key,title])=>{
+    const has=!!data.items[r.id]?.[key],b=el("button",(has?"Забрать: ":"Выдать: ")+title);
+    if(!has)b.className="main";
+    b.onclick=guard(async()=>{await db(has?"DELETE":"PUT",`items/${r.id}/${key}`,has?undefined:true);await load();say(has?"Забрал":"Выдал")});
+    return b;
+  }));
+}
+const guard=job=>async e=>{e.preventDefault();try{await job(e)}catch(x){say(x.message)}};
+async function enter(){
+  $("auth").hidden=true;$("out").hidden=false;
+  const admin=await db("GET","admins/"+session.uid).catch(()=>null);
+  if(admin!==true){$("denied").hidden=false;$("myid").textContent=session.uid;return}
+  $("home").hidden=false;await load();
+}
+$("auth").onsubmit=guard(async()=>{
+  const d=await post("https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword",{email:$("email").value,password:$("pass").value,returnSecureToken:true});
+  keep(d.localId,d.idToken,d.refreshToken);$("pass").value="";await enter();
+});
+$("out").onclick=()=>{store.set(null);location.reload()};
+$("find").oninput=draw;
+for(const b of document.querySelectorAll("[data-days]"))b.onclick=guard(async()=>{
+  const days=+b.dataset.days,id=chosen;
+  // Days are added on top of what is left.
+  if(days)await db("PUT","grants/"+id,Math.max(Date.now(),data.grants[id]||0)+days*DAY);
+  else{
+    await db("DELETE","grants/"+id);
+    const won=Object.entries(data.advent[id]||{}).filter(([,t])=>t%1000<50);
+    for(const [day] of won)await db("DELETE",`advent/${id}/${day}`);
+  }
+  await load();say(days?"Plus выдан":"Plus забран");
+});
+$("reset").onclick=guard(async()=>{await db("DELETE","advent/"+chosen);await load();say("Адвент сброшен")});
+$("bynick").onsubmit=guard(async e=>{
+  const nick=$("nickname").value.trim().toLowerCase();
+  if(!/^[a-z0-9_]{1,16}$/.test(nick))throw new Error("Ник: латиница, цифры и _");
+  const give=e.submitter?.value!=="take";
+  await db(give?"PUT":"DELETE","plus/"+nick,give?true:undefined);
+  $("nickname").value="";await load();say(give?"Plus выдан":"Plus забран");
+});
+(async()=>{
+  const saved=store.get();
+  if(saved)try{await renew(saved);await enter();return}catch(e){say(e.message);if(session)return}
+  $("auth").hidden=false;
+})();
+</script>
+</body>
+</html>
